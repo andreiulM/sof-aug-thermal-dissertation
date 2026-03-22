@@ -1,0 +1,270 @@
+from __future__ import annotations
+
+import logging
+from dataclasses import dataclass
+from typing import List, Optional, Tuple
+
+import cv2
+import numpy as np
+
+from thermal_sar_pipeline.config import PipelineConfig
+from thermal_sar_pipeline.detector import Detection
+from thermal_sar_pipeline.sahi_processor import SAHIProcessor
+from thermal_sar_pipeline.enhancer import FrameEnhancer
+from thermal_sar_pipeline.metrics import CUDATimer, FrameMetrics, MetricsTracker
+
+logger = logging.getLogger(__name__)
+
+MODE_STANDARD = "STANDARD"
+MODE_SAHI = "SAHI"
+MODE_ESRGAN_SAHI = "ESRGAN+SAHI"
+
+
+@dataclass
+class PipelineResult:
+    detections: List[Detection]
+    annotated: np.ndarray
+    metrics: FrameMetrics
+    mode: str
+    raw_frame: np.ndarray
+    enhanced: Optional[np.ndarray] = None
+
+
+class ThermalSARPipeline:
+    def __init__(self, config: Optional[PipelineConfig] = None) -> None:
+        self.config = config or PipelineConfig()
+
+        self._sahi: Optional[SAHIProcessor] = None
+        self._enhancer: Optional[FrameEnhancer] = None
+        self._metrics: Optional[MetricsTracker] = None
+
+        self._frame_counter: int = 0
+        self._is_initialized: bool = False
+        self._esrgan_warned: bool = False
+
+    def initialize(self) -> None:
+        logger.info("\n%s", self.config.summary())
+
+        self._sahi = SAHIProcessor(self.config)
+        self._sahi.initialize(self.config.model_path)
+
+        self._enhancer = FrameEnhancer(self.config)
+        if self.config.esrgan_auto_enhance and not self._enhancer.is_available:
+            logger.warning(
+                "esrgan_auto_enhance is True but Real-ESRGAN deps are missing. "
+                "ESRGAN escalation will be skipped at runtime."
+            )
+
+        self._metrics = MetricsTracker(window_size=self.config.metrics_window_size)
+        self._is_initialized = True
+        logger.info("Pipeline initialization complete.")
+
+    def _largest_bbox_dim(self, detections: List[Detection]) -> float:
+        """Returns the max(width, height) of the largest detection, or 0 if empty."""
+        if not detections:
+            return 0.0
+        return max(max(d.width, d.height) for d in detections)
+
+    def _needs_sahi(self, detections: List[Detection]) -> bool:
+        return self._largest_bbox_dim(detections) < self.config.sahi_trigger_size_px
+
+    def _needs_esrgan(self, detections: List[Detection]) -> bool:
+        if not self.config.esrgan_auto_enhance:
+            return False
+        if not self._enhancer.is_available:
+            if not self._esrgan_warned:
+                logger.warning("ESRGAN escalation skipped: dependencies not available.")
+                self._esrgan_warned = True
+            return False
+        return self._largest_bbox_dim(detections) < self.config.esrgan_trigger_size_px
+
+    def process_frame(self, frame: np.ndarray) -> PipelineResult:
+        if not self._is_initialized:
+            raise RuntimeError(
+                "Pipeline not initialized. Call initialize before process_frame."
+            )
+
+        self._frame_counter += 1
+        timer = CUDATimer(self.config.model_device)
+        enhanced_frame = None
+
+        with timer:
+            detections = self._sahi.detect_standard(frame)
+            mode = MODE_STANDARD
+
+            if self._needs_sahi(detections):
+                detections = self._sahi.detect_sahi(frame)
+                mode = MODE_SAHI
+                logger.debug("Escalated to SAHI (largest bbox < %d px)", self.config.sahi_trigger_size_px)
+
+            if mode == MODE_SAHI and self._needs_esrgan(detections):
+                try:
+                    enhanced, enh_ms = self._enhancer.enhance(frame)
+                    enhanced_frame = enhanced
+                    detections = self._sahi.detect_sahi(enhanced)
+                    detections = self._scale_detections(detections, frame, enhanced)
+                    mode = MODE_ESRGAN_SAHI
+                    logger.debug(
+                        "Escalated to ESRGAN+SAHI in %.1f ms (largest bbox < %d px)",
+                        enh_ms, self.config.esrgan_trigger_size_px,
+                    )
+                except Exception as e:
+                    logger.warning("ESRGAN escalation failed, keeping SAHI result: %s", e)
+
+        latency_ms = timer.elapsed_ms
+        fps = 1000.0 / latency_ms if latency_ms > 0 else 0.0
+
+        frame_metrics = FrameMetrics(
+            frame_id=self._frame_counter,
+            latency_ms=latency_ms,
+            fps=fps,
+            mode=mode,
+            num_detections=len(detections),
+        )
+        self._metrics.record(frame_metrics)
+
+        annotated = self._annotate_frame(frame, detections, frame_metrics)
+
+        return PipelineResult(
+            detections=detections,
+            annotated=annotated,
+            metrics=frame_metrics,
+            mode=mode,
+            raw_frame=frame,
+            enhanced=enhanced_frame,
+        )
+
+    @staticmethod
+    def _scale_detections(
+        detections: List[Detection],
+        original: np.ndarray,
+        enhanced: np.ndarray,
+    ) -> List[Detection]:
+        """Scale bbox coordinates from enhanced-frame space back to original-frame space."""
+        scale_x = original.shape[1] / enhanced.shape[1]
+        scale_y = original.shape[0] / enhanced.shape[0]
+        scaled = []
+        for d in detections:
+            x1, y1, x2, y2 = d.bbox
+            scaled.append(Detection(
+                bbox=(x1 * scale_x, y1 * scale_y, x2 * scale_x, y2 * scale_y),
+                confidence=d.confidence,
+                class_id=d.class_id,
+                class_name=d.class_name,
+            ))
+        return scaled
+
+    def enhance_frame(
+        self,
+        frame: np.ndarray,
+        output_path: Optional[str] = None,
+    ) -> Tuple[np.ndarray, float]:
+        if not self._is_initialized:
+            raise RuntimeError("Pipeline not initialized.")
+        if not self._enhancer.is_available:
+            raise RuntimeError(
+                "Real-ESRGAN is not available. Install with: pip install realesrgan basicsr"
+            )
+        return self._enhancer.enhance(frame, output_path)
+
+    def _annotate_frame(
+        self,
+        frame: np.ndarray,
+        detections: List[Detection],
+        metrics: FrameMetrics,
+    ) -> np.ndarray:
+        if frame.ndim == 2:
+            annotated = cv2.cvtColor(frame, cv2.COLOR_GRAY2BGR)
+        elif frame.ndim == 3 and frame.shape[2] == 1:
+            annotated = cv2.cvtColor(frame.squeeze(2), cv2.COLOR_GRAY2BGR)
+        else:
+            annotated = frame.copy()
+
+        if not self.config.draw_detections:
+            return annotated
+
+        for det in detections:
+            x1, y1, x2, y2 = [int(c) for c in det.bbox]
+
+            if det.is_small_target(self.config.max_target_size_px):
+                color = (0, 255, 255)
+            else:
+                color = self.config.bbox_color
+
+            cv2.rectangle(annotated, (x1, y1), (x2, y2), color, self.config.bbox_thickness)
+
+            label = f"{det.class_name} {det.confidence:.2f}"
+            label_size = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.4, 1)[0]
+            cv2.rectangle(
+                annotated,
+                (x1, y1 - label_size[1] - 6),
+                (x1 + label_size[0], y1),
+                color, -1,
+            )
+            cv2.putText(
+                annotated, label,
+                (x1, y1 - 4),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.4, (0, 0, 0), 1,
+            )
+
+        if self.config.show_metrics_overlay:
+            self._draw_hud(annotated, metrics)
+
+        return annotated
+
+    def _draw_hud(self, frame: np.ndarray, metrics: FrameMetrics) -> None:
+        overlay = frame.copy()
+        cv2.rectangle(overlay, (0, 0), (280, 100), (0, 0, 0), -1)
+        cv2.addWeighted(overlay, 0.6, frame, 0.4, 0, frame)
+
+        mode_colors = {
+            MODE_SAHI: (0, 200, 255),
+            MODE_ESRGAN_SAHI: (0, 100, 255),
+        }
+        mode_color = mode_colors.get(metrics.mode, (0, 255, 0))
+
+        lines = [
+            (f"Mode: {metrics.mode}", mode_color),
+            (f"FPS:  {metrics.fps:.1f}", (255, 255, 255)),
+            (f"Lat:  {metrics.latency_ms:.1f} ms", (255, 255, 255)),
+            (f"Dets: {metrics.num_detections}", (255, 255, 255)),
+        ]
+
+        y_offset = 20
+        for text, color in lines:
+            cv2.putText(
+                frame, text,
+                (10, y_offset),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 1, cv2.LINE_AA,
+            )
+            y_offset += 20
+
+    @property
+    def metrics_tracker(self) -> MetricsTracker:
+        if self._metrics is None:
+            raise RuntimeError("Pipeline not initialized.")
+        return self._metrics
+
+    @property
+    def frame_count(self) -> int:
+        return self._frame_counter
+
+    def release(self) -> None:
+        logger.info("Releasing pipeline resources...")
+
+        if self._enhancer is not None:
+            self._enhancer.release()
+
+        if self._metrics is not None:
+            logger.info("\n%s", self._metrics.report())
+
+        cv2.destroyAllWindows()
+        self._is_initialized = False
+        logger.info("Pipeline resources released.")
+
+    def __enter__(self) -> "ThermalSARPipeline":
+        self.initialize()
+        return self
+
+    def __exit__(self, *exc) -> None:
+        self.release()

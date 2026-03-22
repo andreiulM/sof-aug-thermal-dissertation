@@ -1,0 +1,9 @@
+--extra-index-url https://download.pytorch.org/whl/cu121 #for RTX5070 and RTX4060, otherwise PyTorch will install CPU-only version
+ultralytics>=8.1.0
+sahi>=0.11.15
+opencv-python>=4.8.0
+torch>=2.1.0
+torchvision>=0.16.0
+numpy>=1.24.0
+realesrgan>=0.3.0
+basicsr>=1.4.2

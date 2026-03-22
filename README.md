@@ -1,93 +1,81 @@
 # Software augmentation of thermal video stream utilized in person detection
 
+This repository contains a specialized computer vision pipeline designed for search and rescue (SAR) operations using UAVs. The system focuses on the detection of human targets in long-wave infrared (thermal) imagery, specifically addressing the challenges associated with small target detection at high altitudes.
+
+## Inference Strategy
+
+The pipeline utilizes an adaptive escalation strategy to balance processing speed with detection accuracy. Rather than applying a single uniform model to all inputs, the system analyzes detection results in real-time and escalates the processing depth when targets are either absent or too small for reliable identification.
+
+*   **Standard Inference**: Initial full-frame detection using a YOLOv26 model. This stage provides the highest frame rate and is suitable for targets at lower altitudes or with high thermal contrast.
+*   **Sliced Aided Hyper Inference (SAHI)**: If targets are smaller than a predefined threshold (default: 40 pixels), the system partitions the frame into overlapping tiles. Each tile is processed independently, preserving the original resolution for minute details that might otherwise be lost in full-frame resizing.
+*   **Super-Resolution Escalation**: In scenarios where targets remain below a critical identification threshold (default: 20 pixels), the system can apply Real-ESRGAN super-resolution to the frame before performing a sliced inference pass.
+*   **Non-Maximum Merging (NMM)**: To consolidate detections from overlapping slices, the pipeline implements NMM. This approach merges overlapping bounding boxes rather than suppressing them, which is essential for maintaining high recall in dense or marginalized target scenarios.
+
+## System Features
+
+*   **Adaptive Architecture**: Automated switching between inference modes based on object size metrics rather than fixed telemetry data.
+*   **Optimized Thermal Detection**: Fine-tuned support for the HIT-UAV dataset, specifically optimized for the "Person" class.
+*   **VRAM Efficiency**: Late-loading of heavy models such as Real-ESRGAN to minimize GPU memory consumption during standard operations.
+*   **Deterministic Performance Monitoring**: Implementation of CUDA-event timers for high-precision latency measurement on NVIDIA hardware.
+*   **Operational Control**: Keyboard-driven manual triggers for frame-specific enhancement and data logging during flight analysis.
+
+## Project Organization
+
+*   `pipeline.py`: The central orchestrator managing the three-stage escalation logic and data flow.
+*   `sahi_processor.py`: Implementation of sliced inference and result merging using the NMM algorithm.
+*   `enhancer.py`: Interface for on-demand super-resolution using the Real-ESRGAN x2 architecture.
+*   `config.py`: Centralized configuration management for detection thresholds, device selection, and visualization parameters.
+*   `detector.py`: Dataclass definitions for detection results and spatial analysis.
+*   `metrics.py`: Performance tracking and rolling FPS calculations.
 
 
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
+### Installation
+The system requires a Python 3.12+ environment with CUDA-capable hardware.
+```bash
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
 ```
-cd existing_repo
-git remote add origin https://gitlab.cs.pub.ro/etti/dcae-public/arh/teaching/dissertations/2025-2026/sof-aug-thermal.git
-git branch -M main
-git push -uf origin main
+
+### Execution
+The primary demonstration script supports both synthetic data and recorded video files.
+```bash
+# Standard demonstration using synthetic IR frames
+python main.py
+
+# Inference on recorded IR media
+python main.py --source path/to_video.mp4
 ```
 
-## Integrate with your tools
+### Useful keys
+*   `q`: Terminate the application.
+*   `e`: Manual super-resolution enhancement of the current frame.
+*   `s`: Export the annotated frame to disk.
+*   `SPACE`: Toggle processing pause state.
 
-* [Set up project integrations](https://gitlab.cs.pub.ro/etti/dcae-public/arh/teaching/dissertations/2025-2026/sof-aug-thermal/-/settings/integrations)
+## Dataset and Training
 
-## Collaborate with your team
+The HIT-UAV Infrared Thermal Dataset is utilized for model verification and fine-tuning.
 
-* [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+1.  **Format Preparation**: `prepare_dataset.py` processes the source dataset by filtering specifically for human targets and structuring it for YOLO training.
+2.  **Dataset Configuration**: `hit_uav.yaml` must be updated with the local path to the processed images (relative paths are supported).
+`python main.py --source [YOUR_PATH_TO_VIDEO]\HIT-UAV-Infrared-Thermal-Dataset\video_sample\60m-30_1.mov`
+3.  **Model Training**: `train.py` executes the fine-tuning process for the YOLOv26-Small backbone.
 
-## Test and Deploy
+Trained on RTX 5070 Desktop. Benchmarked on RTX 4060 mobile:
+──────────────────────────────────────────────────
+  PERFORMANCE REPORT
+──────────────────────────────────────────────────
+  Total Frames    : 300
+  Rolling FPS     : 7.5
+  Rolling Latency : 133.9 ms
+  Window Modes    : SAHI: 30
+  Latest Frame    : [Frame 000300] Mode=SAHI          Latency= 136.2ms  FPS=  7.3  Dets=5
+──────────────────────────────────────────────────
 
-Use the built-in continuous integration in GitLab.
+## Hardware Specifications
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+Performance metrics have been validated on the following configurations:
+*   **Development**: NVIDIA RTX (4060 mobile and 5070 desktop) (Minimum 4GB VRAM required for Real-ESRGAN operations, tested on 8GB and 12GB).
 
-***
 
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.

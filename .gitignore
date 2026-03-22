@@ -1,0 +1,14 @@
+# Ignore training outputs/artifacts from ultralytics
+runs/
+
+# Python caching
+__pycache__/
+*.pyc
+
+# Virtual environment
+.venv/
+venv/
+
+# IDEs
+.vscode/
+.idea/
