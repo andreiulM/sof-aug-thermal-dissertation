@@ -9,7 +9,8 @@ def prepare_dataset(base_dir: str):
     
     splits = {
         "train": os.path.join(base_dir, "normal_xml", "ImageSets", "Main", "train.txt"),
-        "val": os.path.join(base_dir, "normal_xml", "ImageSets", "Main", "val.txt")
+        "val": os.path.join(base_dir, "normal_xml", "ImageSets", "Main", "val.txt"),
+        "test": os.path.join(base_dir, "normal_xml", "ImageSets", "Main", "test.txt")
     }
 
     print("Creating dataset structure for YOLOv26...")

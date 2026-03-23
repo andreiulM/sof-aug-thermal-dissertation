@@ -29,6 +29,11 @@ class PipelineConfig:
     sahi_slice_height: int = 256
     sahi_overlap_ratio_w: float = 0.20
     sahi_overlap_ratio_h: float = 0.20
+    
+    # Batch size for SAHI processing. Increasing this can improve GPU utilization.
+    sahi_batch_size: int = 4
+    # If False, SAHI will only run on slices, saving a redundant full-res pass.
+    sahi_perform_standard_pred: bool = False
 
     # NMM merges overlapping boxes from adjacent slices instead of suppressing
     # the lower-confidence one, preserving recall on small targets.

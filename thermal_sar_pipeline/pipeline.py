@@ -87,22 +87,39 @@ class ThermalSARPipeline:
         self._frame_counter += 1
         timer = CUDATimer(self.config.model_device)
         enhanced_frame = None
+        
+        # Intermediate results for metric analysis
+        dets_std_count = None
+        dets_sahi_count = None
+        dets_esrgan_sahi_count = None
 
         with timer:
-            detections = self._sahi.detect_standard(frame)
-            mode = MODE_STANDARD
+            # Stage 1: Standard Inference (Skip if forced SAHI)
+            if self.config.sahi_trigger_size_px < 1000:
+                detections = self._sahi.detect_standard(frame)
+                dets_std_count = len(detections)
+                mode = MODE_STANDARD
+            else:
+                detections = []
+                mode = MODE_SAHI # Start in SAHI
 
-            if self._needs_sahi(detections):
+            # Stage 2: Slicing (SAHI)
+            # Escalates if standard found only small things, or if forced.
+            if mode == MODE_SAHI or self._needs_sahi(detections):
                 detections = self._sahi.detect_sahi(frame)
+                dets_sahi_count = len(detections)
                 mode = MODE_SAHI
-                logger.debug("Escalated to SAHI (largest bbox < %d px)", self.config.sahi_trigger_size_px)
+                if self.config.sahi_trigger_size_px < 1000:
+                    logger.debug("Escalated to SAHI (largest bbox < %d px)", self.config.sahi_trigger_size_px)
 
+            # Stage 3: sr and slicing (intensive)
             if mode == MODE_SAHI and self._needs_esrgan(detections):
                 try:
                     enhanced, enh_ms = self._enhancer.enhance(frame)
                     enhanced_frame = enhanced
                     detections = self._sahi.detect_sahi(enhanced)
                     detections = self._scale_detections(detections, frame, enhanced)
+                    dets_esrgan_sahi_count = len(detections)
                     mode = MODE_ESRGAN_SAHI
                     logger.debug(
                         "Escalated to ESRGAN+SAHI in %.1f ms (largest bbox < %d px)",
@@ -120,6 +137,9 @@ class ThermalSARPipeline:
             fps=fps,
             mode=mode,
             num_detections=len(detections),
+            dets_standard=dets_std_count,
+            dets_sahi=dets_sahi_count,
+            dets_esrgan_sahi=dets_esrgan_sahi_count,
         )
         self._metrics.record(frame_metrics)
 
@@ -257,6 +277,9 @@ class ThermalSARPipeline:
 
         if self._metrics is not None:
             logger.info("\n%s", self._metrics.report())
+            csv_path = self._metrics.export_csv("search_rescue_metrics.csv")
+            if csv_path:
+                logger.info("Analysis data exported to: %s", csv_path)
 
         cv2.destroyAllWindows()
         self._is_initialized = False

@@ -1,0 +1,8 @@
+path: wisard_dataset   
+train: images/test     # required by yolo validation
+val: images/test       # same
+test: images/test      # ALL!! FLIR/IR images packaged as test
+### TODO: pick images to test and images to train. Currently testing on all images
+
+names:
+  0: Person

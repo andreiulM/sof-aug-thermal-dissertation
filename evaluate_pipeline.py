@@ -1,0 +1,193 @@
+import os
+import json
+import logging
+import time
+import argparse
+import cv2
+import numpy as np
+
+from pycocotools.coco import COCO
+from pycocotools.cocoeval import COCOeval
+
+from thermal_sar_pipeline.config import PipelineConfig
+from thermal_sar_pipeline.pipeline import ThermalSARPipeline
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
+logger = logging.getLogger("evaluate_pipeline")
+
+def parse_yolo_labels(lbl_path, img_w, img_h):
+    bboxes = []
+    if not os.path.exists(lbl_path):
+        return bboxes
+    
+    with open(lbl_path, "r") as f:
+        for line in f:
+            parts = line.strip().split()
+            if len(parts) >= 5:
+                # YOLO format: class, x_center, y_center, width, height (normalized)
+                x_c = float(parts[1]) * img_w
+                y_c = float(parts[2]) * img_h
+                w = float(parts[3]) * img_w
+                h = float(parts[4]) * img_h
+                
+                x_min = x_c - w / 2.0
+                y_min = y_c - h / 2.0
+                
+                bboxes.append([x_min, y_min, w, h])
+    return bboxes
+
+def evaluate(dataset_path: str, model_path: str, mode: str = "adaptive", limit: int = 0):
+    """
+    Evaluates the Thermal SAR Pipeline over a dataset.
+    modes: 
+      - "adaptive": SAHI dynamically triggers if objects are too small (Your exact thesis pipeline).
+      - "adaptive_esrgan": SAHI + ESRGAN dynamically trigger based on object size (Fully loaded thesis pipeline).
+      - "force_sahi": SAHI runs on every single frame statically.
+    """
+    img_dir = os.path.join(dataset_path, "images", "test")
+    lbl_dir = os.path.join(dataset_path, "labels", "test")
+    
+    if not os.path.exists(img_dir):
+        logger.error(f"Image directory not found: {img_dir}")
+        return
+        
+    img_files = [f for f in os.listdir(img_dir) if f.endswith(('.jpg', '.png'))]
+    if limit > 0:
+        img_files = img_files[:limit]
+        
+    logger.info(f"Found {len(img_files)} images for evaluation.")
+
+    # Configure the pipeline
+    config_kwargs = {
+        "model_path": model_path,
+        "half_precision": True,
+        "target_class_ids": (0,)
+    }
+    
+    if mode == "adaptive":
+        config_kwargs["esrgan_auto_enhance"] = False
+        logger.info("Evaluating ADAPTIVE SAHI (Pipeline dynamically chooses Standard vs SAHI based on bbox size)")
+    elif mode == "adaptive_esrgan":
+        config_kwargs["esrgan_auto_enhance"] = True
+        logger.info("Evaluating FULL HYBRID ADAPTIVE (Standard -> SAHI -> ESRGAN escalating based on bbox size)")
+    elif mode == "force_sahi":
+        config_kwargs["sahi_trigger_size_px"] = 9999
+        config_kwargs["esrgan_auto_enhance"] = False
+        logger.info("Evaluating FORCED SAHI (SAHI runs on 100% of frames)")
+
+    config = PipelineConfig(**config_kwargs)
+    
+    coco_gt_dict = {
+        "images": [],
+        "annotations": [],
+        "categories": [{"id": 0, "name": "Person"}]
+    }
+    
+    coco_dt_list = []
+    annotation_id = 1
+    total_latency_ms = 0.0
+
+    with ThermalSARPipeline(config) as pipeline:
+        logger.info("Pipeline Initialized. Starting Inference...")
+        
+        for img_id, img_name in enumerate(img_files, start=1):
+            img_path = os.path.join(img_dir, img_name)
+            lbl_path = os.path.join(lbl_dir, os.path.splitext(img_name)[0] + ".txt")
+            
+            frame = cv2.imread(img_path)
+            if frame is None:
+                continue
+                
+            img_h, img_w = frame.shape[:2]
+            
+            # Ground truth image record
+            coco_gt_dict["images"].append({
+                "id": img_id,
+                "file_name": img_name,
+                "width": img_w,
+                "height": img_h
+            })
+            
+            # Ground truth annotations record
+            gt_boxes = parse_yolo_labels(lbl_path, img_w, img_h)
+            for box in gt_boxes:
+                coco_gt_dict["annotations"].append({
+                    "id": annotation_id,
+                    "image_id": img_id,
+                    "category_id": 0,
+                    "bbox": box,
+                    "area": box[2] * box[3],
+                    "iscrowd": 0
+                })
+                annotation_id += 1
+            
+            # INFERENCE 
+            t0 = time.perf_counter()
+            result = pipeline.process_frame(frame)
+            latency_ms = (time.perf_counter() - t0) * 1000.0
+            
+            if img_id > config.warmup_frames:
+                total_latency_ms += latency_ms
+
+            # Predictions record
+            for det in result.detections:
+                x1, y1, x2, y2 = det.bbox
+                w, h = x2 - x1, y2 - y1
+                if det.class_id == 0:
+                    coco_dt_list.append({
+                        "image_id": img_id,
+                        "category_id": 0,
+                        "bbox": [x1, y1, w, h],
+                        "score": det.confidence
+                    })
+                    
+            if img_id % 100 == 0:
+                logger.info(f"Processed {img_id}/{len(img_files)} frames... Current pipeline mode: {result.mode}")
+
+    avg_latency = total_latency_ms / max(1, (len(img_files) - config.warmup_frames))
+    
+    logger.info("Inference complete. Calculating COCO metrics...")
+    
+    # Write temporary JSONs for pycocotools
+    gt_json_path = f"tmp_gt_{mode}.json"
+    dt_json_path = f"tmp_dt_{mode}.json"
+    
+    with open(gt_json_path, "w") as f: json.dump(coco_gt_dict, f)
+    with open(dt_json_path, "w") as f: json.dump(coco_dt_list, f)
+        
+    try:
+        coco_gt = COCO(gt_json_path)
+        coco_dt = coco_gt.loadRes(dt_json_path)
+        
+        coco_eval = COCOeval(coco_gt, coco_dt, 'bbox')
+        coco_eval.evaluate()
+        coco_eval.accumulate()
+        coco_eval.summarize()
+        
+        logger.info("="*50)
+        logger.info(f"  FINAL PIPELINE METRICS: {mode.upper()}")
+        logger.info("="*50)
+        logger.info(f"  Average Pipeline Latency : {avg_latency:.2f} ms per frame ({1000/avg_latency:.1f} FPS)")
+        logger.info("="*50)
+        logger.info("  Standard mAP@0.5-0.95    : %.3f" % coco_eval.stats[0])
+        logger.info("  Standard mAP@0.5         : %.3f" % coco_eval.stats[1])
+        logger.info("  Small AP (AP_S)          : %.3f" % coco_eval.stats[3])
+        logger.info("  Small AR (AR_S)          : %.3f" % coco_eval.stats[11])
+        logger.info("="*50)
+
+    except Exception as e:
+        logger.error(f"Failed to calculate COCO eval metrics: {e}")
+        
+    finally:
+        if os.path.exists(gt_json_path): os.remove(gt_json_path)
+        if os.path.exists(dt_json_path): os.remove(dt_json_path)
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dataset", type=str, default="wisard_dataset", help="Path to dataset root")
+    parser.add_argument("--model", type=str, default="runs/detect/yolo26s_hit_uav_person2/weights/best.pt", help="Path to best.pt weights")
+    parser.add_argument("--mode", type=str, choices=["adaptive", "adaptive_esrgan", "force_sahi"], default="adaptive")
+    parser.add_argument("--limit", type=int, default=0, help="Limit number of images for quick testing")
+    
+    args = parser.parse_args()
+    evaluate(args.dataset, args.model, args.mode, args.limit)

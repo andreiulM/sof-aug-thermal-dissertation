@@ -1,14 +1,19 @@
 # Ignore training outputs/artifacts from ultralytics
 runs/
+WiSARDv1/
+HIT-UAV-Infrared-Thermal-Dataset/
+wisard_dataset/
+
+# Private stuff
 
 # Python caching
 __pycache__/
 *.pyc
-
-# Virtual environment
 .venv/
 venv/
 
 # IDEs
 .vscode/
 .idea/
+weights/RealESRGAN_x2plus.pth
+search_rescue_metrics.csv

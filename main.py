@@ -13,106 +13,25 @@ from thermal_sar_pipeline.config import PipelineConfig
 from thermal_sar_pipeline.pipeline import ThermalSARPipeline
 
 
-class SyntheticThermalSource:
-    """
-    Generates 640x512 grayscale frames
-    """
-
-    def __init__(
-        self,
-        width: int = 640,
-        height: int = 512,
-        num_targets: int = 5,
-        seed: int = 42,
-    ) -> None:
-        self.width = width
-        self.height = height
-        self.num_targets = num_targets
-        self.rng = np.random.RandomState(seed)
-        self.frame_count = 0
-
-        self._targets = []
-        for _ in range(num_targets):
-            self._targets.append({
-                "x": self.rng.randint(30, width - 30),
-                "y": self.rng.randint(30, height - 30),
-                "size": self.rng.randint(10, 30),
-                "intensity": self.rng.randint(180, 255),
-                "dx": self.rng.uniform(-0.5, 0.5),
-                "dy": self.rng.uniform(-0.5, 0.5),
-            })
-
-        y_coords = np.linspace(0, 1, height).reshape(-1, 1)
-        self._bg_gradient = (80 + 40 * y_coords).astype(np.uint8)
-        self._bg_gradient = np.broadcast_to(self._bg_gradient, (height, width)).copy()
-
-    def read(self) -> tuple[bool, np.ndarray]:
-        self.frame_count += 1
-
-        noise = self.rng.normal(0, 8, (self.height, self.width)).astype(np.float32)
-        frame = self._bg_gradient.astype(np.float32) + noise
-
-        for target in self._targets:
-            target["x"] += target["dx"]
-            target["y"] += target["dy"]
-
-            if target["x"] < 20 or target["x"] > self.width - 20:
-                target["dx"] *= -1
-            if target["y"] < 20 or target["y"] > self.height - 20:
-                target["dy"] *= -1
-
-            cx, cy = int(target["x"]), int(target["y"])
-            sz = target["size"]
-            intensity = target["intensity"]
-
-            y_grid, x_grid = np.ogrid[
-                max(0, cy - sz * 2):min(self.height, cy + sz * 2),
-                max(0, cx - sz * 2):min(self.width, cx + sz * 2),
-            ]
-            dist_sq = (x_grid - cx) ** 2 + (y_grid - cy) ** 2
-            sigma_sq = (sz / 2.0) ** 2
-            blob = intensity * np.exp(-dist_sq / (2 * sigma_sq))
-
-            y_start = max(0, cy - sz * 2)
-            y_end = min(self.height, cy + sz * 2)
-            x_start = max(0, cx - sz * 2)
-            x_end = min(self.width, cx + sz * 2)
-
-            frame[y_start:y_end, x_start:x_end] += blob.astype(np.float32)
-
-        frame = np.clip(frame, 0, 255).astype(np.uint8)
-        return True, frame
-
-    def release(self) -> None:
-        pass
-
-
 def create_video_source(
     source_path: Optional[str],
     config: PipelineConfig,
 ) -> object:
-    if source_path and Path(source_path).exists():
-        logging.info("Opening video file: %s", source_path)
-        cap = cv2.VideoCapture(source_path)
-        if not cap.isOpened():
-            logging.error("Failed to open video: %s", source_path)
-            sys.exit(1)
-        return cap
-    else:
-        if source_path:
-            logging.warning(
-                "Video file not found: %s — falling back to synthetic frames.",
-                source_path,
-            )
-        logging.info(
-            "Using synthetic thermal source (%dx%d)",
-            config.frame_width, config.frame_height,
-        )
-        return SyntheticThermalSource(
-            width=config.frame_width,
-            height=config.frame_height,
-            num_targets=5,
-        )
+    if not source_path:
+        logging.error("No video source provided! Provide a path using --source.")
+        sys.exit(1)
+        
+    if not Path(source_path).exists():
+        logging.error("Failed to open video. File does not exist: %s", source_path)
+        sys.exit(1)
+
+    logging.info("Opening video file: %s", source_path)
+    cap = cv2.VideoCapture(source_path)
+    if not cap.isOpened():
+        logging.error("Failed to open video stream: %s", source_path)
+        sys.exit(1)
+        
+    return cap
 
 
 def parse_args() -> argparse.Namespace:
@@ -148,6 +67,22 @@ def parse_args() -> argparse.Namespace:
         "--confidence", type=float, default=None,
         help="Detection confidence threshold (overrides config)",
     )
+    parser.add_argument(
+        "--esrgan", action="store_true",
+        help="Enable automatic ESRGAN enhancement for small objects",
+    )
+    parser.add_argument(
+        "--sahi-only", action="store_true",
+        help="Force SAHI processing for every frame",
+    )
+    parser.add_argument(
+        "--no-sahi", action="store_true",
+        help="Disable SAHI (standard inference only)",
+    )
+    parser.add_argument(
+        "--stride", type=int, default=1,
+        help="Frame processing stride (default: 1, e.g. 2 to process every 2nd frame)",
+    )
 
     return parser.parse_args()
 
@@ -169,6 +104,16 @@ def main() -> None:
         config_kwargs["model_confidence"] = args.confidence
     if args.gpu is not None:
         config_kwargs["model_device"] = f"cuda:{args.gpu}"
+    
+    if args.esrgan:
+        config_kwargs["esrgan_auto_enhance"] = True
+    
+    if args.sahi_only:
+        # Force SAHI by setting trigger to a huge value
+        config_kwargs["sahi_trigger_size_px"] = 9999
+    elif args.no_sahi:
+        # Disable SAHI by setting trigger to 0
+        config_kwargs["sahi_trigger_size_px"] = 0
 
     config = PipelineConfig(**config_kwargs)
 
@@ -188,6 +133,10 @@ def main() -> None:
                 if not ret:
                     logger.info("Video source exhausted at frame %d.", frame_idx)
                     break
+                
+                # Skip frames based on stride to optimize FPS
+                if frame_idx % args.stride != 0:
+                    continue
 
                 result = pipeline.process_frame(frame)
 
