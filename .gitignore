@@ -2,7 +2,6 @@
 runs/
 WiSARDv1/
 HIT-UAV-Infrared-Thermal-Dataset/
-wisard_dataset/
 
 # Private stuff
 
@@ -17,3 +16,5 @@ venv/
 .idea/
 weights/RealESRGAN_x2plus.pth
 search_rescue_metrics.csv
+tmp_checker_out.txt
+.cache

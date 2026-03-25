@@ -1,13 +1,21 @@
-from __future__ import annotations
-
 import logging
 import time
+import sys
 from pathlib import Path
 from typing import Optional, Tuple
 
 import cv2
 import numpy as np
 import torch
+
+# --- Monkeypatch for BasicSR/Torchvision compatibility ---
+try:
+    import torchvision
+    if not hasattr(torchvision.transforms, 'functional_tensor'):
+        import torchvision.transforms.functional as F
+        sys.modules['torchvision.transforms.functional_tensor'] = sys.modules['torchvision.transforms.functional']
+except ImportError:
+    pass
 
 from thermal_sar_pipeline.config import PipelineConfig
 
@@ -18,11 +26,8 @@ try:
     from basicsr.archs.rrdbnet_arch import RRDBNet
     from realesrgan import RealESRGANer
     _ESRGAN_AVAILABLE = True
-except ImportError:
-    logger.warning(
-        "Real-ESRGAN dependencies not installed. "
-        "Install with: pip install realesrgan basicsr"
-    )
+except Exception as e:
+    logger.warning(f"Real-ESRGAN could not be loaded: {e}")
 
 
 class FrameEnhancer:
