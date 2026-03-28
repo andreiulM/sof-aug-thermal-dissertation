@@ -1,0 +1,119 @@
+# Training Progress Update: Thermal SAR & YOLOv26s
+
+As a quick reminder, this document summarizes the iterative training experimentation conducted for UAV-based thermal person detection. The focus has been on maximizing **Recall** ("Fact of Finding") for small targets in IR imagery using two distinct architectures: **RT-DETR-L** (Real-Time DEtection TRansformer) and **YOLOv26s** (NMS-Free YOLO). For training, I used two datasets: HIT-UAV and WiSAR (Wilderness Search and Rescue - a dataset with thermal images of people in the wilderness). 
+
+---
+
+## 1. Thermal SAR Runs (RT-DETR-L)
+The RT-DETR model was selected for its transformer-based global context, which is beneficial for distinguishing small thermal signatures from background noise.
+
+### Run 1: Baseline & Classification Dominance (`rtdetr_l_thermal_sar`)
+*   **Objective**: Establish a baseline using default RT-DETR-L parameters.
+*   **Key Parameters**: `cls=10.0`, `box=7.5`, `iou=1.0`.
+*   **Observations**: The high classification weight relative to localization caused a "recall collapse." The model became overly selective, only detecting targets with near-perfect features.
+*   **Results**: Peaked at ~0.60 Recall but showed instability.
+
+### Run 2: Localization Focus (`rtdetr_l_thermal_sar2`)
+*   **Objective**: Force the model to prioritize bounding box accuracy and small-target localization.
+*   **Key Parameters**: `box=15.0` (doubled), `cls=2.5`, `iou=0.7`, `scale=0.5`.
+*   **Observations**: Localization improved significantly. Recall reached **0.62**, but the model started overfitting on the train set due to high learning rates and lack of strong regularization.
+*   **Results**: mAP50 ~0.55.
+
+### Run 3: Regularized Optimization (`rtdetr_l_thermal_sar3`)
+*   **Objective**: Stabilize training and prevent overfitting via backbone freezing and dropout.
+*   **Key Parameters**: `lr0=5e-5` (halved), `weight_decay=5e-4` (increased), `freeze=10` (backbone frozen), `dropout=0.1`.
+*   **Observations**: This is the current best-performing run. Freezing the initial HGNet/ResNet layers preserved general edge/texture features while the transformer head specialized in thermal person signatures.
+*   **Results**: **Precision: 0.78, Recall: 0.61, mAP50: 0.66**. The training curve is the most stable of all transformer runs.
+
+---
+
+## 2. YOLOv26s Runs
+YOLOv26s was used as the lightweight alternative designed for deployment on the NVIDIA Jetson Orin Nano.
+
+### Run 1: The "High Leakage" Baseline (`yolo26s_hit_uav_person2`)
+*   **Objective**: Test vanilla YOLOv26s on the standard HIT-UAV dataset.
+*   **Key Parameters**: Default augmentations (`erasing=0.4`, `hsv_v=0.4`), `lr0=0.01`.
+*   **Observations**: While metrics were extremely high (mAP50 ~0.93), this was identified as a **false positive** result due to data leakage (consecutive video frames appearing in both train and validation splits due to the "default" dataset splitting method - this is a major oversight of the creators of the dataset).
+*   **Conclusion**: Identified the need for sequence-aware dataset partitioning and led me to searching for a second dataset. ALSO, I changed the training data for HIT-UAV so there is no overlaping between test, train and validation sets, preventing data leakage in the next runs.
+
+### Run 2: IR Domain Adaptation (`yolo26s_thermal_sar3`)
+*   **Objective**: Train on the cleaned `master_thermal` dataset (no leakage) with IR-specific augmentations.
+*   **Key Parameters**: `optimizer=AdamW`, `hsv_h/s=0.0` (disabled color augs), `erasing=0.0` (prevent losing tiny targets), `box=10.0`.
+*   **Observations**: Observed the "true" performance floor. metrics settled into realistic ranges. The model struggled more with 5-10 pixel targets compared to the transformer model.
+*   **Results**: Recall ~ 0.53, mAP50 ~ 0.49.
+
+### Run 3: Recall-First Fine-tuning (`yolo26s_thermal_sar4`)
+*   **Objective**: Fine-tune the Run 2 weights specifically to boost "Fact of Finding" detections.
+*   **Key Parameters**: `lr0=1e-4`, `cls=10.0`, `mosaic=0.0` (disabled in final stages to focus on raw frame features), `scale=0.1`.
+*   **Observations**: By massively increasing classification weight and lowering the learning rate, we forced the model to generate higher confidence scores for person candidates.
+*   **Results**: Precision ~ 0.66, mAP50 ~ 0.53. While Recall remained around 0.52 on the base resolution, these results are expected to improve significantly when paired with the **Adaptive SAHI** module in the inference pipeline.
+
+---
+
+## 3. Progressive Training Methodology
+The training was conducted in three phases to handle data leakage, Recall maximisation and domain adaptation challenges:
+
+1.  **Phase I: Dataset Audit**: Identification of data leakage in default splitting and transition to a sequence-aware (video-clip based) split.
+2.  **Phase II: Domain Adaptation**: Introduction of the **WiSAR** dataset and disabling IR-invalid augmentations (like color HSV and destructive random erasing).
+3.  **Phase III: Recall Engineering**: Specialized fine-tuning (backbone freezing for RT-DETR and high classification pressure for YOLOv26s) to maximize finding performance.
+
+---
+
+## 4. Comparative Summary
+
+| Model | Run ID | Dataset(s) | Key Strategy | Prec. | Rec. | mAP50 | mAP50-95 | Notes |
+| :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| **YOLOv26s** | Run 1 | HIT-UAV | Vanilla (Leakage) | 0.92 | 0.87 | **0.93** | 0.53 | **Discarded**: Data leakage (sequential overlap) |
+| **YOLOv26s** | Run 2 | HIT+WiSAR | Domain Adapt. | 0.64 | 0.53 | 0.49 | 0.25 | Realistic baseline after data correction |
+| **YOLOv26s** | Run 3 | HIT+WiSAR | Recall Finetune | 0.66 | 0.52 | 0.53 | 0.28 | Forced confidence; best for SAHI pipeline |
+| **RT-DETR-L** | Run 1 | HIT+WiSAR | Baseline | 0.74 | 0.53 | 0.56 | 0.25 | Transformer base; classification dominance |
+| **RT-DETR-L** | Run 2 | HIT+WiSAR | Box-Heavy | 0.76 | 0.55 | 0.56 | 0.27 | Localization priority; slight overfitting |
+| **RT-DETR-L** | Run 3 | HIT+WiSAR | Reg. Optimized | **0.78** | **0.62** | **0.66** | **0.30** | Best performance; Frozen backbone + Dropout |
+
+---
+
+## 5. State-of-the-Art (SOTA) Comparison
+To contextualize these results, the performance was compared against recent literature specializing in thermal vision and small object detection:
+
+| Source / Paper | Model | Domain | Target Metric | Comparison to Our Best |
+| :--- | :--- | :--- | :--- | :--- |
+| **Robledo-Vega et al. (2025)** | YOLO11s | Thermal Face | 0.99 mAP50 | Higher metrics due to larger target size (faces) vs. our small UAV targets. |
+| **Furqan Jan et al. (2025)** | YOLOv8s | Low-light Urban | 0.86 F1 Score | Demonstrates YOLOv8 robustness in urban IR; validates our switch to AdamW. |
+| **Wang et al. (2025)** | ISR-YOLOv8 | **HIT-UAV** | **0.80 Recall** | **Key Benchmark**: Their use of Super-Resolution (SR) and Attention achieved 80% recall on HIT-UAV. |
+
+### Analysis of the Gap
+The ~18% gap between our current Best Recall (0.62) and the SOTA ISR-YOLOv8 (0.80) is primarily attributed to their integration of a **Super-Resolution (SR)** sub-network during training. This validates our next step of fully integrating the **Real-ESRGAN x2** enhancement and **Adaptive SAHI** modules, which serve a similar purpose of increasing effective resolution for small person targets.
+
+---
+
+## 6. Metric Provenance & Data Integrity
+All metrics presented in this update were extracted directly from the training logs generated by the **Ultralytics** framework within this repository. 
+
+*   **Location**: Metrics are stored in the `runs/detect/<run_id>/` directories.
+*   **Primary Source**: The `results.csv` file provides the per-epoch history of Precision (P), Recall (R), and mAP.
+*   **Hyperparameters**: The exact training conditions (learning rate, loss weights, augmentations) are documented in the `args.yaml` file within each run's folder.
+*   **Data Splits**: The `master_thermal.yaml` file defines the combined dataset paths used for the valid (non-leaking) runs.
+
+## 7. Next Steps for Dissertation
+1.  **Pipeline Integration**: Measure the lift provided by **Adaptive SAHI** (2x2 slicing) on the YOLOv26s model.
+2.  **Latency Benchmark**: Verify if RT-DETR-L can meet the real-time requirements on Jetson Orin Nano (expected ~5-10 FPS) vs YOLOv26s (~20-30 FPS).
+3.  **Enhancement Check**: Compare results against the **Real-ESRGAN** x2 enhancement module currently integrated in the pipeline.
+
+---
+
+## 8. Hyperparameter Optimization Details
+The following table summarizes the key iterative adjustments made to the training configuration to overcome domain-specific challenges (thermal noise, small targets).
+
+| Model | Run ID | `lr0` | `wd` | `box` | `cls` | `dfl` | `iou` (NMS) | `freeze` | `dropout` | `erasing` | `hsv_v` | `mosaic` |
+| :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **RT-DETR-L** | Run 1 | 1e-4 | 1e-4 | 7.5 | 10.0 | 1.5 | 1.0 | null | 0.0 | 0.0 | 0.3 | 1.0 |
+| **RT-DETR-L** | Run 2 | 1e-4 | 1e-4 | 15.0 | 2.5 | 2.0 | 0.7 | null | 0.0 | 0.0 | 0.3 | 1.0 |
+| **RT-DETR-L** | Run 3 | 5e-5 | 5e-4 | 7.5 | 1.0 | 1.5 | 0.5 | 10 | 0.1 | 0.0 | 0.3 | 1.0 |
+| **YOLOv26s** | Run 1 | 1e-2 | 5e-4 | 7.5 | 0.5 | 1.5 | 0.7 | null | 0.0 | 0.4 | 0.4 | 1.0 |
+| **YOLOv26s** | Run 2 | 2e-3 | 5e-4 | 10.0 | 2.0 | 1.5 | 0.7 | null | 0.0 | 0.0 | 0.3 | 1.0 |
+| **YOLOv26s** | Run 3 | 1e-4 | 5e-4 | 5.0 | 10.0 | 1.5 | 0.7 | null | 0.0 | 0.0 | 0.1 | 0.0 |
+
+### Key Optimization Insights:
+*   **Loss Weight Shift**: Transitioning from classification dominance (`cls=10.0` which I though would help with Recall metrics) to localization focus (`box=15.0`) in RT-DETR was critical for identifying human shapes rather than generic high-temp points.
+*   **Regularization**: The addition of **Dropout (0.1)** and **Backbone freezing (10 layers)** in RT-DETR Run 3 provided the breakthrough in stability on the combined HIT+WiSAR dataset.
+*   **Thermal Augmentation**: Disabling random erasing and color (HSV-H/S) was essential; default YOLO augmentations were found to be too destructive for tiny 5-10 pixel infrared targets.

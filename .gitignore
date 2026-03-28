@@ -1,5 +1,4 @@
 # Ignore training outputs/artifacts from ultralytics
-runs/
 WiSARDv1/
 HIT-UAV-Infrared-Thermal-Dataset/
 
@@ -18,3 +17,5 @@ weights/RealESRGAN_x2plus.pth
 search_rescue_metrics.csv
 tmp_checker_out.txt
 .cache
+full_training_first.log
+full_training.log
