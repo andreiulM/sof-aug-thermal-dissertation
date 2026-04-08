@@ -1,16 +1,17 @@
 # Combined HIT-UAV and WiSARDv1 Thermal Datasets for multi-domain training
 
+path: ./
 train: 
-  - C:/Users/manta/Documents/master-projects/sof-aug-thermal/hit_uav_dataset/images/train
-  - C:/Users/manta/Documents/master-projects/sof-aug-thermal/wisard_dataset/images/train
+  - hit_uav_dataset/images/train
+  - wisard_dataset/images/train
 
 val: 
-  - C:/Users/manta/Documents/master-projects/sof-aug-thermal/hit_uav_dataset/images/val
-  - C:/Users/manta/Documents/master-projects/sof-aug-thermal/wisard_dataset/images/val
+  - hit_uav_dataset/images/val
+  - wisard_dataset/images/val
 
 test:
-  - C:/Users/manta/Documents/master-projects/sof-aug-thermal/hit_uav_dataset/images/test
-  - C:/Users/manta/Documents/master-projects/sof-aug-thermal/wisard_dataset/images/test
+  - hit_uav_dataset/images/test
+  - wisard_dataset/images/test
 
 nc: 1
 names: ['Person']
