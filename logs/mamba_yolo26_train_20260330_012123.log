@@ -1,0 +1,23 @@
+2026-03-30 01:21:24 | DEBUG    | matplotlib                     | matplotlib data path: C:\Users\manta\Documents\master-projects\sof-aug-thermal\venv\Lib\site-packages\matplotlib\mpl-data
+2026-03-30 01:21:24 | DEBUG    | matplotlib                     | CONFIGDIR=C:\Users\manta\.matplotlib
+2026-03-30 01:21:24 | DEBUG    | matplotlib                     | interactive is False
+2026-03-30 01:21:24 | DEBUG    | matplotlib                     | platform is win32
+2026-03-30 01:21:24 | DEBUG    | matplotlib                     | CACHEDIR=C:\Users\manta\.matplotlib
+2026-03-30 01:21:24 | DEBUG    | matplotlib.font_manager        | Using fontManager instance from C:\Users\manta\.matplotlib\fontlist-v390.json
+2026-03-30 01:21:25 | INFO     | models.mamba_backbone          | MambaVision: mamba_ssm not found — using pure-PyTorch selective scan. Training will work but is ~2-3x slower. For best performance on Linux/Jetson, install mamba-ssm.
+2026-03-30 01:21:25 | INFO     | train_mamba_yolo               | Building Mamba-YOLO26 model for 1 class(es)...
+2026-03-30 01:21:25 | INFO     | models.mamba_yolo26            | MambaVision backbone 'mambavision_t' loaded. Feature channels: P3=160, P4=320, P5=640
+2026-03-30 01:21:25 | INFO     | train_mamba_yolo               | ================================================================================
+2026-03-30 01:21:25 | INFO     | train_mamba_yolo               | MODEL ARCHITECTURE SUMMARY
+2026-03-30 01:21:25 | INFO     | train_mamba_yolo               | ================================================================================
+2026-03-30 01:21:25 | INFO     | train_mamba_yolo               |   Architecture:      Mamba-YOLO26 (MambaVision-T + YOLO26 Head)
+2026-03-30 01:21:25 | INFO     | train_mamba_yolo               |   Total params:      41,687,038
+2026-03-30 01:21:25 | INFO     | train_mamba_yolo               |   Trainable params:  41,687,038
+2026-03-30 01:21:25 | INFO     | train_mamba_yolo               |   Backbone params:   31,155,808 (MambaVision-T)
+2026-03-30 01:21:25 | INFO     | train_mamba_yolo               |   Neck+Head params:  10,531,230 (YOLO26 FPN/PAN + Detect)
+2026-03-30 01:21:25 | INFO     | train_mamba_yolo               |   Detection strides: [8.0, 16.0, 32.0]
+2026-03-30 01:21:25 | INFO     | train_mamba_yolo               |   End-to-End:        True
+2026-03-30 01:21:25 | INFO     | train_mamba_yolo               |   Classes:           1
+2026-03-30 01:21:25 | INFO     | train_mamba_yolo               |   Feature channels:  [160, 320, 640]
+2026-03-30 01:21:25 | INFO     | train_mamba_yolo               | ================================================================================
+2026-03-30 01:21:25 | DEBUG    | train_mamba_yolo               | Post-build: GPU Memory: 0.00 GB allocated, 0.00 GB reserved

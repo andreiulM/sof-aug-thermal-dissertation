@@ -11,11 +11,12 @@ def train_hit_uav_rtdetr():
     model = RTDETR("rtdetr-l.pt")
 
     config = {
-        # --- Core ---
+        # --- Core [RUN HISTORY: R1=640/NoScale | R2=640/NoScale | R3=640/NoScale] ---
         "data": "master_thermal.yaml",
         "epochs": 200,
-        "imgsz": 640,           # Keep at 640 since we use SAHI in inference
-        "batch": 8,             # Transformers are extremely VRAM hungry (Reduced from 16 to 8 for the RTX 5070)
+        "imgsz": 800,           # RUN-4: 800px (prev R1-R3: 640px)
+        "multi_scale": False,    # RUN-4: Enabled (Robust to any altitude)
+        "batch": 8,             # (Uses ~9.x GB VRAM)
         "device": 0,
         "name": "rtdetr_l_thermal_sar",
         "patience": 60,
@@ -26,24 +27,24 @@ def train_hit_uav_rtdetr():
         "workers": 4,
         "nbs": 64,              # NEW: Gradient Accumulation — simulates batch=64 (accumulates 8 steps of batch=8)
 
-        # --- Transfer Learning Strategy ---
-        "freeze": 10,           # NEW: Freeze first 10 backbone layers (preserves COCO edge/texture features)
-        "dropout": 0.1,         # NEW: Prevents overfitting on 7.5k thermal images
+        # --- Transfer Learning Strategy [RUN HISTORY: R1/R2=None | R3=Freeze-10/Dropout-0.1] ---
+        "freeze": 5,            # RUN-4: Reduced to 5 (prev R3: 10)
+        "dropout": 0.1,         # RUN-4: Keeping 0.1 from R3 (Proven to stabilize Precision)
 
-        # --- Optimizer (Run2: lr0=1e-4, wd=1e-4) ---
-        "optimizer": "AdamW",   # prevents auto-fallback to SGD (bad for transformers)
+        # --- Optimizer [RUN HISTORY: R1=SGD/1e-4 | R2=AdamW/1e-4 | R3=AdamW/5e-5] ---
+        "optimizer": "AdamW",   # (From Run3) mandatory for Transformers
         "cos_lr": True,         # Cosine annealing
-        "lr0": 0.00005,         # HALVED (prev: 0.0001): Slower descent prevents early overfitting
-        "weight_decay": 0.0005, # UP (prev: 0.0001): Stronger L2 regularization combats memorization
-        "warmup_epochs": 5,     # UP (prev: 3): Gives frozen backbone time to stabilize before head learns
+        "lr0": 0.0001,          # RUN-4: 1e-4 (Restored from R2)
+        "weight_decay": 0.0005, # RUN-4: 5e-4 (From R3)
+        "warmup_epochs": 5,     # RUN-4: 5 (From R3)
 
-        # --- Recall-First Loss Weights ---
-        # Run1: box=7.5, cls=10, iou=1.0 → Recall collapsed from cls dominance
-        # Run2: box=15.0, cls=2.5, iou=0.7, dfl=2.0 → Recall peaked 0.62, still overfits
-        "box": 7.5,            # RESET TO DEFAULT: Let the model find its own box balance
-        "cls": 1.0,            # DEFAULT (prev: 2.5/10.0): With frozen backbone, less pressure needed
-        "iou": 0.5,            # LOWERED (prev: 0.7): More lenient NMS = retains borderline detections = higher Recall
-        "dfl": 1.5,            # RESET TO DEFAULT (prev: 2.0): Less pressure on boundary precision
+        # --- Loss Weights [RUN HISTORY: R1=Cls-10/Box-7.5 | R2=Cls-2.5/Box-15.0 | R3=Cls-1.0/Box-7.5] ---
+        "box": 10.0,           # RUN-4: 10.0 (prev R2: 15.0 | R3: 7.5)
+        "cls": 2.0,            # RUN-4: 2.0 (prev R2: 2.5 | R3: 1.0 | R1: 10.0)
+        "iou": 0.45,           # RUN-4: 0.45 (prev R1/R2: 0.7-1.0 | R3: 0.5)
+        "dfl": 1.5,            # RUN-4: 1.5 (prev R2: 2.0)
+        
+        # --- Augmentations [RUN HISTORY: R1-R3: Scale-0.1 | R4: Scale-0.5 + MultiScale] ---
 
         # --- IR-Specific Augmentation ---
         "hsv_h": 0.0,          # Disable: IR sensors output intensity, not color

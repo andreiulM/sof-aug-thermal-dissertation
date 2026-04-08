@@ -12,18 +12,33 @@ The RT-DETR model was selected for its transformer-based global context, which i
 *   **Key Parameters**: `cls=10.0`, `box=7.5`, `iou=1.0`.
 *   **Observations**: The high classification weight relative to localization caused a "recall collapse." The model became overly selective, only detecting targets with near-perfect features.
 *   **Results**: Peaked at ~0.60 Recall but showed instability.
+*   **Visual Logs**:
+    ![Run 1 RT-DETR Results](runs/detect/rtdetr_l_thermal_sar/results.png)
 
 ### Run 2: Localization Focus (`rtdetr_l_thermal_sar2`)
 *   **Objective**: Force the model to prioritize bounding box accuracy and small-target localization.
 *   **Key Parameters**: `box=15.0` (doubled), `cls=2.5`, `iou=0.7`, `scale=0.5`.
 *   **Observations**: Localization improved significantly. Recall reached **0.62**, but the model started overfitting on the train set due to high learning rates and lack of strong regularization.
 *   **Results**: mAP50 ~0.55.
+*   **Visual Logs**:
+    ![Run 2 RT-DETR Results](runs/detect/rtdetr_l_thermal_sar2/results.png)
 
 ### Run 3: Regularized Optimization (`rtdetr_l_thermal_sar3`)
 *   **Objective**: Stabilize training and prevent overfitting via backbone freezing and dropout.
 *   **Key Parameters**: `lr0=5e-5` (halved), `weight_decay=5e-4` (increased), `freeze=10` (backbone frozen), `dropout=0.1`.
 *   **Observations**: This is the current best-performing run. Freezing the initial HGNet/ResNet layers preserved general edge/texture features while the transformer head specialized in thermal person signatures.
 *   **Results**: **Precision: 0.78, Recall: 0.61, mAP50: 0.66**. The training curve is the most stable of all transformer runs.
+*   **Visual Logs**:
+    ![Run 3 RT-DETR Results](runs/detect/rtdetr_l_thermal_sar3/results.png)
+ 
+### Run 4: High-Res Upsampling Experiment (`rtdetr_l_thermal_sar4`)
+*   **Objective**: Test if upscaling native 640px imagery to 800px provides better "sub-pixel" detail and boosts high-altitude Recall.
+*   **Key Parameters**: `imgsz=800`, `freeze=5` (less freezing), `lr0=1e-4`, `cls=2.0`, `box=10.0`, `iou=0.45` (lenient NMS).
+*   **Observations**: The model underperformed compared to the native 640px run (SAR3). The interpolation noise generated while stretching 640px to 800px caused **localization instability** (a 60% increase in L1 loss compared to SAR3). 
+*   **Results**: Recall reached ~0.55 (vs 0.62 in Run 3); mAP50 dropped to 0.52. 
+*   **Conclusion**: Identified 640px as the "Information Density Limit" for this specific sensor. Artificial upscaling before training is counter-productive.
+*   **Visual Logs**:
+    ![Run 4 RT-DETR Results](runs/detect/rtdetr_l_thermal_sar4/results.png)
 
 ---
 
@@ -35,18 +50,24 @@ YOLOv26s was used as the lightweight alternative designed for deployment on the 
 *   **Key Parameters**: Default augmentations (`erasing=0.4`, `hsv_v=0.4`), `lr0=0.01`.
 *   **Observations**: While metrics were extremely high (mAP50 ~0.93), this was identified as a **false positive** result due to data leakage (consecutive video frames appearing in both train and validation splits due to the "default" dataset splitting method - this is a major oversight of the creators of the dataset).
 *   **Conclusion**: Identified the need for sequence-aware dataset partitioning and led me to searching for a second dataset. ALSO, I changed the training data for HIT-UAV so there is no overlaping between test, train and validation sets, preventing data leakage in the next runs.
+*   **Visual Logs**:
+    ![Run 1 YOLOv26s Results](runs/detect/yolo26s_hit_uav_person2/results.png)
 
 ### Run 2: IR Domain Adaptation (`yolo26s_thermal_sar3`)
 *   **Objective**: Train on the cleaned `master_thermal` dataset (no leakage) with IR-specific augmentations.
 *   **Key Parameters**: `optimizer=AdamW`, `hsv_h/s=0.0` (disabled color augs), `erasing=0.0` (prevent losing tiny targets), `box=10.0`.
 *   **Observations**: Observed the "true" performance floor. metrics settled into realistic ranges. The model struggled more with 5-10 pixel targets compared to the transformer model.
 *   **Results**: Recall ~ 0.53, mAP50 ~ 0.49.
+*   **Visual Logs**:
+    ![Run 2 YOLOv26s Results](runs/detect/yolo26s_thermal_sar3/results.png)
 
 ### Run 3: Recall-First Fine-tuning (`yolo26s_thermal_sar4`)
 *   **Objective**: Fine-tune the Run 2 weights specifically to boost "Fact of Finding" detections.
 *   **Key Parameters**: `lr0=1e-4`, `cls=10.0`, `mosaic=0.0` (disabled in final stages to focus on raw frame features), `scale=0.1`.
 *   **Observations**: By massively increasing classification weight and lowering the learning rate, we forced the model to generate higher confidence scores for person candidates.
 *   **Results**: Precision ~ 0.66, mAP50 ~ 0.53. While Recall remained around 0.52 on the base resolution, these results are expected to improve significantly when paired with the **Adaptive SAHI** module in the inference pipeline.
+*   **Visual Logs**:
+    ![Run 3 YOLOv26s Results](runs/detect/yolo26s_thermal_sar4/results.png)
 
 ---
 
@@ -68,7 +89,8 @@ The training was conducted in three phases to handle data leakage, Recall maximi
 | **YOLOv26s** | Run 3 | HIT+WiSAR | Recall Finetune | 0.66 | 0.52 | 0.53 | 0.28 | Forced confidence; best for SAHI pipeline |
 | **RT-DETR-L** | Run 1 | HIT+WiSAR | Baseline | 0.74 | 0.53 | 0.56 | 0.25 | Transformer base; classification dominance |
 | **RT-DETR-L** | Run 2 | HIT+WiSAR | Box-Heavy | 0.76 | 0.55 | 0.56 | 0.27 | Localization priority; slight overfitting |
-| **RT-DETR-L** | Run 3 | HIT+WiSAR | Reg. Optimized | **0.78** | **0.62** | **0.66** | **0.30** | Best performance; Frozen backbone + Dropout |
+| **RT-DETR-L** | Run 3 | HIT+WiSAR | Reg. Optimized | **0.78** | **0.62** | **0.66** | **0.30** | **Current Best**; Frozen backbone + Dropout |
+| **RT-DETR-L** | Run 4 | HIT+WiSAR | 800px Upscale | 0.69 | 0.55 | 0.52 | 0.24 | **Discarded**: Upsampled noise caused sloppy boxes |
 
 ---
 
@@ -109,6 +131,7 @@ The following table summarizes the key iterative adjustments made to the trainin
 | **RT-DETR-L** | Run 1 | 1e-4 | 1e-4 | 7.5 | 10.0 | 1.5 | 1.0 | null | 0.0 | 0.0 | 0.3 | 1.0 |
 | **RT-DETR-L** | Run 2 | 1e-4 | 1e-4 | 15.0 | 2.5 | 2.0 | 0.7 | null | 0.0 | 0.0 | 0.3 | 1.0 |
 | **RT-DETR-L** | Run 3 | 5e-5 | 5e-4 | 7.5 | 1.0 | 1.5 | 0.5 | 10 | 0.1 | 0.0 | 0.3 | 1.0 |
+| **RT-DETR-L** | Run 4 | 1e-4 | 5e-4 | 10.0 | 2.0 | 1.5 | 0.45 | 5 | 0.1 | 0.0 | 0.3 | 1.0 |
 | **YOLOv26s** | Run 1 | 1e-2 | 5e-4 | 7.5 | 0.5 | 1.5 | 0.7 | null | 0.0 | 0.4 | 0.4 | 1.0 |
 | **YOLOv26s** | Run 2 | 2e-3 | 5e-4 | 10.0 | 2.0 | 1.5 | 0.7 | null | 0.0 | 0.0 | 0.3 | 1.0 |
 | **YOLOv26s** | Run 3 | 1e-4 | 5e-4 | 5.0 | 10.0 | 1.5 | 0.7 | null | 0.0 | 0.0 | 0.1 | 0.0 |
@@ -116,4 +139,5 @@ The following table summarizes the key iterative adjustments made to the trainin
 ### Key Optimization Insights:
 *   **Loss Weight Shift**: Transitioning from classification dominance (`cls=10.0` which I though would help with Recall metrics) to localization focus (`box=15.0`) in RT-DETR was critical for identifying human shapes rather than generic high-temp points.
 *   **Regularization**: The addition of **Dropout (0.1)** and **Backbone freezing (10 layers)** in RT-DETR Run 3 provided the breakthrough in stability on the combined HIT+WiSAR dataset.
+*   **Resolution Ceiling**: Run 4 proved that for 640x512 thermal sensors, training at 800px introduces interpolation artifacts that degrade mAP and Recall. The native 640px resolution remains the optimal information density ceiling. 
 *   **Thermal Augmentation**: Disabling random erasing and color (HSV-H/S) was essential; default YOLO augmentations were found to be too destructive for tiny 5-10 pixel infrared targets.
