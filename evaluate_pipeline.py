@@ -36,7 +36,7 @@ def parse_yolo_labels(lbl_path, img_w, img_h):
                 bboxes.append([x_min, y_min, w, h])
     return bboxes
 
-def evaluate(dataset_path: str, model_path: str, mode: str = "adaptive", limit: int = 0):
+def evaluate(dataset_path: str, model_path: str, mode: str = "adaptive", limit: int = 0, split: str = "test"):
     """
     Evaluates the Thermal SAR Pipeline over a dataset.
     modes: 
@@ -44,12 +44,19 @@ def evaluate(dataset_path: str, model_path: str, mode: str = "adaptive", limit: 
       - "adaptive_esrgan": SAHI + ESRGAN dynamically trigger based on object size (Fully loaded thesis pipeline).
       - "force_sahi": SAHI runs on every single frame statically.
     """
-    img_dir = os.path.join(dataset_path, "images", "test")
-    lbl_dir = os.path.join(dataset_path, "labels", "test")
+    img_dir = os.path.join(dataset_path, "images", split)
+    lbl_dir = os.path.join(dataset_path, "labels", split)
     
     if not os.path.exists(img_dir):
-        logger.error(f"Image directory not found: {img_dir}")
-        return
+        # Fallback to val if test doesn't exist
+        if split == "test" and os.path.exists(os.path.join(dataset_path, "images", "val")):
+            logger.info("Split 'test' not found. Falling back to 'val' split.")
+            split = "val"
+            img_dir = os.path.join(dataset_path, "images", split)
+            lbl_dir = os.path.join(dataset_path, "labels", split)
+        else:
+            logger.error(f"Image directory not found: {img_dir}")
+            return
         
     img_files = [f for f in os.listdir(img_dir) if f.endswith(('.jpg', '.png'))]
     if limit > 0:
@@ -156,6 +163,13 @@ def evaluate(dataset_path: str, model_path: str, mode: str = "adaptive", limit: 
     with open(dt_json_path, "w") as f: json.dump(coco_dt_list, f)
         
     try:
+        if not coco_dt_list:
+            logger.warning("No detections were made across the tested frames. Evaluation metrics cannot be computed.")
+            logger.info("="*50)
+            logger.info(f"  Average Pipeline Latency : {avg_latency:.2f} ms per frame ({1000/avg_latency:.1f} FPS)")
+            logger.info("="*50)
+            return
+
         coco_gt = COCO(gt_json_path)
         coco_dt = coco_gt.loadRes(dt_json_path)
         
@@ -169,10 +183,15 @@ def evaluate(dataset_path: str, model_path: str, mode: str = "adaptive", limit: 
         logger.info("="*50)
         logger.info(f"  Average Pipeline Latency : {avg_latency:.2f} ms per frame ({1000/avg_latency:.1f} FPS)")
         logger.info("="*50)
-        logger.info("  Standard mAP@0.5-0.95    : %.3f" % coco_eval.stats[0])
-        logger.info("  Standard mAP@0.5         : %.3f" % coco_eval.stats[1])
-        logger.info("  Small AP (AP_S)          : %.3f" % coco_eval.stats[3])
-        logger.info("  Small AR (AR_S)          : %.3f" % coco_eval.stats[11])
+        
+        if len(coco_eval.stats) >= 12:
+            logger.info("  Standard mAP@0.5-0.95    : %.3f" % coco_eval.stats[0])
+            logger.info("  Standard mAP@0.5         : %.3f" % coco_eval.stats[1])
+            logger.info("  Small AP (AP_S)          : %.3f" % coco_eval.stats[3])
+            logger.info("  Small AR (AR_S)          : %.3f" % coco_eval.stats[11])
+        else:
+            logger.warning("COCO eval stats were incomplete or empty.")
+            
         logger.info("="*50)
 
     except Exception as e:
@@ -188,6 +207,7 @@ if __name__ == "__main__":
     parser.add_argument("--model", type=str, default="runs/detect/yolo26s_hit_uav_person2/weights/best.pt", help="Path to best.pt weights")
     parser.add_argument("--mode", type=str, choices=["adaptive", "adaptive_esrgan", "force_sahi"], default="adaptive")
     parser.add_argument("--limit", type=int, default=0, help="Limit number of images for quick testing")
+    parser.add_argument("--split", type=str, default="test", help="Which dataset split to evaluate on (test, val)")
     
     args = parser.parse_args()
-    evaluate(args.dataset, args.model, args.mode, args.limit)
+    evaluate(args.dataset, args.model, args.mode, args.limit, args.split)

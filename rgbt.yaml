@@ -1,0 +1,10 @@
+# RGBT-Drone-Person Thermal Dataset Configuration for YOLO
+
+path: ../rgbt_dataset  # Dataset root dir (relative to train.py)
+train: images/train  # Train images (relative to path) 4841 images
+val: images/val      # Val images (relative to path) 1216 images
+test:  # No test split provided in the RGBT archive
+
+# Classes
+names:
+  0: person

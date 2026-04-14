@@ -101,12 +101,7 @@ class FrameEnhancer:
         if not self._is_initialized:
             self._initialize()
 
-        if frame.ndim == 2:
-            frame_bgr = cv2.cvtColor(frame, cv2.COLOR_GRAY2BGR)
-        elif frame.ndim == 3 and frame.shape[2] == 1:
-            frame_bgr = cv2.cvtColor(frame.squeeze(2), cv2.COLOR_GRAY2BGR)
-        else:
-            frame_bgr = frame
+        frame_bgr = frame  # Input is now already 3CH BGR
 
         if torch.cuda.is_available():
             start_event = torch.cuda.Event(enable_timing=True)

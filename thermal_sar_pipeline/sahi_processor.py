@@ -57,7 +57,7 @@ class SAHIProcessor:
     def detect_standard(self, frame: np.ndarray) -> List[Detection]:
         self._check_initialized()
         result = get_prediction(
-            image=self._to_3ch(frame),
+            image=frame, # Already 3CH
             detection_model=self._detection_model,
             verbose=0,
         )
@@ -65,8 +65,9 @@ class SAHIProcessor:
 
     def detect_sahi(self, frame: np.ndarray) -> List[Detection]:
         self._check_initialized()
+        # FIX 2: Added missing standard pred configuration
         result = get_sliced_prediction(
-            image=self._to_3ch(frame),
+            image=frame,  # Already 3CH
             detection_model=self._detection_model,
             slice_height=self.config.sahi_slice_height,
             slice_width=self.config.sahi_slice_width,
@@ -76,6 +77,7 @@ class SAHIProcessor:
             postprocess_match_metric=self.config.sahi_postprocess_match_metric,
             postprocess_match_threshold=self.config.sahi_postprocess_match_threshold,
             postprocess_class_agnostic=self.config.sahi_postprocess_class_agnostic,
+            perform_standard_pred=self.config.sahi_perform_standard_pred,
             verbose=0,
         )
         return self._convert(result)
@@ -84,14 +86,7 @@ class SAHIProcessor:
         if self._detection_model is None:
             raise RuntimeError("SAHIProcessor not initialized. Call initialize() first.")
 
-    @staticmethod
-    def _to_3ch(frame: np.ndarray) -> np.ndarray:
-        if frame.ndim == 2 or (frame.ndim == 3 and frame.shape[2] == 1):
-            return cv2.cvtColor(
-                frame if frame.ndim == 2 else frame.squeeze(2),
-                cv2.COLOR_GRAY2BGR,
-            )
-        return frame
+
 
     def _convert(self, result: PredictionResult) -> List[Detection]:
         detections: List[Detection] = []

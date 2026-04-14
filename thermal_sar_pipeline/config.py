@@ -57,6 +57,15 @@ class PipelineConfig:
     warmup_frames: int = 5
     metrics_window_size: int = 30
 
+    # --- Autonomous Features ---
+    autonomy_enabled: bool = True
+    target_fps: float = 10.0           # Target minimum FPS
+    contrast_threshold: float = 15.0   # If std dev of pixels < this, boost enhancement
+    tracking_enabled: bool = True
+    tracking_max_age_frames: int = 5   # Persistence of missed detections
+    survey_mode_interval: int = 50     # Every 50 frames, do a forced SAHI scan
+    auto_save_detections: bool = True
+
     draw_detections: bool = True
     bbox_color: tuple = (0, 255, 0)
     bbox_thickness: int = 2

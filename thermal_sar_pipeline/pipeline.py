@@ -12,6 +12,7 @@ from thermal_sar_pipeline.detector import Detection
 from thermal_sar_pipeline.sahi_processor import SAHIProcessor
 from thermal_sar_pipeline.enhancer import FrameEnhancer
 from thermal_sar_pipeline.metrics import CUDATimer, FrameMetrics, MetricsTracker
+from thermal_sar_pipeline.autonomy import SceneAutonomyManager
 
 logger = logging.getLogger(__name__)
 
@@ -41,6 +42,7 @@ class ThermalSARPipeline:
         self._frame_counter: int = 0
         self._is_initialized: bool = False
         self._esrgan_warned: bool = False
+        self._autonomy: Optional[SceneAutonomyManager] = None
 
     def initialize(self) -> None:
         logger.info("\n%s", self.config.summary())
@@ -56,8 +58,9 @@ class ThermalSARPipeline:
             )
 
         self._metrics = MetricsTracker(window_size=self.config.metrics_window_size)
+        self._autonomy = SceneAutonomyManager(self.config)
         self._is_initialized = True
-        logger.info("Pipeline initialization complete.")
+        logger.info("Pipeline initialization complete [Autonomous Mode: %s]", self.config.autonomy_enabled)
 
     def _largest_bbox_dim(self, detections: List[Detection]) -> float:
         """Returns the max(width, height) of the largest detection, or 0 if empty."""
@@ -66,6 +69,8 @@ class ThermalSARPipeline:
         return max(max(d.width, d.height) for d in detections)
 
     def _needs_sahi(self, detections: List[Detection]) -> bool:
+        if not detections:
+            return False # FIX 1: Don't trigger SAHI on empty scenes
         return self._largest_bbox_dim(detections) < self.config.sahi_trigger_size_px
 
     def _needs_esrgan(self, detections: List[Detection]) -> bool:
@@ -76,6 +81,8 @@ class ThermalSARPipeline:
                 logger.warning("ESRGAN escalation skipped: dependencies not available.")
                 self._esrgan_warned = True
             return False
+        if not detections:
+            return False
         return self._largest_bbox_dim(detections) < self.config.esrgan_trigger_size_px
 
     def process_frame(self, frame: np.ndarray) -> PipelineResult:
@@ -83,6 +90,14 @@ class ThermalSARPipeline:
             raise RuntimeError(
                 "Pipeline not initialized. Call initialize before process_frame."
             )
+
+        # FIX 3: Unified RGB Conversion at start of frame process
+        if frame.ndim == 2:
+            frame_3ch = cv2.cvtColor(frame, cv2.COLOR_GRAY2BGR)
+        elif frame.ndim == 3 and frame.shape[2] == 1:
+            frame_3ch = cv2.cvtColor(frame.squeeze(2), cv2.COLOR_GRAY2BGR)
+        else:
+            frame_3ch = frame
 
         self._frame_counter += 1
         timer = CUDATimer(self.config.model_device)
@@ -96,7 +111,7 @@ class ThermalSARPipeline:
         with timer:
             # Stage 1: Standard Inference (Skip if forced SAHI)
             if self.config.sahi_trigger_size_px < 1000:
-                detections = self._sahi.detect_standard(frame)
+                detections = self._sahi.detect_standard(frame_3ch)
                 dets_std_count = len(detections)
                 mode = MODE_STANDARD
             else:
@@ -106,7 +121,7 @@ class ThermalSARPipeline:
             # Stage 2: Slicing (SAHI)
             # Escalates if standard found only small things, or if forced.
             if mode == MODE_SAHI or self._needs_sahi(detections):
-                detections = self._sahi.detect_sahi(frame)
+                detections = self._sahi.detect_sahi(frame_3ch)
                 dets_sahi_count = len(detections)
                 mode = MODE_SAHI
                 if self.config.sahi_trigger_size_px < 1000:
@@ -115,10 +130,10 @@ class ThermalSARPipeline:
             # Stage 3: sr and slicing (intensive)
             if mode == MODE_SAHI and self._needs_esrgan(detections):
                 try:
-                    enhanced, enh_ms = self._enhancer.enhance(frame)
+                    enhanced, enh_ms = self._enhancer.enhance(frame_3ch)
                     enhanced_frame = enhanced
                     detections = self._sahi.detect_sahi(enhanced)
-                    detections = self._scale_detections(detections, frame, enhanced)
+                    detections = self._scale_detections(detections, frame_3ch, enhanced)
                     dets_esrgan_sahi_count = len(detections)
                     mode = MODE_ESRGAN_SAHI
                     logger.debug(
@@ -128,7 +143,33 @@ class ThermalSARPipeline:
                 except Exception as e:
                     logger.warning("ESRGAN escalation failed, keeping SAHI result: %s", e)
 
+            # Stage 4: Autonomous Adaptation
+            if self.config.autonomy_enabled:
+                scene_status = self._autonomy.analyze_scene(frame_3ch)
+                
+                # Check for low contrast boost
+                if scene_status["low_contrast"] and mode != MODE_ESRGAN_SAHI:
+                    try:
+                        logger.debug("Autonomous: Boosting enhancement due to low contrast...")
+                        enhanced, enh_ms = self._enhancer.enhance(frame_3ch)
+                        enhanced_frame = enhanced
+                        detections = self._sahi.detect_sahi(enhanced)
+                        detections = self._scale_detections(detections, frame_3ch, enhanced)
+                        mode = f"{MODE_ESRGAN_SAHI} (AUTO-LV)"
+                    except Exception as e:
+                        logger.warning("Autonomous ESRGAN boost failed: %s", e)
+
+                # Check for survey scan
+                if scene_status["force_scan"] and mode == MODE_STANDARD:
+                    logger.debug("Autonomous: Performing scheduled survey scan...")
+                    detections = self._sahi.detect_sahi(frame_3ch)
+                    mode = f"{MODE_SAHI} (SURVEY)"
+
+            # Persistence
+            detections = self._autonomy.smooth_detections(detections, self._frame_counter)
+
         latency_ms = timer.elapsed_ms
+        self._autonomy.record_latency(latency_ms)
         fps = 1000.0 / latency_ms if latency_ms > 0 else 0.0
 
         frame_metrics = FrameMetrics(
@@ -143,7 +184,7 @@ class ThermalSARPipeline:
         )
         self._metrics.record(frame_metrics)
 
-        annotated = self._annotate_frame(frame, detections, frame_metrics)
+        annotated = self._annotate_frame(frame_3ch, detections, frame_metrics)
 
         return PipelineResult(
             detections=detections,
@@ -193,12 +234,7 @@ class ThermalSARPipeline:
         detections: List[Detection],
         metrics: FrameMetrics,
     ) -> np.ndarray:
-        if frame.ndim == 2:
-            annotated = cv2.cvtColor(frame, cv2.COLOR_GRAY2BGR)
-        elif frame.ndim == 3 and frame.shape[2] == 1:
-            annotated = cv2.cvtColor(frame.squeeze(2), cv2.COLOR_GRAY2BGR)
-        else:
-            annotated = frame.copy()
+        annotated = frame.copy() # Frame is guaranteed to be 3CH BGR here
 
         if not self.config.draw_detections:
             return annotated
@@ -206,14 +242,20 @@ class ThermalSARPipeline:
         for det in detections:
             x1, y1, x2, y2 = [int(c) for c in det.bbox]
 
+            color = self.config.bbox_color
             if det.is_small_target(self.config.max_target_size_px):
                 color = (0, 255, 255)
-            else:
-                color = self.config.bbox_color
+
+            # FIX 4: Visual fading/handling for ghost tracks
+            if det.age > 0:
+                color = (128, 128, 128)  # Draw ghost tracks in uniform gray
 
             cv2.rectangle(annotated, (x1, y1), (x2, y2), color, self.config.bbox_thickness)
 
             label = f"{det.class_name} {det.confidence:.2f}"
+            if det.age > 0:
+                label += f" [G:{det.age}]"
+
             label_size = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.4, 1)[0]
             cv2.rectangle(
                 annotated,
@@ -249,6 +291,9 @@ class ThermalSARPipeline:
             (f"Lat:  {metrics.latency_ms:.1f} ms", (255, 255, 255)),
             (f"Dets: {metrics.num_detections}", (255, 255, 255)),
         ]
+
+        if self.config.autonomy_enabled:
+            lines.append(("AUTONOMY: ACTIVE", (0, 255, 255)))
 
         y_offset = 20
         for text, color in lines:

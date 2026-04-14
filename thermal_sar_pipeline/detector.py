@@ -10,6 +10,7 @@ class Detection:
     class_id: int
     class_name: str = "person"
     area_px: float = 0.0
+    age: int = 0  # For tracking ghost persistence
 
     def __post_init__(self) -> None:
         x1, y1, x2, y2 = self.bbox
