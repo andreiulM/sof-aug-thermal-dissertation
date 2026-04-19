@@ -12,7 +12,7 @@ def train_v26n_thermal():
 
     config = {
         # --- Core Training ---
-        "data": "master_thermal.yaml",
+        "data": "training_yaml_files/master_thermal.yaml",
         "epochs": 150,
         "imgsz": 640,           # Native information density ceiling for these sensors
         "batch": 16,            # Optimized for 8GB VRAM (Nano models are 4x lighter than Small)

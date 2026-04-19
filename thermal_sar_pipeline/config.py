@@ -27,8 +27,8 @@ class PipelineConfig:
 
     sahi_slice_width: int = 320
     sahi_slice_height: int = 256
-    sahi_overlap_ratio_w: float = 0.20
-    sahi_overlap_ratio_h: float = 0.20
+    sahi_overlap_ratio_w: float = 0.25
+    sahi_overlap_ratio_h: float = 0.25
     
     # Batch size for SAHI processing. Increasing this can improve GPU utilization.
     sahi_batch_size: int = 4

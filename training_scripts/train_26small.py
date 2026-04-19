@@ -7,42 +7,45 @@ MODE_EVOLVE = False
 def train_hit_uav():
     print(f"Initializing YOLOv26-Small Training | Mode: {'Evolution' if MODE_EVOLVE else 'Standard'}")
     
-    #model = YOLO("yolo26s.pt")
-    model = YOLO("runs/detect/yolo26s_thermal_sar3/weights/best.pt")
+    model = YOLO("yolo26s.pt")
+    #model = YOLO("runs/detect/yolo26s_thermal_sar3/weights/best.pt")
 
     config = {
         # --- Core ---
-        "data": "master_thermal.yaml",
+        "data": "training_yaml_files/master_thermal.yaml",
         "epochs": 150,
-        "imgsz": 640,           # Match Jetson Orin Nano inference resolution
+        "imgsz": 640,           # Match Jetson AGX Orin  inference resolution
         "batch": 32,            # Reduced from 32 to prevent OOM during multi-scale spikes (960x960)
         "device": 0,
-        "name": "yolo26s_thermal_sar4",
-        "patience": 0, #40,
+        "name": "yolo26s_thermal_sar_3datasets2",
+        "patience": 50, #40,
         
         # --- GPU/CPU Hardware Optimizations ---
-        "cache": False,          # CRITICAL: Loads all 7.5k images into system RAM (No disk bottleneck)
+        "cache": False,
         "workers": 8,           # Parallel dataloader threads to keep the RTX 5070 fed
 
         # --- Optimizer ---
         "optimizer": "AdamW",   # Better for datasets < 10k images (Train split has ~7.5k)
         "cos_lr": True,         # Cosine annealing: gentler LR decay preserves small-target features
-        "lr0": 0.0001, #was 0.002 before finetuning           # Standard AdamW learning rate
+        "lr0": 0.0005,          # Halved from 0.001: previous run peaked at Ep7 then collapsed (LR too aggressive)
         "weight_decay": 0.0005,
+        "warmup_epochs": 10,    # Extended from 3: let the model acclimate to 3 mixed-domain datasets
+        "nbs": 64,              # Gradient accumulation: simulates batch=64 for smoother gradients
+        "dropout": 0.1,         # Regularization: prevents 26s (4x Nano params) from memorizing noise
 
         # --- Loss Weights (Critical for small targets) ---
-        "box": 5.0, # was 10 before finetuning. Increase box regression weight (default 7.5)
-        "cls": 10.0,# 2.0 first            # High weight forces high-confidence predictions to maximize Recall
+        "box": 10.0,            # Localization pressure (validated across all runs)
+        "cls": 2.0,             # Reduced from 5.0: high cls caused val/cls_loss to swing 14→26 in prev run
 
         # --- IR-Specific Augmentation ---
         "hsv_h": 0.0,          # Disable: IR sensors output intensity, not color
         "hsv_s": 0.0,          # Disable: no saturation in thermal imagery
-        "hsv_v": 0.1, #0.3,          # Keep: simulates sensor exposure/gain drift
+        "hsv_v": 0.3, #0.3,          # Keep: simulates sensor exposure/gain drift
         #"mosaic": 1.0,         # Maximum: packs small targets densely per training tile
-        "mosaic": 0.0,
-        "close_mosaic": 0,     # Disabled: Keep mosaic the entire time to maintain small-target density
-        "scale": 0.1, #0.5,          # Random rescale to simulate altitude variance
-        "translate": 0.0, #0.15,     # Simulate UAV camera jitter/drift
+        "mosaic": 1.0,
+        "close_mosaic": 15,     # Disabled: Keep mosaic the entire time to maintain small-target density
+        "scale": 0.5, #0.5,          # Random rescale to simulate altitude variance
+        "translate": 0.1, #0.15,     # Simulate UAV camera jitter/drift
         "degrees": 0.0, #15.0,       # Increased to simulate heavy drone banking in wind
         "perspective": 0.0, #0.001,  # Simulates varying gimbal pitch angles (altitude/approach changes)
         "fliplr": 0.5,         # Horizontal flip (standard)

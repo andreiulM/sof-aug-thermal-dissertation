@@ -1,0 +1,9 @@
+Model,Model Recall,Model mAP50,Model Latency (ms),Pipeline Recall,Pipeline mAP50,Pipeline Latency (ms),SAHI Boost (Recall)
+yolo26n_thermal_sar,0.555,0.731,2.09,0.614,0.188,86.92,0.059
+yolo26s_hit_uav_person2,0.416,0.571,2.20,0.609,0.183,89.72,0.193
+rtdetr_l_thermal_sar4,0.501,0.606,6.30,0.572,0.189,324.05,0.071
+yolo26s_thermal_sar4,0.562,0.712,1.76,0.567,0.180,88.41,0.006
+rtdetr_l_thermal_sar,0.638,0.719,6.81,0.505,0.182,329.69,-0.133
+rtdetr_l_thermal_sar3,0.541,0.651,6.34,0.462,0.187,333.06,-0.080
+rtdetr_l_thermal_sar2,0.632,0.744,6.19,0.445,0.192,319.35,-0.187
+yolo26s_thermal_sar3,0.555,0.696,1.72,0.426,0.186,87.94,-0.129

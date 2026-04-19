@@ -35,14 +35,15 @@ def evaluate_yolo(model_path: str, data_yaml: str, imgsz: int = 640):
     logger.info(f"mAP@50:                {results.results_dict['metrics/mAP50(B)']:.4f}")
     logger.info(f"mAP@50-95:             {results.results_dict['metrics/mAP50-95(B)']:.4f}")
     
-    # 2. Timing / Latency Metrics
-    logger.info("======= LATENCY METRICS (ms/frame) =======")
     speed = results.speed
     total_time_ms = speed['preprocess'] + speed['inference'] + speed['postprocess']
-    logger.info(f"Preprocess:            {speed['preprocess']:.2f} ms")
-    logger.info(f"Inference:             {speed['inference']:.2f} ms")
-    logger.info(f"Postprocess/NMS:       {speed['postprocess']:.2f} ms")
-    logger.info(f"Total Framework Latency: {total_time_ms:.2f} ms ({1000/total_time_ms:.1f} FPS)")
+    
+    return {
+        "recall": results.results_dict['metrics/recall(B)'],
+        "map50": results.results_dict['metrics/mAP50(B)'],
+        "map50-95": results.results_dict['metrics/mAP50-95(B)'],
+        "latency": total_time_ms
+    }
 
 if __name__ == "__main__":
     MODEL_WEIGHTS = "runs/detect/yolo26s_hit_uav_person2/weights/best.pt"

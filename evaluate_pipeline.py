@@ -184,18 +184,17 @@ def evaluate(dataset_path: str, model_path: str, mode: str = "adaptive", limit: 
         logger.info(f"  Average Pipeline Latency : {avg_latency:.2f} ms per frame ({1000/avg_latency:.1f} FPS)")
         logger.info("="*50)
         
-        if len(coco_eval.stats) >= 12:
-            logger.info("  Standard mAP@0.5-0.95    : %.3f" % coco_eval.stats[0])
-            logger.info("  Standard mAP@0.5         : %.3f" % coco_eval.stats[1])
-            logger.info("  Small AP (AP_S)          : %.3f" % coco_eval.stats[3])
-            logger.info("  Small AR (AR_S)          : %.3f" % coco_eval.stats[11])
-        else:
-            logger.warning("COCO eval stats were incomplete or empty.")
-            
-        logger.info("="*50)
+        return {
+            "mode": mode,
+            "avg_latency": avg_latency,
+            "map": coco_eval.stats[0] if len(coco_eval.stats) > 0 else 0,
+            "map50": coco_eval.stats[1] if len(coco_eval.stats) > 1 else 0,
+            "recall": coco_eval.stats[8] if len(coco_eval.stats) > 8 else 0,  # AR@100
+        }
 
     except Exception as e:
         logger.error(f"Failed to calculate COCO eval metrics: {e}")
+        return {}
         
     finally:
         if os.path.exists(gt_json_path): os.remove(gt_json_path)

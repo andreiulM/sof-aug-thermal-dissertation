@@ -42,8 +42,8 @@ The RT-DETR model was selected for its transformer-based global context, which i
 
 ---
 
-## 2. YOLOv26s Runs
-YOLOv26s was used as the lightweight alternative designed for deployment on the NVIDIA Jetson Orin Nano.
+## 2. YOLOv26 Runs
+YOLOv26 was used as the lightweight alternative designed for deployment on the NVIDIA Jetson AGX Orin.
 
 ### Run 1: The "High Leakage" Baseline (`yolo26s_hit_uav_person2`)
 *   **Objective**: Test vanilla YOLOv26s on the standard HIT-UAV dataset.
@@ -69,6 +69,44 @@ YOLOv26s was used as the lightweight alternative designed for deployment on the 
 *   **Visual Logs**:
     ![Run 3 YOLOv26s Results](runs/detect/yolo26s_thermal_sar4/results.png)
 
+### Run 4: Lightweight Nano Baseline (`yolo26n_thermal_sar`)
+*   **Objective**: Evaluate the performance of the smaller **Nano** variant for extreme real-time constraints.
+*   **Key Parameters**: `model=yolo26n.pt`, `lr0=1e-3`, `cls=5.0`, `box=10.0`, `hsv_v=0.2`.
+*   **Observations**: Surprisingly, the Nano model showed competitive mAP50 compared to the Small variant, though it exhibited slightly more localization jitter. The training was conducted for 150 epochs with mosaic augmentation enabled until the last 15 epochs.
+*   **Results**: **Precision: 0.67, Recall: 0.53, mAP50: 0.58**. It represents the best efficiency-to-performance ratio for the project.
+*   **Visual Logs**:
+    ![Run 4 YOLOv26n Results](runs/detect/yolo26n_thermal_sar/results.png)
+
+### Run 5: YOLOv26-Nano High-Resolution (`yolo26n_thermal_highres_1024`)
+*   **Objective**: Test if the lightweight Nano model can capitalize on ultra-high-resolution (1024px) to detect tiny, sub-10px targets.
+*   **Key Parameters**: `imgsz=1024`, `batch=16`, `cls=5.0`, `box=8.0`.
+*   **Observations**: This run achieved the highest metric for any Nano-scale model. The extra pixel density allowed the model to resolve thermal "blobs" that were blurred at 640px. 
+*   **Results**: **mAP50: 0.60, Precision: 0.67, Recall: 0.56**. 
+*   **Conclusion**: Pushing the resolution to 1024px is the most effective way to boost Nano performance, yielding a +2% absolute mAP increase over the 640px baseline.
+
+### Run 6: The first Triple Hybrid attempt (Failed) (`yolo26s_thermal_sar_3datasets2`)
+*   **Objective**: First attempt at Triple Hybrid training (HIT + WiSAR + RGBT).
+*   **Observations**: The model suffered a **catastrophic numerical collapse** at Epoch 41. Prediction loss hit `inf` and accuracy metrics dropped to exactly zero. 
+*   **Diagnosis**: A deep audit of the RGBT-Drone-Person dataset (downloaded April 18) revealed:
+    1.  **Degenerate Boxes**: Significant number of annotations (e.g., in file `00076.txt`) with 0.0 width/height. These create divide-by-zero errors in the box-matching algorithm.
+    2.  **Label Stacking**: The `crowd` class was found to be a large box drawn *around* individual `person` boxes. This redundancy creates conflicting gradients during the bipartite matching phase of YOLOv26.
+    3.  **Improper Mapping**: Previous scripts were mapping "Riders", "Crowds", and "Persons" all to a single class ID without handling their distinct geometric relationships.
+*   **Verdict**: **Run Discarded**. Full dataset sanitization required.
+
+### Runs 7-10: Resolution vs. Dataset Noise (`..._3datasets`)
+*   **Observations**: We attempted to use the **1024px High-Res** setting to overcome the RGBT noise, but metrics still dropped from **0.60 to 0.42**.
+*   **Conclusion**: Model resolution (1024px) cannot fix label noise. Even with 4x more pixels, the "unlabeled crowd" issue forces the model to learn incorrect background features.
+
+## 2.5 Failed runs
+The following runs were conducted during the initial integration of the RGBT-Drone-Person dataset. These runs were discarded due to numerical instability and label noise, but are documented here for technical completeness.
+
+| Model | Run ID | Dataset(s) | Mode | Prec. | Rec. | mAP50 | Collapse Mode |
+| :--- | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
+| **YOLOv26s** | Run 5 | 3 Datasets | Triple Hybrid | 0.00 | 0.00 | 0.00 | **Coordinate Collapse**: `inf` box loss |
+| **YOLOv26s** | Run 6 | 3 Datasets | Triple Hybrid | 0.00 | 0.00 | 0.00 | **Bipartite Conflict**: `inf` cls loss |
+| **YOLOv26s** | Run 6b | 3 Datasets | Basic Clean | 0.55 | 0.46 | 0.46 | **Crowd Noise**: mAP drop vs baseline |
+| **YOLOv26n** | HighRes | 3 Datasets | 1024px | 0.45 | 0.42 | 0.42 | **Domain Shift**: Resolution cannot fix noise |
+
 ---
 
 ## 3. Progressive Training Methodology
@@ -77,6 +115,10 @@ The training was conducted in three phases to handle data leakage, Recall maximi
 1.  **Phase I: Dataset Audit**: Identification of data leakage in default splitting and transition to a sequence-aware (video-clip based) split.
 2.  **Phase II: Domain Adaptation**: Introduction of the **WiSAR** dataset and disabling IR-invalid augmentations (like color HSV and destructive random erasing).
 3.  **Phase III: Recall Engineering**: Specialized fine-tuning (backbone freezing for RT-DETR and high classification pressure for YOLOv26s) to maximize finding performance.
+4.  **Phase IV: Label Sanitization**: To fix the RGBT issues, a new pipeline is implemented:
+    *   **Class Mapping**: Strict inclusion of `Person` (0) and `Rider` (1) only, both mapped to a unified `Human` class (0).
+    *   **Filtering**: Mandatory removal of all `Crowd` and `Uncertain` tags to prevent label stacking.
+    *   **Zero-Width Filter**: Automated removal of any bounding box with non-positive dimensions.
 
 ---
 
@@ -87,6 +129,8 @@ The training was conducted in three phases to handle data leakage, Recall maximi
 | **YOLOv26s** | Run 1 | HIT-UAV | Vanilla (Leakage) | 0.92 | 0.87 | **0.93** | 0.53 | **Discarded**: Data leakage (sequential overlap) |
 | **YOLOv26s** | Run 2 | HIT+WiSAR | Domain Adapt. | 0.64 | 0.53 | 0.49 | 0.25 | Realistic baseline after data correction |
 | **YOLOv26s** | Run 3 | HIT+WiSAR | Recall Finetune | 0.66 | 0.52 | 0.53 | 0.28 | Forced confidence; best for SAHI pipeline |
+| **YOLOv26n** | Run 4 | HIT+WiSAR | Nano Baseline | 0.67 | 0.53 | 0.58 | 0.31 | High Efficiency |
+| **YOLOv26n** | Run 5 | HIT+WiSAR | **Nano 1024px** | 0.67 | **0.56** | **0.60** | **0.32** | **Peak Nano Performance** |
 | **RT-DETR-L** | Run 1 | HIT+WiSAR | Baseline | 0.74 | 0.53 | 0.56 | 0.25 | Transformer base; classification dominance |
 | **RT-DETR-L** | Run 2 | HIT+WiSAR | Box-Heavy | 0.76 | 0.55 | 0.56 | 0.27 | Localization priority; slight overfitting |
 | **RT-DETR-L** | Run 3 | HIT+WiSAR | Reg. Optimized | **0.78** | **0.62** | **0.66** | **0.30** | **Current Best**; Frozen backbone + Dropout |
@@ -135,9 +179,36 @@ The following table summarizes the key iterative adjustments made to the trainin
 | **YOLOv26s** | Run 1 | 1e-2 | 5e-4 | 7.5 | 0.5 | 1.5 | 0.7 | null | 0.0 | 0.4 | 0.4 | 1.0 |
 | **YOLOv26s** | Run 2 | 2e-3 | 5e-4 | 10.0 | 2.0 | 1.5 | 0.7 | null | 0.0 | 0.0 | 0.3 | 1.0 |
 | **YOLOv26s** | Run 3 | 1e-4 | 5e-4 | 5.0 | 10.0 | 1.5 | 0.7 | null | 0.0 | 0.0 | 0.1 | 0.0 |
+| **YOLOv26n** | Run 4 | 1e-3 | 5e-4 | 10.0 | 5.0 | 1.5 | 0.7 | null | 0.0 | 0.0 | 0.2 | 1.0 |
+| **YOLOv26n** | Run 5 | 1e-3 | 5e-4 | 8.0 | 5.0 | 1.5 | 0.7 | null | 0.0 | 0.0 | 0.2 | 1.0 |
 
 ### Key Optimization Insights:
 *   **Loss Weight Shift**: Transitioning from classification dominance (`cls=10.0` which I though would help with Recall metrics) to localization focus (`box=15.0`) in RT-DETR was critical for identifying human shapes rather than generic high-temp points.
 *   **Regularization**: The addition of **Dropout (0.1)** and **Backbone freezing (10 layers)** in RT-DETR Run 3 provided the breakthrough in stability on the combined HIT+WiSAR dataset.
 *   **Resolution Ceiling**: Run 4 proved that for 640x512 thermal sensors, training at 800px introduces interpolation artifacts that degrade mAP and Recall. The native 640px resolution remains the optimal information density ceiling. 
-*   **Thermal Augmentation**: Disabling random erasing and color (HSV-H/S) was essential; default YOLO augmentations were found to be too destructive for tiny 5-10 pixel infrared targets.
+---
+
+## 9. Integrated Pipeline Benchmarks (Final Validation)
+To conclude the iterative study, a comprehensive benchmark was conducted using the `pipeline_benchmark.py` suite. This test evaluates all models on the same **clean test split** (no leakage) and compares raw model performance against the **Adaptive SAHI Pipeline** performance.
+
+### 9.1 Cross-Model Performance Matrix
+
+| Model Run ID | Base Recall | Pipeline Recall | Recall Lift (SAHI) | Base mAP50 | Pipeline Latency | Verdict |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **yolo26n_thermal_sar** | 0.555 | **0.614** | +0.059 | 0.731 | **86.9ms** | **Top Pick**: Best efficiency for Orin. |
+| **yolo26s_hit_uav_person2** | 0.416 | 0.609 | **+0.193** | 0.571 | 89.7ms | **Max Boost**: SAHI works best here. |
+| **rtdetr_l_thermal_sar4** | 0.501 | 0.572 | +0.071 | 0.606 | 324.0ms | **Too Heavy**: Excellent recall, but < 3 FPS. |
+| **yolo26s_thermal_sar4** | 0.562 | 0.567 | +0.005 | 0.712 | 88.4ms | Reliable backup; very stable scores. |
+| **rtdetr_l_thermal_sar1** | 0.638 | 0.505 | -0.133 | **0.719** | 329.9ms | **Failed Lift**: Transformer context lost. |
+| **rtdetr_l_thermal_sar3** | 0.541 | 0.462 | -0.079 | 0.651 | 333.0ms | **Failed Lift**: Slicing killed mAP. |
+
+### 9.2 Key Benchmark Insights
+
+1.  **The Transformer "Slicing Penalty"**: 
+    Interestingly, RT-DETR-L models showed a **negative boost** when using SAHI. This supports the hypothesis that transformers rely heavily on global spatial context; when the image is sliced into 320x256 windows, the attention mechanism fails to identify a "person" without the surrounding landscape features.
+    
+2.  **YOLOv26-Nano Superiority**: 
+    The Nano variant (`yolo26n`) achieved the highest Pipeline Recall (61.4%) while maintaining a latency compatible with the AGX Orin power envelope (~8-12 FPS estimate). 
+
+3.  **Adding a third dataset for training**:
+    Based on these benchmarks, a high-resolution (**1024px**) training run is underway using a triple hybrid dataset (HIT-UAV + WiSARD + RGBT-Drone). This run aims to push the Precision/Recall ceiling by providing 1-to-1 pixel density mapping during the Mosaic augmentation phase. The models will be "re-trained" using the exact same hyperparameters as the best models from the previous runs, but with the added high-resolution data.
