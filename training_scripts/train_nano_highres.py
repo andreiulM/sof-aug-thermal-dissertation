@@ -13,8 +13,8 @@ def train_v26n_1024():
         "imgsz": 1024,          # Massive high-res training to capture small targets
         "batch": 16,             # Dropped to 8 to avoid OOM on the RTX 5070 at 1024x1024
         "device": 0,
-        "name": "yolo26n_thermal_highres_1024_adjusted",
-        "patience": 50,         
+        "name": "yolo26n_thermal_highres_final",
+        "patience": 80,         # Increased for slow & steady convergence
         
         # --- Hardware Optimization ---
         "cache": False,          
@@ -23,7 +23,7 @@ def train_v26n_1024():
         # --- Optimizer & Learning Rate ---
         "optimizer": "AdamW",   
         "cos_lr": True,         
-        "lr0": 0.001,           
+        "lr0": 0.0001,           # 10x lower to prevent Epoch-35 overfitting
         "weight_decay": 0.0005,
 
         # --- Small Object / Recall Tuning ---

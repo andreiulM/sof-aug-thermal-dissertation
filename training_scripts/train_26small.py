@@ -15,10 +15,10 @@ def train_hit_uav():
         "data": "training_yaml_files/master_thermal.yaml",
         "epochs": 150,
         "imgsz": 640,           # Match Jetson AGX Orin  inference resolution
-        "batch": 32,            # Reduced from 32 to prevent OOM during multi-scale spikes (960x960)
+        "batch": 32,            # Standard for 640px on RTX 5070. Reduce to 16 if OOM.
         "device": 0,
-        "name": "yolo26s_thermal_sar_3datasets2",
-        "patience": 50, #40,
+        "name": "yolo26s_thermal_final",
+        "patience": 80,         # Increased for slow & steady convergence
         
         # --- GPU/CPU Hardware Optimizations ---
         "cache": False,
@@ -27,11 +27,11 @@ def train_hit_uav():
         # --- Optimizer ---
         "optimizer": "AdamW",   # Better for datasets < 10k images (Train split has ~7.5k)
         "cos_lr": True,         # Cosine annealing: gentler LR decay preserves small-target features
-        "lr0": 0.0005,          # Halved from 0.001: previous run peaked at Ep7 then collapsed (LR too aggressive)
+        "lr0": 0.0001,          # 10x lower to prevent early overfitting
         "weight_decay": 0.0005,
         "warmup_epochs": 10,    # Extended from 3: let the model acclimate to 3 mixed-domain datasets
         "nbs": 64,              # Gradient accumulation: simulates batch=64 for smoother gradients
-        "dropout": 0.1,         # Regularization: prevents 26s (4x Nano params) from memorizing noise
+        "dropout": 0.15,        # Increased to 0.15 to stop the E21 overfitting/memorization
 
         # --- Loss Weights (Critical for small targets) ---
         "box": 10.0,            # Localization pressure (validated across all runs)

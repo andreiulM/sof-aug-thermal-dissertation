@@ -1,4 +1,4 @@
-path: wisard_dataset   
+path: ./wisard_dataset
 train: images/test     # required by yolo validation
 val: images/test       # same
 test: images/test      # ALL!! FLIR/IR images packaged as test

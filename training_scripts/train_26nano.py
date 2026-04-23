@@ -17,8 +17,8 @@ def train_v26n_thermal():
         "imgsz": 640,           # Native information density ceiling for these sensors
         "batch": 16,            # Optimized for 8GB VRAM (Nano models are 4x lighter than Small)
         "device": 0,
-        "name": "yolo26n_thermal_sar",
-        "patience": 50,         # Early stopping if no improvement for 50 epochs
+        "name": "yolo26n_thermal_standard_final",
+        "patience": 80,         # Increased for slow & steady convergence
         
         # --- Hardware Optimization ---
         "cache": False,          # Set to True if System RAM > 16GB for much faster training
@@ -27,7 +27,7 @@ def train_v26n_thermal():
         # --- Optimizer & Learning Rate ---
         "optimizer": "AdamW",   # Better for specialized thermal datasets < 10k images
         "cos_lr": True,         # Cosine annealing preserves small-target features longer
-        "lr0": 0.001,           # Base learning rate for AdamW (Standard)
+        "lr0": 0.0001,           # 10x lower to prevent early overfitting
         "weight_decay": 0.0005,
 
         # --- Small Object / Recall Tuning (Crucial for UAV Thermal SAR) ---
