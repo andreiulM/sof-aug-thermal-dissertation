@@ -1,0 +1,98 @@
+import logging
+from typing import List, Tuple
+import numpy as np
+import torch
+import torchvision
+
+from jetson_pipeline.core import PipelineConfigLite, Detection
+
+logger = logging.getLogger(__name__)
+
+class MicroSlicer:
+    def __init__(self, config: PipelineConfigLite, model):
+        self.config = config
+        self.model = model
+        
+    def _get_slice_bboxes(self, image_h: int, image_w: int) -> List[Tuple[int, int, int, int]]:
+        slice_h = self.config.slice_height
+        slice_w = self.config.slice_width
+        step_h = int(slice_h * (1 - self.config.overlap_ratio))
+        step_w = int(slice_w * (1 - self.config.overlap_ratio))
+        
+        bboxes = []
+        y = 0
+        while y < image_h:
+            x = 0
+            while x < image_w:
+                x_max = min(x + slice_w, image_w)
+                y_max = min(y + slice_h, image_h)
+                
+                x_min = max(0, x_max - slice_w)
+                y_min = max(0, y_max - slice_h)
+                
+                bboxes.append((x_min, y_min, x_max, y_max))
+                if x + slice_w >= image_w:
+                    break
+                x += step_w
+            if y + slice_h >= image_h:
+                break
+            y += step_h
+            
+        return bboxes
+
+    def detect_sahi(self, frame: np.ndarray) -> List[Detection]:
+        h, w = frame.shape[:2]
+        slice_bboxes = self._get_slice_bboxes(h, w)
+        all_detections = []
+        
+        crops = [frame[y1:y2, x1:x2] for (x1, y1, x2, y2) in slice_bboxes]
+        if not crops:
+            return []
+            
+        results_list = self.model(crops, device=self.config.model_device, verbose=False)
+        
+        for i, results in enumerate(results_list):
+            x1, y1, _, _ = slice_bboxes[i]
+            for box in results.boxes:
+                b = box.xyxy[0].cpu().numpy()
+                conf = float(box.conf[0])
+                cls_id = int(box.cls[0])
+                
+                if cls_id in self.config.target_class_ids:
+                    global_b = (b[0] + x1, b[1] + y1, b[2] + x1, b[3] + y1)
+                    all_detections.append(Detection(
+                        bbox=global_b,
+                        confidence=conf,
+                        class_id=cls_id,
+                        class_name=results.names[cls_id]
+                    ))
+
+        if not all_detections:
+            return []
+            
+        boxes_tensor = torch.tensor([d.bbox for d in all_detections], dtype=torch.float32)
+        scores_tensor = torch.tensor([d.confidence for d in all_detections], dtype=torch.float32)
+        
+        keep_indices = torchvision.ops.nms(
+            boxes_tensor, 
+            scores_tensor, 
+            iou_threshold=self.config.model_iou_threshold
+        )
+        
+        return [all_detections[i] for i in keep_indices.tolist()]
+
+    def detect_standard(self, frame: np.ndarray) -> List[Detection]:
+        results = self.model(frame, device=self.config.model_device, verbose=False)[0]
+        dets = []
+        for box in results.boxes:
+            b = box.xyxy[0].cpu().numpy()
+            conf = float(box.conf[0])
+            cls_id = int(box.cls[0])
+            if cls_id in self.config.target_class_ids:
+                dets.append(Detection(
+                    bbox=(b[0], b[1], b[2], b[3]),
+                    confidence=conf,
+                    class_id=cls_id,
+                    class_name=results.names[cls_id]
+                ))
+        return dets

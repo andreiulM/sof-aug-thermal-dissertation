@@ -1,0 +1,11 @@
+# Python 3.8 Lite Environment for Jetson AGX Orin
+# Excludes Heavy Desktop Dependencies (SAHI, BasicSR, RealESRGAN, GFPGAN)
+
+# L4T PyTorch Wheel is required on Jetson, pip will skip this if manually installed first
+torch>=2.1.0; platform_machine != "aarch64"
+torchvision>=0.16.0; platform_machine != "aarch64"
+
+ultralytics>=8.1.0
+opencv-contrib-python>=4.8.0  # Required for cv2.dnn_superres
+numpy<1.25.0                  # Critical for Python 3.8 compatibility
+pycocotools>=2.1.0
