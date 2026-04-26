@@ -49,7 +49,10 @@ class MicroSlicer:
         if not crops:
             return []
             
-        results_list = self.model(crops, device=self.config.model_device, verbose=False)
+        results_list = []
+        for crop in crops:
+            res = self.model(crop, device=self.config.model_device, verbose=False)[0]
+            results_list.append(res)
         
         for i, results in enumerate(results_list):
             x1, y1, _, _ = slice_bboxes[i]
