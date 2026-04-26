@@ -1,0 +1,15 @@
+# Python 3.13+ Environment for Raspberry Pi 5 (CPU/NCNN)
+# Core ML Framework
+ultralytics>=8.3.0
+
+# Inference Engines
+ncnn>=1.0.13
+opencv-python>=4.10.0.84
+
+# Optimization & Evaluation
+numpy>=2.1.0
+pycocotools
+
+# Benchmarking
+psutil
+pandas

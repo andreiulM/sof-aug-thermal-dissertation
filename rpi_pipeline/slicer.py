@@ -2,7 +2,8 @@ import logging
 from typing import List, Tuple
 import numpy as np
 import cv2
-from rpi_pipeline.core import PipelineConfigRPi, Detection
+from rpi_pipeline.config import PipelineConfigRPi
+from rpi_pipeline.core import Detection
 
 logger = logging.getLogger(__name__)
 

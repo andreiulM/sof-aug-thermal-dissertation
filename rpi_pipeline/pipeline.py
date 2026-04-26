@@ -2,7 +2,8 @@ import logging
 from typing import List
 import numpy as np
 from ultralytics import YOLO
-from rpi_pipeline.core import PipelineConfigRPi, Detection
+from rpi_pipeline.config import PipelineConfigRPi
+from rpi_pipeline.core import Detection
 from rpi_pipeline.slicer import MicroSlicer
 
 logger = logging.getLogger(__name__)
