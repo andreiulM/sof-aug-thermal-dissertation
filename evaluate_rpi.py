@@ -108,11 +108,11 @@ def evaluate_rpi(eval_config):
                                     ymin_px = (yc * h) - (bh_px / 2.0)
                                     coco_gt_dict["annotations"].append(
                                         {
-                                            "id": ann_id,
-                                            "image_id": img_id,
+                                            "id": int(ann_id),
+                                            "image_id": int(img_id),
                                             "category_id": 0,
-                                            "bbox": [xmin_px, ymin_px, bw_px, bh_px],
-                                            "area": bw_px * bh_px,
+                                            "bbox": [float(xmin_px), float(ymin_px), float(bw_px), float(bh_px)],
+                                            "area": float(bw_px * bh_px),
                                             "iscrowd": 0,
                                         }
                                     )
@@ -131,9 +131,9 @@ def evaluate_rpi(eval_config):
                         dw, dh = dx2 - dx1, dy2 - dy1
                         coco_dt_list.append(
                             {
-                                "image_id": img_id,
+                                "image_id": int(img_id),
                                 "category_id": int(det.class_id),
-                                "bbox": [dx1, dy1, dw, dh],
+                                "bbox": [float(dx1), float(dy1), float(dw), float(dh)],
                                 "score": float(det.confidence),
                             }
                         )
@@ -151,6 +151,19 @@ def evaluate_rpi(eval_config):
                 json.dump(coco_dt_list, f)
 
             try:
+                if not coco_dt_list:
+                    logger.warning("[%s] No detections made. Skipping metrics.", model_name)
+                    writer.writerow(
+                        {
+                            "model_name": model_name,
+                            "avg_latency_ms": f"{avg_latency:.2f}",
+                            "fps": f"{1000 / avg_latency:.1f}",
+                            "map_50": "0.000",
+                            "map_50_95": "0.000",
+                        }
+                    )
+                    continue
+
                 coco_gt = COCO("tmp_gt.json")
                 coco_dt = coco_gt.loadRes("tmp_dt.json")
                 coco_eval = COCOeval(coco_gt, coco_dt, "bbox")
