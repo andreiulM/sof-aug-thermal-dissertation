@@ -1,5 +1,9 @@
 # Python 3.13+ Environment for Raspberry Pi 5 (CPU/NCNN)
+--extra-index-url https://download.pytorch.org/whl/cpu
+
 # Core ML Framework
+torch
+torchvision
 ultralytics>=8.3.0
 
 # Inference Engines
