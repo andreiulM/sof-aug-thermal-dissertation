@@ -14,7 +14,6 @@ class Detection:
         self.class_id = class_id
         self.class_name = class_name
         self.age = age
-        
         x1, y1, x2, y2 = self.bbox
         self.area_px = (x2 - x1) * (y2 - y1)
 
