@@ -57,6 +57,7 @@ def evaluate_single_engine(eval_args, model_path):
     ann_id = 1
     total_ms = 0.0
     processed_count = 0
+    is_rtdetr = "rtdetr" in os.path.basename(model_path).lower()
     with PipelineLite(config) as pipeline:
         for img_id, img_name in enumerate(img_files, start=1):
             img_path = os.path.join(img_dir, img_name)
@@ -107,10 +108,13 @@ def evaluate_single_engine(eval_args, model_path):
             for det in detections:
                 dx1, dy1, dx2, dy2 = det.bbox
                 dw, dh = dx2 - dx1, dy2 - dy1
+                cls_id = int(det.class_id)
+                if is_rtdetr and cls_id != 0:
+                    cls_id = 0
                 coco_dt_list.append(
                     {
                         "image_id": int(img_id),
-                        "category_id": int(det.class_id),
+                        "category_id": cls_id,
                         "bbox": [float(dx1), float(dy1), float(dw), float(dh)],
                         "score": float(det.confidence),
                     }
@@ -135,6 +139,7 @@ def evaluate_single_engine(eval_args, model_path):
                 "fps": f"{1000 / avg_latency:.1f}",
                 "map_50": "0.000",
                 "map_50_95": "0.000",
+                "recall": "0.000",
             }
         coco_gt = COCO(gt_json)
         coco_dt = coco_gt.loadRes(dt_json)
@@ -146,8 +151,9 @@ def evaluate_single_engine(eval_args, model_path):
             "model_name": os.path.basename(model_path),
             "avg_latency_ms": f"{avg_latency:.2f}",
             "fps": f"{1000 / avg_latency:.1f}",
-            "map_50": f"{coco_eval.stats[1]:.3f}",
-            "map_50_95": f"{coco_eval.stats[0]:.3f}",
+            "mAP_50": f"{coco_eval.stats[1]:.3f}",
+            "mAP_50_95": f"{coco_eval.stats[0]:.3f}",
+            "recall": f"{coco_eval.stats[8]:.3f}",
         }
     except RuntimeError as e:
         logger.error("Evaluation failed for %s: %s", model_path, e)

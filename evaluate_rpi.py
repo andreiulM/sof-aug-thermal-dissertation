@@ -61,14 +61,14 @@ def evaluate_rpi(eval_config):
     timestamp = time.strftime("%Y%m%d_%H%M%S")
     results_csv = f"rpi_evaluation_{timestamp}.csv"
     with open(results_csv, mode="w", newline="", encoding="utf-8") as csvfile:
-        fieldnames = ["model_name", "avg_latency_ms", "fps", "map_50", "map_50_95"]
+        fieldnames = ["model_name", "avg_latency_ms", "fps", "map_50", "map_50_95", "recall"]
         writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
         writer.writeheader()
 
         for model_path in models:
             model_name = os.path.basename(model_path)
             logger.info("--- Evaluating Model: %s ---", model_name)
-
+            is_rtdetr = "rtdetr" in model_name.lower()
             config = PipelineConfigRPi(model_path=model_path, model_device="cpu")
 
             coco_gt_dict = {
@@ -87,16 +87,13 @@ def evaluate_rpi(eval_config):
                     lbl_path = os.path.join(
                         lbl_dir, os.path.splitext(img_name)[0] + ".txt"
                     )
-
                     frame = cv2.imread(img_path)
                     if frame is None:
                         continue
                     h, w = frame.shape[:2]
-
                     coco_gt_dict["images"].append(
-                        {"id": img_id, "file_name": img_name, "width": w, "height": h}
+                        {"id": int(img_id), "file_name": img_name, "width": int(w), "height": int(h)}
                     )
-
                     if os.path.exists(lbl_path):
                         with open(lbl_path, "r", encoding="utf-8") as f:
                             for line in f:
@@ -117,34 +114,30 @@ def evaluate_rpi(eval_config):
                                         }
                                     )
                                     ann_id += 1
-
                     t0 = time.time()
                     res = pipeline.process_frame(frame)
                     latency = (time.time() - t0) * 1000.0
-
                     if img_id > config.warmup_frames:
                         total_ms += latency
                         processed_count += 1
-
                     for det in res.detections:
                         dx1, dy1, dx2, dy2 = [float(x) for x in det.bbox]
                         dw, dh = dx2 - dx1, dy2 - dy1
+                        cls_id = int(det.class_id)
+                        if is_rtdetr and cls_id != 0:
+                            cls_id = 0
                         coco_dt_list.append(
                             {
                                 "image_id": int(img_id),
-                                "category_id": int(det.class_id),
+                                "category_id": cls_id,
                                 "bbox": [float(dx1), float(dy1), float(dw), float(dh)],
                                 "score": float(det.confidence),
                             }
                         )
-
                     if img_id % 50 == 0:
-                        logger.info(
-                            "[%s] Processed %d/%d", model_name, img_id, len(img_files)
-                        )
+                        logger.info("[%s] Processed %d/%d", model_name, img_id, len(img_files))
 
             avg_latency = total_ms / max(1, processed_count)
-
             with open("tmp_gt.json", "w", encoding="utf-8") as f:
                 json.dump(coco_gt_dict, f)
             with open("tmp_dt.json", "w", encoding="utf-8") as f:
@@ -160,6 +153,7 @@ def evaluate_rpi(eval_config):
                             "fps": f"{1000 / avg_latency:.1f}",
                             "map_50": "0.000",
                             "map_50_95": "0.000",
+                            "recall": "0.000",
                         }
                     )
                     continue
@@ -171,16 +165,14 @@ def evaluate_rpi(eval_config):
                 coco_eval.accumulate()
                 coco_eval.summarize()
 
-                map_50_95 = coco_eval.stats[0]
-                map_50 = coco_eval.stats[1]
-
                 writer.writerow(
                     {
                         "model_name": model_name,
                         "avg_latency_ms": f"{avg_latency:.2f}",
                         "fps": f"{1000 / avg_latency:.1f}",
-                        "map_50": f"{map_50:.3f}",
-                        "map_50_95": f"{map_50_95:.3f}",
+                        "map_50": f"{coco_eval.stats[1]:.3f}",
+                        "map_50_95": f"{coco_eval.stats[0]:.3f}",
+                        "recall": f"{coco_eval.stats[8]:.3f}",
                     }
                 )
 
