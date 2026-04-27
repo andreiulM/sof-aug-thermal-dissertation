@@ -2,7 +2,7 @@ import logging
 from typing import List, Tuple, Any
 import cv2
 import numpy as np
-from ultralytics import YOLO
+from ultralytics import YOLO, RTDETR
 from jetson_pipeline.core import PipelineConfigLite, Detection
 from jetson_pipeline.enhancer_lite import EnhancerLite
 from jetson_pipeline.slicer import MicroSlicer
@@ -19,7 +19,10 @@ class PipelineLite:
 
     def initialize(self):
         logger.info("Loading TensorRT Engine: %s", self.config.model_path)
-        self.model = YOLO(self.config.model_path, task="detect")
+        if "rtdetr" in self.config.model_path.lower():
+            self.model = RTDETR(self.config.model_path)
+        else:
+            self.model = YOLO(self.config.model_path, task="detect")
         self.slicer = MicroSlicer(self.config, self.model)
         self.enhancer = EnhancerLite(self.config)
         if self.config.warmup_frames > 0:

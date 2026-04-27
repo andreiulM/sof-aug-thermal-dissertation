@@ -42,6 +42,7 @@ class MicroSlicer:
         crops = [frame[y1:y2, x1:x2] for (x1, y1, x2, y2) in slice_bboxes]
         if not crops:
             return []
+        is_rtdetr = hasattr(self.model, "task") and "rtdetr" in str(self.model).lower()
         results_list = []
         for crop in crops:
             res = self.model(crop, device=self.config.model_device, verbose=False)[0]
@@ -52,13 +53,14 @@ class MicroSlicer:
                 b = box.xyxy[0].cpu().numpy()
                 conf = float(box.conf[0])
                 cls_id = int(box.cls[0])
-                if cls_id in self.config.target_class_ids:
+                if is_rtdetr or cls_id in self.config.target_class_ids:
+                    mapped_id = 0 if is_rtdetr else cls_id
                     global_b = (b[0] + x1, b[1] + y1, b[2] + x1, b[3] + y1)
                     all_detections.append(Detection(
                         bbox=global_b,
                         confidence=conf,
-                        class_id=cls_id,
-                        class_name=results.names[cls_id]
+                        class_id=mapped_id,
+                        class_name=results.names[mapped_id] if mapped_id in results.names else "person"
                     ))
         if not all_detections:
             return []
@@ -74,15 +76,17 @@ class MicroSlicer:
     def detect_standard(self, frame: np.ndarray) -> List[Detection]:
         results = self.model(frame, device=self.config.model_device, verbose=False)[0]
         dets = []
+        is_rtdetr = hasattr(self.model, "task") and "rtdetr" in str(self.model).lower()
         for box in results.boxes:
             b = box.xyxy[0].cpu().numpy()
             conf = float(box.conf[0])
             cls_id = int(box.cls[0])
-            if cls_id in self.config.target_class_ids:
+            if is_rtdetr or cls_id in self.config.target_class_ids:
+                mapped_id = 0 if is_rtdetr else cls_id
                 dets.append(Detection(
                     bbox=(b[0], b[1], b[2], b[3]),
                     confidence=conf,
-                    class_id=cls_id,
-                    class_name=results.names[cls_id]
+                    class_id=mapped_id,
+                    class_name=results.names[mapped_id] if mapped_id in results.names else "person"
                 ))
         return dets
