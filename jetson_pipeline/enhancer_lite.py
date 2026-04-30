@@ -8,6 +8,7 @@ from jetson_pipeline.core import PipelineConfigLite
 
 logger = logging.getLogger(__name__)
 
+
 class EnhancerLite:
     def __init__(self, config: PipelineConfigLite):
         self.config = config
@@ -17,6 +18,7 @@ class EnhancerLite:
         if self.method == "dnn":
             try:
                 from cv2 import dnn_superres
+
                 self.sr = dnn_superres.DnnSuperResImpl_create()
                 model_path = "weights/ESPCN_x2.pb"
                 if os.path.exists(model_path):

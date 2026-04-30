@@ -11,8 +11,15 @@ class MicroSlicer:
     def __init__(self, config: PipelineConfigLite, model):
         self.config = config
         self.model = model
+        self._cached_slices = None
+        self._last_h = 0
+        self._last_w = 0
+        self._class_names = None
         
     def _get_slice_bboxes(self, image_h: int, image_w: int) -> List[Tuple[int, int, int, int]]:
+        if self._cached_slices is not None and image_h == self._last_h and image_w == self._last_w:
+            return self._cached_slices
+            
         slice_h = self.config.slice_height
         slice_w = self.config.slice_width
         step_h = int(slice_h * (1 - self.config.overlap_ratio))
@@ -33,37 +40,41 @@ class MicroSlicer:
             if y + slice_h >= image_h:
                 break
             y += step_h
+            
+        self._cached_slices = bboxes
+        self._last_h = image_h
+        self._last_w = image_w
         return bboxes
 
     def detect_sahi(self, frame: np.ndarray) -> List[Detection]:
         h, w = frame.shape[:2]
         slice_bboxes = self._get_slice_bboxes(h, w)
         all_detections = []
-        crops = [frame[y1:y2, x1:x2] for (x1, y1, x2, y2) in slice_bboxes]
-        if not crops:
-            return []
         is_rtdetr = hasattr(self.model, "task") and "rtdetr" in str(self.model).lower()
-        results_list = []
-        for crop in crops:
-            res = self.model(crop, device=self.config.model_device, verbose=False)[0]
-            results_list.append(res)
-        for i, results in enumerate(results_list):
-            x1, y1, _, _ = slice_bboxes[i]
-            for box in results.boxes:
-                b = box.xyxy[0].cpu().numpy()
-                conf = float(box.conf[0])
-                cls_id = int(box.cls[0])
-                if is_rtdetr or cls_id in self.config.target_class_ids:
-                    mapped_id = 0 if is_rtdetr else cls_id
-                    global_b = (b[0] + x1, b[1] + y1, b[2] + x1, b[3] + y1)
-                    all_detections.append(Detection(
-                        bbox=global_b,
-                        confidence=conf,
-                        class_id=mapped_id,
-                        class_name=results.names[mapped_id] if mapped_id in results.names else "person"
-                    ))
+        
+        for i, (x1, y1, x2, y2) in enumerate(slice_bboxes):
+            results = self.model(frame[y1:y2, x1:x2], device=self.config.model_device, verbose=False)[0]
+            if self._class_names is None:
+                self._class_names = results.names
+            
+            if results.boxes is not None and len(results.boxes) > 0:
+                data = results.boxes.data.cpu().numpy()
+                for row in data:
+                    conf = float(row[4])
+                    cls_id = int(row[5])
+                    if is_rtdetr or cls_id in self.config.target_class_ids:
+                        mapped_id = 0 if is_rtdetr else cls_id
+                        global_b = (row[0] + x1, row[1] + y1, row[2] + x1, row[3] + y1)
+                        all_detections.append(Detection(
+                            bbox=global_b,
+                            confidence=conf,
+                            class_id=mapped_id,
+                            class_name=self._class_names[mapped_id] if mapped_id in self._class_names else "person"
+                        ))
+        
         if not all_detections:
             return []
+            
         boxes_tensor = torch.tensor([d.bbox for d in all_detections], dtype=torch.float32)
         scores_tensor = torch.tensor([d.confidence for d in all_detections], dtype=torch.float32)
         keep_indices = torchvision.ops.nms(
@@ -75,18 +86,22 @@ class MicroSlicer:
 
     def detect_standard(self, frame: np.ndarray) -> List[Detection]:
         results = self.model(frame, device=self.config.model_device, verbose=False)[0]
+        if self._class_names is None:
+            self._class_names = results.names
+            
         dets = []
         is_rtdetr = hasattr(self.model, "task") and "rtdetr" in str(self.model).lower()
-        for box in results.boxes:
-            b = box.xyxy[0].cpu().numpy()
-            conf = float(box.conf[0])
-            cls_id = int(box.cls[0])
-            if is_rtdetr or cls_id in self.config.target_class_ids:
-                mapped_id = 0 if is_rtdetr else cls_id
-                dets.append(Detection(
-                    bbox=(b[0], b[1], b[2], b[3]),
-                    confidence=conf,
-                    class_id=mapped_id,
-                    class_name=results.names[mapped_id] if mapped_id in results.names else "person"
-                ))
+        if results.boxes is not None and len(results.boxes) > 0:
+            data = results.boxes.data.cpu().numpy()
+            for row in data:
+                conf = float(row[4])
+                cls_id = int(row[5])
+                if is_rtdetr or cls_id in self.config.target_class_ids:
+                    mapped_id = 0 if is_rtdetr else cls_id
+                    dets.append(Detection(
+                        bbox=(row[0], row[1], row[2], row[3]),
+                        confidence=conf,
+                        class_id=mapped_id,
+                        class_name=self._class_names[mapped_id] if mapped_id in self._class_names else "person"
+                    ))
         return dets

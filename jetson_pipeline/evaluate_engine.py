@@ -9,21 +9,31 @@ from pycocotools.coco import COCO
 from pycocotools.cocoeval import COCOeval
 from jetson_pipeline.core import PipelineConfigLite
 from jetson_pipeline.pipeline_lite import PipelineLite
+from jetson_pipeline.stats import JetsonStatsCollector
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger("evaluate_engine")
 
-def find_engine_models(base_dir="../trained_models", pattern=".engine"):
+if os.geteuid() != 0:
+    print("\n[ERROR] This script must be run with sudo to access jtop stats.")
+    print("Usage: sudo python3 -m jetson_pipeline.evaluate_engine ...\n")
+    exit(1)
+
+
+def find_eval_models(base_dir="../trained_models"):
     found_models = []
     if not os.path.exists(base_dir):
         logger.warning("Directory %s does not exist.", base_dir)
         return found_models
-    for filename in os.listdir(base_dir):
-        if filename.endswith(pattern):
-            found_models.append(os.path.join(base_dir, filename))
+    for root, _, files in os.walk(base_dir):
+        for filename in files:
+            if filename.endswith((".engine", ".pt")):
+                if "best" in filename or filename.endswith(".engine"):
+                    found_models.append(os.path.join(root, filename))
     return sorted(found_models)
+
 
 def evaluate_single_engine(eval_args, model_path):
     img_dir = os.path.join(eval_args.dataset, "images", eval_args.split)
@@ -58,7 +68,9 @@ def evaluate_single_engine(eval_args, model_path):
     total_ms = 0.0
     processed_count = 0
     is_rtdetr = "rtdetr" in os.path.basename(model_path).lower()
-    with PipelineLite(config) as pipeline:
+    stats_collector = JetsonStatsCollector(interval=0.2) # High frequency for better accuracy
+    
+    with PipelineLite(config) as pipeline, stats_collector:
         for img_id, img_name in enumerate(img_files, start=1):
             img_path = os.path.join(img_dir, img_name)
             lbl_path = os.path.join(lbl_dir, os.path.splitext(img_name)[0] + ".txt")
@@ -122,6 +134,8 @@ def evaluate_single_engine(eval_args, model_path):
             if img_id % 50 == 0:
                 logger.info("Processed %d/%d", img_id, len(img_files))
     avg_latency = total_ms / max(1, processed_count)
+    power_stats = stats_collector.get_averages()
+    
     gt_json = f"tmp_gt_{os.path.basename(model_path)}.json"
     dt_json = f"tmp_dt_{os.path.basename(model_path)}.json"
     with open(gt_json, "w", encoding="utf-8") as f_gt:
@@ -140,6 +154,7 @@ def evaluate_single_engine(eval_args, model_path):
                 "map_50": "0.000",
                 "map_50_95": "0.000",
                 "recall": "0.000",
+                **{k: (f"{v:.2f}" if isinstance(v, (int, float)) else str(v)) for k, v in power_stats.items()}
             }
         coco_gt = COCO(gt_json)
         coco_dt = coco_gt.loadRes(dt_json)
@@ -154,6 +169,7 @@ def evaluate_single_engine(eval_args, model_path):
             "mAP_50": f"{coco_eval.stats[1]:.3f}",
             "mAP_50_95": f"{coco_eval.stats[0]:.3f}",
             "recall": f"{coco_eval.stats[8]:.3f}",
+            **{k: (f"{v:.2f}" if isinstance(v, (int, float)) else str(v)) for k, v in power_stats.items()}
         }
     except RuntimeError as e:
         logger.error("Evaluation failed for %s: %s", model_path, e)
@@ -162,6 +178,7 @@ def evaluate_single_engine(eval_args, model_path):
         for tmp in [gt_json, dt_json]:
             if os.path.exists(tmp):
                 os.remove(tmp)
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
@@ -177,7 +194,7 @@ if __name__ == "__main__":
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--use_dnn", action="store_true")
     args = parser.parse_args()
-    engine_models = find_engine_models(args.models_dir)
+    engine_models = find_eval_models(args.models_dir)
     if not engine_models:
         logger.error("No .engine models found in %s", args.models_dir)
         exit(1)
@@ -190,8 +207,16 @@ if __name__ == "__main__":
         if res:
             all_results.append(res)
     if all_results:
+        # Collect all unique keys for CSV header
+        fieldnames = set()
+        for res in all_results:
+            fieldnames.update(res.keys())
+        
+        # Sort keys to keep them consistent (optional, but good for readability)
+        sorted_fields = sorted(list(fieldnames))
+        
         with open(RESULTS_CSV, "w", newline="", encoding="utf-8") as f_res:
-            writer = csv.DictWriter(f_res, fieldnames=all_results[0].keys())
+            writer = csv.DictWriter(f_res, fieldnames=sorted_fields)
             writer.writeheader()
             writer.writerows(all_results)
         logger.info("Full evaluation complete. Results saved to %s", RESULTS_CSV)
