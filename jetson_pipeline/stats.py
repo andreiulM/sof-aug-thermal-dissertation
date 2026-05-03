@@ -30,17 +30,10 @@ class JetsonStatsCollector:
                             getattr(jetson.nvpmodel, "name", jetson.nvpmodel)
                         ),
                         "power_total": jetson.power.get("tot", {}).get("avg", 0) / 1000.0,
-                        # On Orin, CPU/GPU/CV share a rail. We pull from VDD_CPU_GPU_CV and VDD_SOC
-                        "power_gpu": jetson.power.get("rail", {}).get("VDD_CPU_GPU_CV", {}).get("avg", 0) / 1000.0,
-                        "power_cpu": jetson.power.get("rail", {}).get("VDD_SOC", {}).get("avg", 0) / 1000.0,
-                        # GPU utilization for Orin (GA10B)
-                        "gpu_util": jetson.gpu.get("status", {}).get("load", 0),
                         "cpu_util": jetson.cpu.get("total", {}).get("user", 0)
                         + jetson.cpu.get("total", {}).get("system", 0),
-                        # Key is 'used', not 'use'
                         "ram_util": jetson.memory.get("RAM", {}).get("used", 0)
                         / (1024**2),
-                        # Temps: jtop 4.2.8 returns -256 if engine is gated. We filter these out.
                         "temp_gpu": max(0, jetson.temperature.get("GPU", {}).get("temp", 0)),
                         "temp_cpu": max(0, jetson.temperature.get("CPU", {}).get("temp", 0)),
                     }
