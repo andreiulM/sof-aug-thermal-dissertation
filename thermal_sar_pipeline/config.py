@@ -15,7 +15,7 @@ class PipelineConfig:
     input_channels: int = 1
 
     model_path: str = "yolo26s.pt"
-    model_confidence: float = 0.20
+    model_confidence: float = 0.05
     model_iou_threshold: float = 0.45
     model_device: str = ""
     model_imgsz: int = 640
@@ -23,17 +23,17 @@ class PipelineConfig:
 
     # If the largest bbox from the standard pass has max(w, h) below this,
     # or if standard finds nothing, the pipeline escalates to SAHI.
-    sahi_trigger_size_px: int = 40
+    sahi_trigger_size_px: int = 32
 
     sahi_slice_width: int = 320
     sahi_slice_height: int = 256
     sahi_overlap_ratio_w: float = 0.25
     sahi_overlap_ratio_h: float = 0.25
-    
+
     # Batch size for SAHI processing. Increasing this can improve GPU utilization.
     sahi_batch_size: int = 4
     # If False, SAHI will only run on slices, saving a redundant full-res pass.
-    sahi_perform_standard_pred: bool = False
+    sahi_perform_standard_pred: bool = True
 
     # NMM merges overlapping boxes from adjacent slices instead of suppressing
     # the lower-confidence one, preserving recall on small targets.
@@ -59,11 +59,11 @@ class PipelineConfig:
 
     # --- Autonomous Features ---
     autonomy_enabled: bool = True
-    target_fps: float = 10.0           # Target minimum FPS
-    contrast_threshold: float = 15.0   # If std dev of pixels < this, boost enhancement
+    target_fps: float = 10.0  # Target minimum FPS
+    contrast_threshold: float = 15.0  # If std dev of pixels < this, boost enhancement
     tracking_enabled: bool = True
-    tracking_max_age_frames: int = 5   # Persistence of missed detections
-    survey_mode_interval: int = 50     # Every 50 frames, do a forced SAHI scan
+    tracking_max_age_frames: int = 5  # Persistence of missed detections
+    survey_mode_interval: int = 50  # Every 50 frames, do a forced SAHI scan
     auto_save_detections: bool = True
 
     draw_detections: bool = True
@@ -71,7 +71,7 @@ class PipelineConfig:
     bbox_thickness: int = 2
     show_metrics_overlay: bool = True
     display_window_name: str = "Thermal SAR Pipeline"
-    
+
     # If using the pretrained COCO model, this filters out non-human categories
     # If using the fine-tuned HIT-UAV model, we only have class 0 anyway
     target_class_ids: tuple[int, ...] = (0,)

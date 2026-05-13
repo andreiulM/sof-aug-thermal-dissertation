@@ -70,7 +70,7 @@ class ThermalSARPipeline:
 
     def _needs_sahi(self, detections: List[Detection]) -> bool:
         if not detections:
-            return False # FIX 1: Don't trigger SAHI on empty scenes
+            return True  # No detections = SAHI should search for missed small targets
         return self._largest_bbox_dim(detections) < self.config.sahi_trigger_size_px
 
     def _needs_esrgan(self, detections: List[Detection]) -> bool:

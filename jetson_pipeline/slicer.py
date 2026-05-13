@@ -53,7 +53,12 @@ class MicroSlicer:
         is_rtdetr = hasattr(self.model, "task") and "rtdetr" in str(self.model).lower()
         
         for i, (x1, y1, x2, y2) in enumerate(slice_bboxes):
-            results = self.model(frame[y1:y2, x1:x2], device=self.config.model_device, verbose=False)[0]
+            results = self.model(
+                frame[y1:y2, x1:x2], 
+                device=self.config.model_device, 
+                conf=self.config.model_confidence,
+                verbose=False
+            )[0]
             if self._class_names is None:
                 self._class_names = results.names
             
@@ -85,7 +90,12 @@ class MicroSlicer:
         return [all_detections[i] for i in keep_indices.tolist()]
 
     def detect_standard(self, frame: np.ndarray) -> List[Detection]:
-        results = self.model(frame, device=self.config.model_device, verbose=False)[0]
+        results = self.model(
+            frame, 
+            device=self.config.model_device, 
+            conf=self.config.model_confidence,
+            verbose=False
+        )[0]
         if self._class_names is None:
             self._class_names = results.names
             

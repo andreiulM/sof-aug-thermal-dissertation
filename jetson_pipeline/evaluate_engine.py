@@ -68,8 +68,10 @@ def evaluate_single_engine(eval_args, model_path):
     total_ms = 0.0
     processed_count = 0
     is_rtdetr = "rtdetr" in os.path.basename(model_path).lower()
-    stats_collector = JetsonStatsCollector(interval=0.2) # High frequency for better accuracy
-    
+    stats_collector = JetsonStatsCollector(
+        interval=0.2
+    )  # High frequency for better accuracy
+
     with PipelineLite(config) as pipeline, stats_collector:
         for img_id, img_name in enumerate(img_files, start=1):
             img_path = os.path.join(img_dir, img_name)
@@ -112,7 +114,10 @@ def evaluate_single_engine(eval_args, model_path):
                             )
                             ann_id += 1
             t0 = time.time()
-            detections, _ = pipeline.process_frame(frame)
+            if eval_args.engine_only:
+                detections = pipeline.slicer.detect_standard(frame)
+            else:
+                detections, _ = pipeline.process_frame(frame)
             latency = (time.time() - t0) * 1000.0
             if img_id > config.warmup_frames:
                 total_ms += latency
@@ -135,7 +140,7 @@ def evaluate_single_engine(eval_args, model_path):
                 logger.info("Processed %d/%d", img_id, len(img_files))
     avg_latency = total_ms / max(1, processed_count)
     power_stats = stats_collector.get_averages()
-    
+
     gt_json = f"tmp_gt_{os.path.basename(model_path)}.json"
     dt_json = f"tmp_dt_{os.path.basename(model_path)}.json"
     with open(gt_json, "w", encoding="utf-8") as f_gt:
@@ -154,7 +159,10 @@ def evaluate_single_engine(eval_args, model_path):
                 "map_50": "0.000",
                 "map_50_95": "0.000",
                 "recall": "0.000",
-                **{k: (f"{v:.2f}" if isinstance(v, (int, float)) else str(v)) for k, v in power_stats.items()}
+                **{
+                    k: (f"{v:.2f}" if isinstance(v, (int, float)) else str(v))
+                    for k, v in power_stats.items()
+                },
             }
         coco_gt = COCO(gt_json)
         coco_dt = coco_gt.loadRes(dt_json)
@@ -169,7 +177,10 @@ def evaluate_single_engine(eval_args, model_path):
             "mAP_50": f"{coco_eval.stats[1]:.3f}",
             "mAP_50_95": f"{coco_eval.stats[0]:.3f}",
             "recall": f"{coco_eval.stats[8]:.3f}",
-            **{k: (f"{v:.2f}" if isinstance(v, (int, float)) else str(v)) for k, v in power_stats.items()}
+            **{
+                k: (f"{v:.2f}" if isinstance(v, (int, float)) else str(v))
+                for k, v in power_stats.items()
+            },
         }
     except RuntimeError as e:
         logger.error("Evaluation failed for %s: %s", model_path, e)
@@ -193,6 +204,7 @@ if __name__ == "__main__":
     parser.add_argument("--split", type=str, default="test")
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--use_dnn", action="store_true")
+    parser.add_argument("--engine_only", action="store_true", help="Evaluate standalone model without pipeline logic")
     args = parser.parse_args()
     engine_models = find_eval_models(args.models_dir)
     if not engine_models:
@@ -211,10 +223,10 @@ if __name__ == "__main__":
         fieldnames = set()
         for res in all_results:
             fieldnames.update(res.keys())
-        
+
         # Sort keys to keep them consistent (optional, but good for readability)
         sorted_fields = sorted(list(fieldnames))
-        
+
         with open(RESULTS_CSV, "w", newline="", encoding="utf-8") as f_res:
             writer = csv.DictWriter(f_res, fieldnames=sorted_fields)
             writer.writeheader()

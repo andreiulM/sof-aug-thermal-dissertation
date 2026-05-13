@@ -45,7 +45,7 @@ def run_comprehensive_benchmark():
 
             model_metrics = run_model_eval(
                 model_path=model_path,
-                data_yaml="training_yaml_files/hit_uav.yaml",
+                data_yaml="training_yaml_files/master_thermal.yaml",
                 imgsz=640,
             )
 
