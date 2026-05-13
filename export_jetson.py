@@ -12,6 +12,7 @@ def export_models(models_dir: str, batch_size: int = 8):
     Finds all .pt files in models_dir and exports them to TensorRT .engine format
     with dynamic batching support.
     """
+    models_dir = os.path.expanduser(models_dir)
     if not os.path.exists(models_dir):
         logger.error(f"Directory '{models_dir}' not found. Please ensure your .pt files are there.")
         return
@@ -65,8 +66,8 @@ if __name__ == "__main__":
     parser.add_argument(
         "--dir", 
         type=str, 
-        default="trained_models_dynamic_batches",
-        help="Directory containing .pt files"
+        default="~/trained_models_batched",
+        help="Directory containing .pt files (default: ~/trained_models_batched)"
     )
     parser.add_argument(
         "--batch", 
