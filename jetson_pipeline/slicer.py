@@ -80,14 +80,32 @@ class MicroSlicer:
         if not all_detections:
             return []
             
-        boxes_tensor = torch.tensor([d.bbox for d in all_detections], dtype=torch.float32)
-        scores_tensor = torch.tensor([d.confidence for d in all_detections], dtype=torch.float32)
+        if not all_detections:
+            return []
+            
+        return self._apply_nms(all_detections)
+
+    def _apply_nms(self, detections: List[Detection]) -> List[Detection]:
+        if not detections:
+            return []
+        boxes_tensor = torch.tensor([d.bbox for d in detections], dtype=torch.float32)
+        scores_tensor = torch.tensor([d.confidence for d in detections], dtype=torch.float32)
         keep_indices = torchvision.ops.nms(
             boxes_tensor, 
             scores_tensor, 
             iou_threshold=self.config.model_iou_threshold
         )
-        return [all_detections[i] for i in keep_indices.tolist()]
+        return [detections[i] for i in keep_indices.tolist()]
+
+    def merge_results(self, std_dets: List[Detection], sahi_dets: List[Detection]) -> List[Detection]:
+        """
+        Merges standard and SAHI detections, applying a final NMS pass.
+        This prevents SAHI from 'overwriting' valid large-scale detections.
+        """
+        combined = std_dets + sahi_dets
+        if not combined:
+            return []
+        return self._apply_nms(combined)
 
     def detect_standard(self, frame: np.ndarray) -> List[Detection]:
         results = self.model(

@@ -41,18 +41,22 @@ class PipelineLite:
             frame = cv2.cvtColor(frame, cv2.COLOR_GRAY2BGR)
         elif frame.ndim == 3 and frame.shape[2] == 1:
             frame = cv2.cvtColor(frame.squeeze(2), cv2.COLOR_GRAY2BGR)
-        detections = self.slicer.detect_standard(frame)
+        std_detections = self.slicer.detect_standard(frame)
         mode = "STANDARD"
         needs_slicer = False
-        if detections:
-            max_size = max(max(d.width, d.height) for d in detections)
+        if std_detections:
+            max_size = max(max(d.width, d.height) for d in std_detections)
             if max_size < self.config.sahi_trigger_size_px:
                 needs_slicer = True
         else:
             needs_slicer = True
+            
         if needs_slicer:
-            detections = self.slicer.detect_sahi(frame)
+            sahi_detections = self.slicer.detect_sahi(frame)
+            detections = self.slicer.merge_results(std_detections, sahi_detections)
             mode = "SLICER"
+        else:
+            detections = std_detections
         needs_enhancer = False
         if self.config.esrgan_auto_enhance and detections:
             max_size = max(max(d.width, d.height) for d in detections)
@@ -61,10 +65,10 @@ class PipelineLite:
         if mode == "SLICER" and needs_enhancer:
             try:
                 enhanced, _ = self.enhancer.enhance(frame)
-                detections = self.slicer.detect_sahi(enhanced)
+                enhanced_sahi_detections = self.slicer.detect_sahi(enhanced)
                 scale = float(self.config.esrgan_scale)
                 rescaled_dets = []
-                for det in detections:
+                for det in enhanced_sahi_detections:
                     r_bbox = (
                         det.bbox[0] / scale,
                         det.bbox[1] / scale,
@@ -79,7 +83,8 @@ class PipelineLite:
                             class_name=det.class_name,
                         )
                     )
-                detections = rescaled_dets
+                # Merge high-res SAHI with the previous detections (std + low-res sahi)
+                detections = self.slicer.merge_results(detections, rescaled_dets)
                 mode = "ENHANCED+SLICER"
             except (RuntimeError, ValueError) as e:
                 logger.warning("Enhancement failed: %s", e)
