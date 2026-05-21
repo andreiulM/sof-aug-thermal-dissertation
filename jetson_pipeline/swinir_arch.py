@@ -425,8 +425,8 @@ class RSTB(nn.Module):
 
     def forward(self, x, x_size):
         # type: (torch.Tensor, Tuple[int, int]) -> torch.Tensor
-        return self.conv(
-            self.patch_unembed(self.residual_group(self.patch_embed(x), x_size), x_size)
+        return self.patch_embed(
+            self.conv(self.patch_unembed(self.residual_group(x, x_size), x_size))
         ) + x
 
 
