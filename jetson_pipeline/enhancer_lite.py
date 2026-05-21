@@ -23,7 +23,7 @@ class EnhancerLite:
     SwinIR weights expected at: weights/swinir_realsr_x2.pth
     Download from:
       https://github.com/JingyunLiang/SwinIR/releases
-      File: 003_realSR_BSRGAN_DFO_s64w8_SwinIR-M_x2_GAN.pth
+      File: 002_lightweightSR_DIV2K_s64w8_SwinIR-S_x2.pth
     """
 
     def __init__(self, config: PipelineConfigLite):
@@ -60,7 +60,7 @@ class EnhancerLite:
                     "SwinIR weights not found at '%s'. "
                     "Falling back to bicubic. "
                     "Download: https://github.com/JingyunLiang/SwinIR/releases "
-                    "(003_realSR_BSRGAN_DFO_s64w8_SwinIR-M_x2_GAN.pth)",
+                    "(002_lightweightSR_DIV2K_s64w8_SwinIR-S_x2.pth)",
                     weight_path,
                 )
                 self.method = "bicubic"
