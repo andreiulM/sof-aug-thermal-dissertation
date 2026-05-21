@@ -44,10 +44,10 @@ pip install -r requirements-agx-orin.txt
 
 # Download SwinIR-Light x2 pretrained weights (~12 MB)
 wget -P weights/ \
-  "https://github.com/JingyunLiang/SwinIR/releases/download/v0.0/003_realSR_BSRGAN_DFOWMFC_s64w8_SwinIR-S_x2_GAN.pth"
+  "https://github.com/JingyunLiang/SwinIR/releases/download/v0.0/003_realSR_BSRGAN_DFO_s64w8_SwinIR-M_x2_GAN.pth"
 
 # Rename to the expected filename
-mv weights/003_realSR_BSRGAN_DFOWMFC_s64w8_SwinIR-S_x2_GAN.pth \
+mv weights/003_realSR_BSRGAN_DFO_s64w8_SwinIR-M_x2_GAN.pth \
    weights/swinir_realsr_x2.pth
 ```
 
