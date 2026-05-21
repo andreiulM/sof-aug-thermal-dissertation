@@ -1,0 +1,22 @@
+# Python 3.8 Lite Environment for Jetson AGX Orin
+# Excludes Heavy Desktop Dependencies (SAHI, BasicSR, RealESRGAN, GFPGAN)
+# Optimized for ultralytics detector and lightweight SwinIR-Light super-resolution
+
+# L4T PyTorch Wheel is required on Jetson, pip will skip this if manually installed first
+torch>=2.1.0; platform_machine != "aarch64"
+torchvision>=0.16.0; platform_machine != "aarch64"
+
+# Core Object Detection Framework
+ultralytics>=8.1.0
+
+# OpenCV with extra modules (required for ESPCN x2 dnn_superres)
+opencv-contrib-python>=4.8.0
+
+# Critical for Jetson AGX Orin Python 3.8 compatibility
+numpy<1.25.0
+
+# COCO metrics and evaluation support
+pycocotools
+
+# Jetson hardware telemetry and power metrics collection
+jetson-stats

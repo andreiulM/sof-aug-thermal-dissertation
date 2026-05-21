@@ -83,9 +83,14 @@ class PipelineLite:
                             class_name=det.class_name,
                         )
                     )
-                # Merge high-res SAHI with the previous detections (std + low-res sahi)
+                # Merge high-res SAHI detections with prior results
                 detections = self.slicer.merge_results(detections, rescaled_dets)
-                mode = "ENHANCED+SLICER"
+                if self.config.esrgan_method == "swinir":
+                    mode = "SWINIR+SLICER"
+                elif self.config.esrgan_method == "dnn":
+                    mode = "ESPCN+SLICER"
+                else:
+                    mode = "BICUBIC+SLICER"
             except (RuntimeError, ValueError) as e:
                 logger.warning("Enhancement failed: %s", e)
         annotated = frame.copy()

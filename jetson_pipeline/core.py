@@ -50,6 +50,10 @@ class PipelineConfigLite:
         self.esrgan_auto_enhance: bool = kwargs.get("esrgan_auto_enhance", False)
         self.esrgan_trigger_size_px: int = kwargs.get("esrgan_trigger_size_px", 20)
         self.esrgan_scale: int = kwargs.get("esrgan_scale", 2)
+        # esrgan_method selects the SR backend for EnhancerLite:
+        #   "swinir"  – SwinIR-Light x2 (neural SR, requires swinir_realsr_x2.pth)
+        #   "dnn"     – OpenCV ESPCN (requires ESPCN_x2.pb)
+        #   "bicubic" – OpenCV INTER_CUBIC (zero-dependency fallback)
         self.esrgan_method: str = kwargs.get("esrgan_method", "bicubic")
         self.target_class_ids: Tuple[int, ...] = kwargs.get("target_class_ids", (0,))
         self.warmup_frames: int = kwargs.get("warmup_frames", 5)

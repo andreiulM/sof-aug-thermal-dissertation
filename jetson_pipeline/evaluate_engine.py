@@ -48,7 +48,8 @@ def evaluate_single_engine(eval_args, model_path):
     config_kwargs = {
         "model_path": model_path,
         "model_device": "cuda:0",
-        "esrgan_method": "dnn" if eval_args.use_dnn else "bicubic",
+        # Map --enhancer to esrgan_method so EnhancerLite picks the right backend
+        "esrgan_method": eval_args.enhancer,
     }
     if eval_args.mode == "adaptive":
         config_kwargs["esrgan_auto_enhance"] = False
@@ -201,10 +202,27 @@ if __name__ == "__main__":
         choices=["adaptive", "adaptive_esrgan", "force_sahi"],
         default="adaptive",
     )
+    parser.add_argument(
+        "--enhancer",
+        type=str,
+        choices=["swinir", "dnn", "bicubic"],
+        default="bicubic",
+        help=(
+            "SR backend used when mode=adaptive_esrgan triggers enhancement. "
+            "swinir: SwinIR-Light x2 (neural, needs swinir_realsr_x2.pth). "
+            "dnn: OpenCV ESPCN (needs ESPCN_x2.pb). "
+            "bicubic: OpenCV INTER_CUBIC fallback."
+        ),
+    )
     parser.add_argument("--split", type=str, default="test")
     parser.add_argument("--limit", type=int, default=0)
-    parser.add_argument("--use_dnn", action="store_true")
-    parser.add_argument("--engine_only", action="store_true", help="Evaluate standalone model without pipeline logic")
+    parser.add_argument("--use_dnn", action="store_true",
+                        help="Deprecated: use --enhancer dnn instead")
+    parser.add_argument(
+        "--engine_only",
+        action="store_true",
+        help="Evaluate standalone model without pipeline logic",
+    )
     args = parser.parse_args()
     engine_models = find_eval_models(args.models_dir)
     if not engine_models:

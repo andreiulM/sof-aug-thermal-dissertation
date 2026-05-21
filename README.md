@@ -8,14 +8,14 @@ The pipeline utilizes an adaptive escalation strategy to balance processing spee
 
 *   **Standard Inference**: Initial full-frame detection using a YOLOv26 model. This stage provides the highest frame rate and is suitable for targets at lower altitudes or with high thermal contrast.
 *   **Sliced Aided Hyper Inference (SAHI)**: If targets are smaller than a predefined threshold (default: 40 pixels), the system partitions the frame into overlapping tiles. Each tile is processed independently, preserving the original resolution for minute details that might otherwise be lost in full-frame resizing.
-*   **Super-Resolution Escalation**: In scenarios where targets remain below a critical identification threshold (default: 20 pixels), the system can apply Real-ESRGAN super-resolution to the frame before performing a sliced inference pass.
+*   **Super-Resolution Escalation**: In scenarios where targets remain below a critical identification threshold (default: 20 pixels), the system can apply **SwinIR-Light x2** super-resolution to the frame before performing a sliced inference pass. The SR backend is selectable at runtime (`--enhancer swinir|dnn|bicubic`).
 *   **Non-Maximum Merging (NMM)**: To consolidate detections from overlapping slices, the pipeline implements NMM. This approach merges overlapping bounding boxes rather than suppressing them, which is essential for maintaining high recall in dense or marginalized target scenarios.
 
 ## System Features
 
 *   **Adaptive Architecture**: Automated switching between inference modes based on object size metrics rather than fixed telemetry data.
-*   **Optimized Thermal Detection**: Fine-tuned support for the HIT-UAV dataset, specifically optimized for the "Person" class.
-*   **VRAM Efficiency**: Late-loading of heavy models such as Real-ESRGAN to minimize GPU memory consumption during standard operations.
+*   **Optimized Thermal Detection**: Fine-tuned support for the HIT-UAV dataset, specifically optimized for the \"Person\" class.
+*   **VRAM Efficiency**: Late-loading of heavy models such as SwinIR to minimize GPU memory consumption during standard operations.
 *   **Deterministic Performance Monitoring**: Implementation of CUDA-event timers for high-precision latency measurement on NVIDIA hardware.
 *   **Operational Control**: Keyboard-driven manual triggers for frame-specific enhancement and data logging during flight analysis.
 
@@ -23,7 +23,7 @@ The pipeline utilizes an adaptive escalation strategy to balance processing spee
 
 *   `pipeline.py`: The central orchestrator managing the three-stage escalation logic and data flow.
 *   `sahi_processor.py`: Implementation of sliced inference and result merging using the NMM algorithm.
-*   `enhancer.py`: Interface for on-demand super-resolution using the Real-ESRGAN x2 architecture.
+*   `enhancer.py`: Interface for on-demand super-resolution using the SwinIR-Light x2 architecture.
 *   `config.py`: Centralized configuration management for detection thresholds, device selection, and visualization parameters.
 *   `detector.py`: Dataclass definitions for detection results and spatial analysis.
 *   `metrics.py`: Performance tracking and rolling FPS calculations.
@@ -36,6 +36,22 @@ python -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 ```
+
+### Jetson AGX Orin Setup (Python 3.8 + L4T PyTorch)
+```bash
+# Install Orin dependencies (L4T PyTorch must already be installed manually)
+pip install -r requirements-agx-orin.txt
+
+# Download SwinIR-Light x2 pretrained weights (~12 MB)
+wget -P weights/ \
+  "https://github.com/JingyunLiang/SwinIR/releases/download/v0.0/003_realSR_BSRGAN_DFOWMFC_s64w8_SwinIR-S_x2_GAN.pth"
+
+# Rename to the expected filename
+mv weights/003_realSR_BSRGAN_DFOWMFC_s64w8_SwinIR-S_x2_GAN.pth \
+   weights/swinir_realsr_x2.pth
+```
+
+
 
 ### Execution
 The primary demonstration script supports both synthetic data and recorded video files.
