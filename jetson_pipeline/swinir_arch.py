@@ -571,11 +571,9 @@ class SwinIR(nn.Module):
         self.norm = norm_layer(self.num_features)
 
         # Build last conv + upsample
+        self.conv_after_body = nn.Conv2d(embed_dim, embed_dim, 3, 1, 1)
         if self.upsampler == "pixelshuffledirect":
-            self.conv_before_upsample = nn.Sequential(
-                nn.Conv2d(embed_dim, num_feat, 3, 1, 1), nn.LeakyReLU(inplace=True)
-            )
-            self.upsample = UpsampleOneStep(upscale, num_feat, num_out_ch,
+            self.upsample = UpsampleOneStep(upscale, embed_dim, num_out_ch,
                                             (patches_resolution[0], patches_resolution[1]))
         else:
             self.conv_last = nn.Conv2d(embed_dim, num_out_ch, 3, 1, 1)
@@ -619,13 +617,12 @@ class SwinIR(nn.Module):
         self.mean = self.mean.type_as(x)
         x = (x - self.mean) * self.img_range
 
+        x_first = self.conv_first(x)
+        res = self.conv_after_body(self.forward_features(x_first)) + x_first
+
         if self.upsampler == "pixelshuffledirect":
-            x = self.conv_first(x)
-            x = self.conv_before_upsample(self.forward_features(x) + x)
-            x = self.upsample(x)
+            x = self.upsample(res)
         else:
-            x_first = self.conv_first(x)
-            res = self.forward_features(x_first) + x_first
             x = x + self.conv_last(res)
 
         x = x / self.img_range + self.mean
