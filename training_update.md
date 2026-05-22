@@ -244,3 +244,11 @@ To maximize the "Wow" factor for the report and ensure mission-critical reliabil
 * **The RGBT Set is officially discarded** as a training source for the production models.
 * **The Absolute Final Marathon** will focus on the **HIT-UAV + WiSARD Synergy** (The "High-Fidelity Hybrid").
 * **Expected Result**: A headline mAP50 in the **0.80 - 0.90 range**, combining the high precision of HIT-UAV with the generalization of WiSARD.
+
+
+On the Jetson AGX Orin, the pipeline actually bypasses the heavy desktop Real-ESRGAN model completely to maintain real-time edge performance.
+
+Instead of RealESRGAN_x2plus.pth, the Orin pipeline uses these two lightweight, hardware-optimized super-resolution alternatives:
+
+ESPCN x2 (ESPCN_x2.pb): An extremely lightweight sub-pixel convolution network running via the OpenCV DNN backend (cv2.dnn_superres). This is the ultra-fast choice for high FPS.
+SwinIR-Light x2 (swinir_realsr_x2.pth): A compact vision transformer model (002_lightweightSR_DIV2K_s64w8_SwinIR-S_x2.pth) loaded directly into PyTorch and optimized with CUDA FP16 precision.
