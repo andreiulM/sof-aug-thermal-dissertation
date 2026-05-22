@@ -37,13 +37,21 @@ class FrameEnhancer:
         self._is_initialized: bool = False
 
     def _initialize(self) -> None:
+        if self.config.enhancer_type == "clahe":
+            self._initialize_clahe()
+        elif self.config.enhancer_type == "swinir":
+            self._initialize_swinir()
+        else:
+            self._initialize_realesrgan()
+
+    def _initialize_realesrgan(self) -> None:
         if not _ESRGAN_AVAILABLE:
             raise RuntimeError(
                 "Real-ESRGAN is not installed. "
                 "Run: pip install realesrgan basicsr gfpgan"
             )
 
-        logger.info("Initializing Real-ESRGAN (scale=x%d)...", self.config.esrgan_scale)
+        logger.info("Initializing Real-ESRGAN (scale=x%d)...", self.config.sr_scale)
 
         # RealESRGAN_x2plus: 64 features, 23 RRDB blocks
         model = RRDBNet(
@@ -52,13 +60,13 @@ class FrameEnhancer:
             num_feat=64,
             num_block=23,
             num_grow_ch=32,
-            scale=self.config.esrgan_scale,
+            scale=self.config.sr_scale,
         )
 
         model_path = self._find_model_weights()
 
         self._upsampler = RealESRGANer(
-            scale=self.config.esrgan_scale,
+            scale=self.config.sr_scale,
             model_path=model_path,
             model=model,
             tile=self.config.esrgan_tile,
@@ -71,9 +79,86 @@ class FrameEnhancer:
         self._is_initialized = True
         logger.info(
             "Real-ESRGAN initialized: scale=x%d, tile=%d, fp16=%s",
-            self.config.esrgan_scale,
+            self.config.sr_scale,
             self.config.esrgan_tile,
             self.config.esrgan_half,
+        )
+
+    def _initialize_clahe(self) -> None:
+        clip = self.config.clahe_clip_limit
+        grid = self.config.clahe_grid_size
+        self._clahe = cv2.createCLAHE(
+            clipLimit=clip, tileGridSize=(grid, grid)
+        )
+        self._is_initialized = True
+        logger.info(
+            "CLAHE initialized: clipLimit=%.1f, gridSize=%dx%d",
+            clip, grid, grid,
+        )
+
+    def _initialize_swinir(self) -> None:
+        logger.info("Initializing SwinIR (scale=x%d)...", self.config.sr_scale)
+        try:
+            from jetson_pipeline.swinir_arch import SwinIR
+        except ImportError:
+            raise RuntimeError("Could not import SwinIR from jetson_pipeline.swinir_arch")
+
+        device = torch.device(self.config.model_device)
+        model = SwinIR(
+            upscale=self.config.sr_scale,
+            in_chans=3,
+            img_size=64,
+            window_size=8,
+            img_range=1.0,
+            depths=[6, 6, 6, 6],
+            embed_dim=60,
+            num_heads=[6, 6, 6, 6],
+            mlp_ratio=2,
+            upsampler="pixelshuffledirect",
+            resi_connection="1conv",
+        )
+
+        model_filename = "swinir_realsr_x2.pth"
+        search_paths = [
+            Path("weights") / model_filename,
+            Path("weights") / "002_lightweightSR_DIV2K_s64w8_SwinIR-S_x2.pth",
+        ]
+
+        model_path = None
+        for path in search_paths:
+            if path.exists():
+                model_path = path
+                break
+
+        if not model_path:
+            raise FileNotFoundError(
+                f"SwinIR weights not found locally. "
+                f"Place 002_lightweightSR_DIV2K_s64w8_SwinIR-S_x2.pth in ./weights/"
+            )
+
+        checkpoint = torch.load(model_path, map_location="cpu")
+        if "params_ema" in checkpoint:
+            state_dict = checkpoint["params_ema"]
+        elif "params" in checkpoint:
+            state_dict = checkpoint["params"]
+        elif "state_dict" in checkpoint:
+            state_dict = checkpoint["state_dict"]
+        else:
+            state_dict = checkpoint
+
+        model.load_state_dict(state_dict, strict=True)
+        model.eval()
+        model.to(device)
+
+        if self.config.half_precision and device.type == "cuda":
+            model = model.half()
+
+        self._upsampler = model
+        self._is_initialized = True
+        logger.info(
+            "SwinIR initialized: scale=x%d, fp16=%s",
+            self.config.sr_scale,
+            self.config.half_precision and device.type == "cuda",
         )
 
     def _find_model_weights(self) -> str:
@@ -101,27 +186,12 @@ class FrameEnhancer:
         if not self._is_initialized:
             self._initialize()
 
-        frame_bgr = frame  # Input is now already 3CH BGR
-
-        if torch.cuda.is_available():
-            start_event = torch.cuda.Event(enable_timing=True)
-            end_event = torch.cuda.Event(enable_timing=True)
-            start_event.record()
-            enhanced, _ = self._upsampler.enhance(frame_bgr, outscale=self.config.esrgan_scale)
-            end_event.record()
-            torch.cuda.synchronize()
-            latency_ms = start_event.elapsed_time(end_event)
+        if self.config.enhancer_type == "clahe":
+            enhanced, latency_ms = self._enhance_clahe(frame)
+        elif self.config.enhancer_type == "swinir":
+            enhanced, latency_ms = self._enhance_swinir(frame)
         else:
-            t0 = time.perf_counter()
-            enhanced, _ = self._upsampler.enhance(frame_bgr, outscale=self.config.esrgan_scale)
-            latency_ms = (time.perf_counter() - t0) * 1000.0
-
-        logger.info(
-            "Frame enhanced: %dx%d → %dx%d in %.1f ms",
-            frame_bgr.shape[1], frame_bgr.shape[0],
-            enhanced.shape[1], enhanced.shape[0],
-            latency_ms,
-        )
+            enhanced, latency_ms = self._enhance_realesrgan(frame)
 
         if output_path:
             cv2.imwrite(output_path, enhanced)
@@ -129,8 +199,71 @@ class FrameEnhancer:
 
         return enhanced, latency_ms
 
+    def _enhance_realesrgan(self, frame: np.ndarray) -> Tuple[np.ndarray, float]:
+        frame_bgr = frame  # Input is now already 3CH BGR
+
+        if torch.cuda.is_available():
+            start_event = torch.cuda.Event(enable_timing=True)
+            end_event = torch.cuda.Event(enable_timing=True)
+            start_event.record()
+            enhanced, _ = self._upsampler.enhance(frame_bgr, outscale=self.config.sr_scale)
+            end_event.record()
+            torch.cuda.synchronize()
+            latency_ms = start_event.elapsed_time(end_event)
+        else:
+            t0 = time.perf_counter()
+            enhanced, _ = self._upsampler.enhance(frame_bgr, outscale=self.config.sr_scale)
+            latency_ms = (time.perf_counter() - t0) * 1000.0
+
+        logger.info(
+            "Real-ESRGAN enhanced: %dx%d → %dx%d in %.1f ms",
+            frame_bgr.shape[1], frame_bgr.shape[0],
+            enhanced.shape[1], enhanced.shape[0],
+            latency_ms,
+        )
+        return enhanced, latency_ms
+
+    def _enhance_swinir(self, frame: np.ndarray) -> Tuple[np.ndarray, float]:
+        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
+        tensor = torch.from_numpy(rgb).permute(2, 0, 1).unsqueeze(0)  # (1,3,H,W)
+        
+        device = torch.device(self.config.model_device)
+        tensor = tensor.to(device)
+
+        if self.config.half_precision and device.type == "cuda":
+            tensor = tensor.half()
+
+        if torch.cuda.is_available():
+            start_event = torch.cuda.Event(enable_timing=True)
+            end_event = torch.cuda.Event(enable_timing=True)
+            start_event.record()
+            with torch.no_grad():
+                out = self._upsampler(tensor)
+            end_event.record()
+            torch.cuda.synchronize()
+            latency_ms = start_event.elapsed_time(end_event)
+        else:
+            t0 = time.perf_counter()
+            with torch.no_grad():
+                out = self._upsampler(tensor)
+            latency_ms = (time.perf_counter() - t0) * 1000.0
+
+        out = out.squeeze(0).float().clamp(0.0, 1.0)
+        out_np = (out.permute(1, 2, 0).cpu().numpy() * 255.0).astype(np.uint8)
+        enhanced = cv2.cvtColor(out_np, cv2.COLOR_RGB2BGR)
+
+        logger.info(
+            "SwinIR enhanced: %dx%d → %dx%d in %.1f ms",
+            frame.shape[1], frame.shape[0],
+            enhanced.shape[1], enhanced.shape[0],
+            latency_ms,
+        )
+        return enhanced, latency_ms
+
     @property
     def is_available(self) -> bool:
+        if self.config.enhancer_type in ("swinir", "clahe"):
+            return True
         return _ESRGAN_AVAILABLE
 
     def release(self) -> None:
@@ -142,4 +275,30 @@ class FrameEnhancer:
             if torch.cuda.is_available():
                 torch.cuda.empty_cache()
 
-            logger.info("Real-ESRGAN resources released.")
+            logger.info("Enhancer resources released.")
+
+        if hasattr(self, "_clahe") and self._clahe is not None:
+            self._clahe = None
+            self._is_initialized = False
+            logger.info("CLAHE enhancer released.")
+
+    def _enhance_clahe(self, frame: np.ndarray) -> Tuple[np.ndarray, float]:
+        """Apply CLAHE on the L channel of LAB color space.
+
+        This boosts local contrast of thermal heat signatures without
+        changing image dimensions or hallucinating RGB textures.
+        """
+        t0 = time.perf_counter()
+
+        lab = cv2.cvtColor(frame, cv2.COLOR_BGR2LAB)
+        l_ch, a_ch, b_ch = cv2.split(lab)
+        l_ch = self._clahe.apply(l_ch)
+        enhanced = cv2.merge([l_ch, a_ch, b_ch])
+        enhanced = cv2.cvtColor(enhanced, cv2.COLOR_LAB2BGR)
+
+        latency_ms = (time.perf_counter() - t0) * 1000.0
+        logger.debug(
+            "CLAHE enhanced: %dx%d in %.2f ms",
+            frame.shape[1], frame.shape[0], latency_ms,
+        )
+        return enhanced, latency_ms

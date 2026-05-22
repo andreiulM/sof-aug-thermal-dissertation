@@ -21,6 +21,9 @@ class PipelineConfig:
     model_imgsz: int = 640
     half_precision: bool = True
 
+    # If False, SAHI is completely disabled and the pipeline will only run standard inference
+    sahi_enabled: bool = True
+
     # If the largest bbox from the standard pass has max(w, h) below this,
     # or if standard finds nothing, the pipeline escalates to SAHI.
     sahi_trigger_size_px: int = 32
@@ -42,15 +45,20 @@ class PipelineConfig:
     sahi_postprocess_match_threshold: float = 0.5
     sahi_postprocess_class_agnostic: bool = True
 
+    enhancer_type: str = "realesrgan"  # "realesrgan", "swinir", or "clahe"
     esrgan_model_name: str = "RealESRGAN_x2plus"
-    esrgan_scale: int = 2
+    sr_scale: int = 2
     esrgan_tile: int = 256
     esrgan_half: bool = True
 
     # If the largest bbox from the SAHI pass has max(w, h) below this,
-    # the pipeline escalates to ESRGAN+SAHI. Requires esrgan_auto_enhance=True.
-    esrgan_auto_enhance: bool = False
-    esrgan_trigger_size_px: int = 20
+    # the pipeline escalates to ESRGAN+SAHI. Requires sr_auto_enhance=True.
+    sr_auto_enhance: bool = False
+    sr_trigger_size_px: int = 20
+
+    # CLAHE (Contrast Limited Adaptive Histogram Equalization) parameters
+    clahe_clip_limit: float = 3.0  # Contrast amplification ceiling
+    clahe_grid_size: int = 8  # Tile size for local histogram computation
 
     max_target_size_px: int = 30
 
@@ -107,9 +115,10 @@ class PipelineConfig:
             f"({self.sahi_postprocess_match_metric} @ "
             f"{self.sahi_postprocess_match_threshold})",
             f"  Target Classes     : {self.target_class_ids} (Person: 0)",
-            f"  ESRGAN Auto-Enhance: {self.esrgan_auto_enhance} "
-            f"(trigger < {self.esrgan_trigger_size_px} px)",
-            f"  ESRGAN Scale       : ×{self.esrgan_scale}",
+            f"  Enhancer Type      : {self.enhancer_type}",
+            f"  SR Auto-Enhance    : {self.sr_auto_enhance} "
+            f"(trigger < {self.sr_trigger_size_px} px)",
+            f"  Enhancer Scale     : ×{self.sr_scale}",
             "=" * 60,
         ]
         return "\n".join(lines)

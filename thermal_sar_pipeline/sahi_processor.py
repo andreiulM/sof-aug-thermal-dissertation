@@ -65,7 +65,6 @@ class SAHIProcessor:
 
     def detect_sahi(self, frame: np.ndarray) -> List[Detection]:
         self._check_initialized()
-        # FIX 2: Added missing standard pred configuration
         result = get_sliced_prediction(
             image=frame,  # Already 3CH
             detection_model=self._detection_model,

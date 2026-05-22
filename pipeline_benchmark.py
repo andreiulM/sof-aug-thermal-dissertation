@@ -10,6 +10,8 @@ MODEL_RUNS_DIR = "runs/detect"
 MAX_IMAGES = 0
 DEVICE = "0"
 SPLIT = "test"
+PIPELINE_MODE = "adaptive_sr"
+ENHANCER_TYPE = "clahe"
 
 
 def run_comprehensive_benchmark():
@@ -40,34 +42,41 @@ def run_comprehensive_benchmark():
         logger.info("=" * 50)
 
         try:
-            logger.info(f"\n[Phase A] Running Standard Model Validation...")
-            from evaluate_model import evaluate_model as run_model_eval
-
-            model_metrics = run_model_eval(
-                model_path=model_path,
-                data_yaml="training_yaml_files/master_thermal.yaml",
-                imgsz=640,
-            )
-
-            logger.info(f"\n[Phase B] Running Adaptive SAHI Pipeline Evaluation...")
-            pipeline_metrics = run_pipeline_eval(
+            logger.info(f"\n[Phase A] Running Standard Model Validation (Oranges to Oranges)...")
+            model_metrics = run_pipeline_eval(
                 dataset_path=DATASET_PATH,
                 model_path=model_path,
-                mode="adaptive",
+                mode="standard",
                 limit=MAX_IMAGES,
                 split=SPLIT,
             )
 
-            if pipeline_metrics:
+            logger.info(f"\n[Phase B] Running Pipeline Evaluation ({PIPELINE_MODE} with {ENHANCER_TYPE})...")
+            pipeline_metrics = run_pipeline_eval(
+                dataset_path=DATASET_PATH,
+                model_path=model_path,
+                mode=PIPELINE_MODE,
+                limit=MAX_IMAGES,
+                split=SPLIT,
+                enhancer=ENHANCER_TYPE,
+            )
+
+            if pipeline_metrics and model_metrics:
                 all_results.append(
                     {
                         "Model": run_name,
-                        "Model Recall": f"{model_metrics.results_dict['metrics/recall(B)']:.3f}",
-                        "Model mAP50": f"{model_metrics.results_dict['metrics/mAP50(B)']:.3f}",
+                        "Model Recall": f"{model_metrics.get('recall', 0):.3f}",
+                        "Model mAP50": f"{model_metrics.get('map50', 0):.3f}",
+                        "Model AP_small": f"{model_metrics.get('ap_small', 0):.3f}",
+                        "Model AR_small": f"{model_metrics.get('ar_small', 0):.3f}",
                         "Pipeline Recall": f"{pipeline_metrics.get('recall', 0):.3f}",
                         "Pipeline mAP50": f"{pipeline_metrics.get('map50', 0):.3f}",
+                        "Pipeline AP_small": f"{pipeline_metrics.get('ap_small', 0):.3f}",
+                        "Pipeline AR_small": f"{pipeline_metrics.get('ar_small', 0):.3f}",
                         "Pipeline Latency (ms)": f"{pipeline_metrics.get('avg_latency', 0):.2f}",
-                        "SAHI Boost (Recall)": f"{(pipeline_metrics.get('recall', 0) - model_metrics.results_dict['metrics/recall(B)']):.3f}",
+                        "Pipeline Boost (Recall)": f"{(pipeline_metrics.get('recall', 0) - model_metrics.get('recall', 0)):.3f}",
+                        "Pipeline Boost (mAP50)": f"{(pipeline_metrics.get('map50', 0) - model_metrics.get('map50', 0)):.3f}",
+                        "Pipeline Boost (AP_small)": f"{(pipeline_metrics.get('ap_small', 0) - model_metrics.get('ap_small', 0)):.3f}",
                     }
                 )
 

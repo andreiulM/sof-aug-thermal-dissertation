@@ -24,7 +24,7 @@ class FrameMetrics:
     # Tracks how many detections were found in each tier (if tier was executed)
     dets_standard: Optional[int] = None
     dets_sahi: Optional[int] = None
-    dets_esrgan_sahi: Optional[int] = None
+    dets_sr_sahi: Optional[int] = None
 
     def __str__(self) -> str:
         return (
@@ -138,8 +138,8 @@ class MetricsTracker:
             if m.dets_standard is not None and m.dets_sahi is not None:
                 sahi_gain_total += (m.dets_sahi - m.dets_standard)
                 sahi_frames += 1
-            if m.dets_sahi is not None and m.dets_esrgan_sahi is not None:
-                esrgan_gain_total += (m.dets_esrgan_sahi - m.dets_sahi)
+            if m.dets_sahi is not None and m.dets_sr_sahi is not None:
+                esrgan_gain_total += (m.dets_sr_sahi - m.dets_sahi)
                 esrgan_frames += 1
 
         avg_sahi_gain = sahi_gain_total / sahi_frames if sahi_frames > 0 else 0

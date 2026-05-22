@@ -46,12 +46,13 @@ def evaluate(
     mode: str = "adaptive",
     limit: int = 0,
     split: str = "test",
+    enhancer: str = "realesrgan",
 ):
     """
     Evaluates the Thermal SAR Pipeline over a dataset.
     modes:
       - "adaptive": SAHI dynamically triggers if objects are too small (Your exact thesis pipeline).
-      - "adaptive_esrgan": SAHI + ESRGAN dynamically trigger based on object size (Fully loaded thesis pipeline).
+      - "adaptive_sr": SAHI + ESRGAN dynamically trigger based on object size (Fully loaded thesis pipeline).
       - "force_sahi": SAHI runs on every single frame statically.
     """
     img_dir = os.path.join(dataset_path, "images", split)
@@ -80,25 +81,30 @@ def evaluate(
         "model_path": model_path,
         "half_precision": True,
         "target_class_ids": (0,),
+        "enhancer_type": enhancer,
         # Disable runtime autonomy features during evaluation so metrics are clean.
         # Ghost tracking inserts false positives; survey scans add inconsistency.
         "autonomy_enabled": False,
         "tracking_enabled": False,
     }
 
-    if mode == "adaptive":
-        config_kwargs["esrgan_auto_enhance"] = False
+    if mode == "standard":
+        config_kwargs["sahi_enabled"] = False
+        config_kwargs["sr_auto_enhance"] = False
+        logger.info("Evaluating STANDARD (No SAHI, No SR)")
+    elif mode == "adaptive":
+        config_kwargs["sr_auto_enhance"] = False
         logger.info(
             "Evaluating ADAPTIVE SAHI (Pipeline dynamically chooses Standard vs SAHI based on bbox size)"
         )
-    elif mode == "adaptive_esrgan":
-        config_kwargs["esrgan_auto_enhance"] = True
+    elif mode == "adaptive_sr":
+        config_kwargs["sr_auto_enhance"] = True
         logger.info(
-            "Evaluating FULL HYBRID ADAPTIVE (Standard -> SAHI -> ESRGAN escalating based on bbox size)"
+            f"Evaluating FULL HYBRID ADAPTIVE (Standard -> SAHI -> {enhancer.upper()} escalating based on bbox size)"
         )
     elif mode == "force_sahi":
         config_kwargs["sahi_trigger_size_px"] = 9999
-        config_kwargs["esrgan_auto_enhance"] = False
+        config_kwargs["sr_auto_enhance"] = False
         logger.info("Evaluating FORCED SAHI (SAHI runs on 100% of frames)")
 
     config = PipelineConfig(**config_kwargs)
@@ -219,7 +225,9 @@ def evaluate(
             "avg_latency": avg_latency,
             "map": coco_eval.stats[0] if len(coco_eval.stats) > 0 else 0,
             "map50": coco_eval.stats[1] if len(coco_eval.stats) > 1 else 0,
+            "ap_small": coco_eval.stats[3] if len(coco_eval.stats) > 3 else 0,
             "recall": coco_eval.stats[8] if len(coco_eval.stats) > 8 else 0,  # AR@100
+            "ar_small": coco_eval.stats[9] if len(coco_eval.stats) > 9 else 0,
         }
 
     except Exception as e:
@@ -247,7 +255,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--mode",
         type=str,
-        choices=["adaptive", "adaptive_esrgan", "force_sahi"],
+        choices=["standard", "adaptive", "adaptive_sr", "force_sahi"],
         default="adaptive",
     )
     parser.add_argument(
@@ -260,5 +268,13 @@ if __name__ == "__main__":
         help="Which dataset split to evaluate on (test, val)",
     )
 
+    parser.add_argument(
+        "--enhancer",
+        type=str,
+        choices=["realesrgan", "swinir", "clahe"],
+        default="realesrgan",
+        help="Which enhancer model to use",
+    )
+
     args = parser.parse_args()
-    evaluate(args.dataset, args.model, args.mode, args.limit, args.split)
+    evaluate(args.dataset, args.model, args.mode, args.limit, args.split, args.enhancer)

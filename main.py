@@ -106,7 +106,7 @@ def main() -> None:
         config_kwargs["model_device"] = f"cuda:{args.gpu}"
     
     if args.esrgan:
-        config_kwargs["esrgan_auto_enhance"] = True
+        config_kwargs["sr_auto_enhance"] = True
     
     if args.sahi_only:
         # Force SAHI by setting trigger to a huge value
