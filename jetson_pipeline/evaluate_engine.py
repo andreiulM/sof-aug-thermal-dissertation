@@ -48,16 +48,16 @@ def evaluate_single_engine(eval_args, model_path):
     config_kwargs = {
         "model_path": model_path,
         "model_device": "cuda:0",
-        # Map --enhancer to esrgan_method so EnhancerLite picks the right backend
-        "esrgan_method": eval_args.enhancer,
+        # Map --enhancer to sr_method so EnhancerLite picks the right backend
+        "sr_method": eval_args.enhancer,
     }
     if eval_args.mode == "adaptive":
-        config_kwargs["esrgan_auto_enhance"] = False
-    elif eval_args.mode == "adaptive_esrgan":
-        config_kwargs["esrgan_auto_enhance"] = True
+        config_kwargs["sr_auto_enhance"] = False
+    elif eval_args.mode == "adaptive_sr":
+        config_kwargs["sr_auto_enhance"] = True
     elif eval_args.mode == "force_sahi":
         config_kwargs["sahi_trigger_size_px"] = 9999
-        config_kwargs["esrgan_auto_enhance"] = False
+        config_kwargs["sr_auto_enhance"] = False
     config = PipelineConfigLite(**config_kwargs)
     coco_gt_dict = {
         "images": [],
@@ -199,7 +199,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--mode",
         type=str,
-        choices=["adaptive", "adaptive_esrgan", "force_sahi"],
+        choices=["adaptive", "adaptive_sr", "force_sahi"],
         default="adaptive",
     )
     parser.add_argument(
@@ -208,7 +208,7 @@ if __name__ == "__main__":
         choices=["swinir", "dnn", "bicubic"],
         default="bicubic",
         help=(
-            "SR backend used when mode=adaptive_esrgan triggers enhancement. "
+            "SR backend used when mode=adaptive_sr triggers enhancement. "
             "swinir: SwinIR-Light x2 (neural, needs swinir_realsr_x2.pth). "
             "dnn: OpenCV ESPCN (needs ESPCN_x2.pb). "
             "bicubic: OpenCV INTER_CUBIC fallback."

@@ -15,7 +15,7 @@ class EnhancerLite:
     """
     Image super-resolution enhancer for the Jetson pipeline.
 
-    Supported backends (selected via config.esrgan_method):
+    Supported backends (selected via config.sr_method):
       - "swinir"  : SwinIR-Light x2 (self-contained PyTorch, no basicsr needed)
       - "dnn"     : OpenCV DNN SuperRes (ESPCN x2, requires ESPCN_x2.pb weight)
       - "bicubic" : OpenCV bicubic resize (always available, zero-dependency fallback)
@@ -28,8 +28,8 @@ class EnhancerLite:
 
     def __init__(self, config: PipelineConfigLite):
         self.config = config
-        self.scale = config.esrgan_scale
-        self.method = config.esrgan_method  # "swinir" | "dnn" | "bicubic"
+        self.scale = config.sr_scale
+        self.method = config.sr_method  # "swinir" | "dnn" | "bicubic"
         self.sr = None             # OpenCV DNN handle
         self._swinir = None        # SwinIR model handle
         self._swinir_device = None  # torch.device used for SwinIR

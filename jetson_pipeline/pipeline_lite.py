@@ -58,15 +58,15 @@ class PipelineLite:
         else:
             detections = std_detections
         needs_enhancer = False
-        if self.config.esrgan_auto_enhance and detections:
+        if self.config.sr_auto_enhance and detections:
             max_size = max(max(d.width, d.height) for d in detections)
-            if max_size < self.config.esrgan_trigger_size_px:
+            if max_size < self.config.sr_trigger_size_px:
                 needs_enhancer = True
         if mode == "SLICER" and needs_enhancer:
             try:
                 enhanced, _ = self.enhancer.enhance(frame)
                 enhanced_sahi_detections = self.slicer.detect_sahi(enhanced)
-                scale = float(self.config.esrgan_scale)
+                scale = float(self.config.sr_scale)
                 rescaled_dets = []
                 for det in enhanced_sahi_detections:
                     r_bbox = (
@@ -85,9 +85,9 @@ class PipelineLite:
                     )
                 # Merge high-res SAHI detections with prior results
                 detections = self.slicer.merge_results(detections, rescaled_dets)
-                if self.config.esrgan_method == "swinir":
+                if self.config.sr_method == "swinir":
                     mode = "SWINIR+SLICER"
-                elif self.config.esrgan_method == "dnn":
+                elif self.config.sr_method == "dnn":
                     mode = "ESPCN+SLICER"
                 else:
                     mode = "BICUBIC+SLICER"

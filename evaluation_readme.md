@@ -47,14 +47,14 @@ python evaluate_pipeline.py --dataset wisard_dataset --mode adaptive
 In this mode, the pipeline evaluates the absolute limits of software augmentation. If SAHI detections remain critically small, the pipeline automatically intercepts the original frame, executes mathematically intensive Super-Resolution (Real-ESRGAN) upscaling, and projects new SAHI slices mapping back to the established coordinate plane.
 
 ```bash
-python evaluate_pipeline.py --dataset wisard_dataset --mode adaptive_esrgan
+python evaluate_pipeline.py --dataset wisard_dataset --mode adaptive_sr
 ```
 
 ### Fast Prototyping
 To run a statistically isolated test without executing an evaluation on the complete dataset continuum, utilize the `--limit` parameter:
 
 ```bash
-python evaluate_pipeline.py --dataset wisard_dataset --mode adaptive_esrgan --limit 500
+python evaluate_pipeline.py --dataset wisard_dataset --mode adaptive_sr --limit 500
 ```
 
 ---
