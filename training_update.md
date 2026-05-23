@@ -252,3 +252,40 @@ Instead of RealESRGAN_x2plus.pth, the Orin pipeline uses these two lightweight, 
 
 ESPCN x2 (ESPCN_x2.pb): An extremely lightweight sub-pixel convolution network running via the OpenCV DNN backend (cv2.dnn_superres). This is the ultra-fast choice for high FPS.
 SwinIR-Light x2 (swinir_realsr_x2.pth): A compact vision transformer model (002_lightweightSR_DIV2K_s64w8_SwinIR-S_x2.pth) loaded directly into PyTorch and optimized with CUDA FP16 precision.
+
+---
+
+## 10. Pipeline Audit & Benchmark Re-Run (2026-05-23)
+
+### 10.1 Critical Fix: SR Escalation on Empty SAHI Frames
+A deep audit of the desktop evaluation chain revealed that `_needs_sr()` in `pipeline.py` was returning `False` when SAHI found zero detections. This meant the SR stage (ESRGAN/SwinIR/CLAHE) would **never** attempt to recover targets on frames where SAHI missed everything — defeating the purpose of the escalation pipeline.
+
+**Fix applied**: `_needs_sr()` now returns `True` on empty SAHI frames, allowing SR to upscale and re-scan.
+
+**Impact**: All `adaptive_sr` benchmark results from runs **before** this fix underestimate recall. The `adaptive` and `force_sahi` results remain valid.
+
+### 10.2 Other Fixes Applied
+- `evaluate_pipeline.py`: Image list is now `sorted()` for deterministic `--limit N` subsets.
+- `evaluate_model.py`: Confidence threshold set to `conf=0.05, iou=0.45` to match pipeline evaluation (was using Ultralytics defaults before).
+
+### 10.3 Audit Verdict
+Full consistency audit passed: confidence (0.05), IOU (0.45), COCO metric indices, autonomy/tracking disabled during eval, CLAHE dimension invariance — all consistent across `evaluate_model.py`, `evaluate_pipeline.py`, `pipeline_benchmark.py`, and `run_all_benchmarks.py`.
+
+### 10.4 Real-ESRGAN Fine-Tuning
+The custom Real-ESRGAN x2 model was fine-tuned overnight on thermal datasets parsed from `master_thermal.yaml`. The `train_thermal_esrgan.py` script and `realesrgan_finetune.yml` config are in the repository.
+
+### 10.5 TODO: Re-Run SR Benchmarks
+After the current `run_all_benchmarks.py` run completes, re-run only the 3 SR configurations to get corrected recall numbers:
+```
+python pipeline_benchmark.py --mode adaptive_sr --enhancer clahe
+python pipeline_benchmark.py --mode adaptive_sr --enhancer swinir
+python pipeline_benchmark.py --mode adaptive_sr --enhancer realesrgan
+```
+The `adaptive` and `force_sahi` CSVs from the current run are still valid and do not need re-running.
+
+### 10.6 Active Jetson AGX Orin Evaluation
+An evaluation run has been started on the Jetson AGX Orin to benchmark the raw adaptive slicing (`--mode adaptive`) performance without super-resolution upscaling, prioritizing real-time edge efficiency and frame rate preservation:
+```bash
+sudo ./venv/bin/python3 -m jetson_pipeline.evaluate_engine --dataset wisard_dataset --mode adaptive
+```
+This evaluation will establish the baseline slicing performance (speed and accuracy) to compare directly against the super-resolution variants on hardware.

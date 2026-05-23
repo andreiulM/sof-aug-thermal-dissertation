@@ -71,7 +71,7 @@ def evaluate(
             logger.error(f"Image directory not found: {img_dir}")
             return
 
-    img_files = [f for f in os.listdir(img_dir) if f.endswith((".jpg", ".png"))]
+    img_files = sorted(f for f in os.listdir(img_dir) if f.endswith((".jpg", ".png")))
     if limit > 0:
         img_files = img_files[:limit]
 

@@ -85,8 +85,7 @@ class ThermalSARPipeline:
                 self._sr_warned = True
             return False
         if not detections:
-            return False  # Do not run ESRGAN on empty frames
-            # DO NOT forget to change this back to True before committing work
+            return True  # SR should attempt recovery on frames where SAHI found nothing
         smallest_dim = min(max(d.width, d.height) for d in detections)
         return smallest_dim < self.config.sr_trigger_size_px
 

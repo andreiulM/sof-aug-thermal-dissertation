@@ -24,7 +24,7 @@ def evaluate_model(model_path: str, data_yaml: str, imgsz: int = 640):
         split="test",
         save_json=True,
         half=True,
-        conf=0.20,
+        conf=0.05,
         iou=0.45,
         device="0",
     )
@@ -40,6 +40,6 @@ def evaluate_model(model_path: str, data_yaml: str, imgsz: int = 640):
 
 if __name__ == "__main__":
     MODEL_WEIGHTS = "runs/detect/yolo26s_hit_uav_person2/weights/best.pt"
-    DATA_YAML = "training_yaml_files/hit_uav.yaml"
+    DATA_YAML = "training_yaml_files/wisard.yaml"
 
     evaluate_model(MODEL_WEIGHTS, DATA_YAML, imgsz=640)
