@@ -9,6 +9,7 @@ class PipelineConfigRPi:
         self.model_iou_threshold: float = kwargs.get("model_iou_threshold", 0.45)
         self.model_device: str = kwargs.get("model_device", "cpu")
         self.sahi_trigger_size_px: int = kwargs.get("sahi_trigger_size_px", 60)
+        self.sahi_enabled: bool = kwargs.get("sahi_enabled", True)
         self.slice_width: int = kwargs.get("slice_width", 384)
         self.slice_height: int = kwargs.get("slice_height", 320)
         self.overlap_ratio: float = kwargs.get("overlap_ratio", 0.25)

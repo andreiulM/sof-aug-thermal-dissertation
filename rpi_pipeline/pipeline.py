@@ -44,12 +44,13 @@ class RPiThermalPipeline:
         standard_dets = self.slicer.detect_standard(frame)
 
         needs_sahi = False
-        if not standard_dets:
-            needs_sahi = True
-        else:
-            max_size = max(max(d.width, d.height) for d in standard_dets)
-            if max_size <= self.config.sahi_trigger_size_px:
+        if self.config.sahi_enabled:
+            if not standard_dets:
                 needs_sahi = True
+            else:
+                max_size = max(max(d.width, d.height) for d in standard_dets)
+                if max_size <= self.config.sahi_trigger_size_px:
+                    needs_sahi = True
 
         if needs_sahi:
             sahi_dets = self.slicer.detect_sahi(frame)
