@@ -198,8 +198,9 @@ def evaluate(
                 "No detections were made across the tested frames. Evaluation metrics cannot be computed."
             )
             logger.info("=" * 50)
+            fps = 1000 / avg_latency if avg_latency > 0 else 0.0
             logger.info(
-                f"  Average Pipeline Latency : {avg_latency:.2f} ms per frame ({1000 / avg_latency:.1f} FPS)"
+                f"  Average Pipeline Latency : {avg_latency:.2f} ms per frame ({fps:.1f} FPS)"
             )
             logger.info("=" * 50)
             return
@@ -215,10 +216,18 @@ def evaluate(
         logger.info("=" * 50)
         logger.info(f"  FINAL PIPELINE METRICS: {mode.upper()}")
         logger.info("=" * 50)
+        fps = 1000 / avg_latency if avg_latency > 0 else 0.0
         logger.info(
-            f"  Average Pipeline Latency : {avg_latency:.2f} ms per frame ({1000 / avg_latency:.1f} FPS)"
+            f"  Average Pipeline Latency : {avg_latency:.2f} ms per frame ({fps:.1f} FPS)"
         )
         logger.info("=" * 50)
+
+        try:
+            recall50 = coco_eval.eval['recall'][0, 0, 0, 2]
+            if recall50 == -1:
+                recall50 = 0.0
+        except Exception as e:
+            raise RuntimeError("Failed to extract Recall@0.50 from COCO metrics.") from e
 
         return {
             "mode": mode,
@@ -227,12 +236,15 @@ def evaluate(
             "map50": coco_eval.stats[1] if len(coco_eval.stats) > 1 else 0,
             "ap_small": coco_eval.stats[3] if len(coco_eval.stats) > 3 else 0,
             "recall": coco_eval.stats[8] if len(coco_eval.stats) > 8 else 0,  # AR@100
+            "recall50": recall50,
             "ar_small": coco_eval.stats[9] if len(coco_eval.stats) > 9 else 0,
         }
 
     except Exception as e:
+        import traceback
         logger.error(f"Failed to calculate COCO eval metrics: {e}")
-        return {}
+        logger.error(traceback.format_exc())
+        raise RuntimeError(f"Hard failure: Metric calculation failed for {mode}") from e
 
     finally:
         if os.path.exists(gt_json_path):

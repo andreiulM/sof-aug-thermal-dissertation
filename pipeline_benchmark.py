@@ -74,23 +74,27 @@ def run_comprehensive_benchmark(pipeline_mode: str, enhancer_type: str, max_imag
                         "Dataset": "master_thermal",
                         "Pipeline Mode": pipeline_mode,
                         "Enhancer Type": enh_label,
-                        "Model Recall": f"{model_metrics.get('recall', 0):.3f}",
-                        "Model mAP50": f"{model_metrics.get('map50', 0):.3f}",
+                        "Model Recall (AR)": f"{model_metrics.get('recall', 0):.3f}",
+                        "Model Recall@0.50": f"{model_metrics.get('recall50', 0):.3f}",
+                        "Model mAP@0.50": f"{model_metrics.get('map50', 0):.3f}",
                         "Model AP_small": f"{model_metrics.get('ap_small', 0):.3f}",
                         "Model AR_small": f"{model_metrics.get('ar_small', 0):.3f}",
-                        "Pipeline Recall": f"{pipeline_metrics.get('recall', 0):.3f}",
-                        "Pipeline mAP50": f"{pipeline_metrics.get('map50', 0):.3f}",
+                        "Pipeline Recall (AR)": f"{pipeline_metrics.get('recall', 0):.3f}",
+                        "Pipeline Recall@0.50": f"{pipeline_metrics.get('recall50', 0):.3f}",
+                        "Pipeline mAP@0.50": f"{pipeline_metrics.get('map50', 0):.3f}",
                         "Pipeline AP_small": f"{pipeline_metrics.get('ap_small', 0):.3f}",
                         "Pipeline AR_small": f"{pipeline_metrics.get('ar_small', 0):.3f}",
                         "Pipeline Latency (ms)": f"{pipeline_metrics.get('avg_latency', 0):.2f}",
-                        "Pipeline Boost (Recall)": f"{(pipeline_metrics.get('recall', 0) - model_metrics.get('recall', 0)):.3f}",
-                        "Pipeline Boost (mAP50)": f"{(pipeline_metrics.get('map50', 0) - model_metrics.get('map50', 0)):.3f}",
+                        "Pipeline Boost (Recall AR)": f"{(pipeline_metrics.get('recall', 0) - model_metrics.get('recall', 0)):.3f}",
+                        "Pipeline Boost (Recall@0.50)": f"{(pipeline_metrics.get('recall50', 0) - model_metrics.get('recall50', 0)):.3f}",
+                        "Pipeline Boost (mAP@0.50)": f"{(pipeline_metrics.get('map50', 0) - model_metrics.get('map50', 0)):.3f}",
                         "Pipeline Boost (AP_small)": f"{(pipeline_metrics.get('ap_small', 0) - model_metrics.get('ap_small', 0)):.3f}",
                     }
                 )
 
         except Exception as e:
             logger.error(f"Error during evaluation of {run_name}: {e}")
+            raise RuntimeError(f"Hard failure: Benchmarking failed for {run_name}") from e
 
     if all_results:
         df = pd.DataFrame(all_results)
@@ -99,7 +103,7 @@ def run_comprehensive_benchmark(pipeline_mode: str, enhancer_type: str, max_imag
         logger.info("#" * 70)
         logger.info("\n" + df.to_string(index=False))
 
-        df = df.sort_values(by="Pipeline Recall", ascending=False)
+        df = df.sort_values(by="Pipeline Recall (AR)", ascending=False)
         output_csv = f"final_benchmark_report_{pipeline_mode}_{enh_label}_{timestamp}.csv"
         df.to_csv(output_csv, index=False)
         logger.info(f"\n Results saved to: {output_csv}")

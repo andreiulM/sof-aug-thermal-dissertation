@@ -43,7 +43,7 @@ def run_sequencer(limit: int):
             logger.info(f"[RUN {i}/5] Completed successfully.")
         except subprocess.CalledProcessError as e:
             logger.error(f"[RUN {i}/5] Failed during execution of {mode} with {enh}: {e}")
-            logger.info("Continuing with remaining evaluations...")
+            raise RuntimeError(f"Hard failure: Benchmarking sequencer failed on run {i}.") from e
 
     logger.info("\n==================================================")
     logger.info("MASTER SEQUENCER COMPLETE!")

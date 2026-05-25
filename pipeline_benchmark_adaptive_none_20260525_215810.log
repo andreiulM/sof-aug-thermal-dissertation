@@ -1,0 +1,914 @@
+2026-05-25 21:58:10,344 - INFO - Starting benchmark for 12 models...
+2026-05-25 21:58:10,344 - INFO - Config: Dataset=master_thermal, Mode=adaptive, Enhancer=none, Limit=1
+2026-05-25 21:58:10,345 - INFO - 
+==================================================
+2026-05-25 21:58:10,345 - INFO - EVALUATING MODEL: rtdetr_l_thermal_sar
+2026-05-25 21:58:10,345 - INFO - ==================================================
+2026-05-25 21:58:10,345 - INFO - 
+[Phase A] Running Standard Model Validation (Oranges to Oranges)...
+2026-05-25 21:58:10,349 - INFO - Found 1 images for evaluation.
+2026-05-25 21:58:10,349 - INFO - Evaluating STANDARD (No SAHI, No SR)
+2026-05-25 21:58:10,425 - INFO - Auto-detected device: cuda:0
+2026-05-25 21:58:10,425 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\rtdetr_l_thermal_sar\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : realesrgan
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-25 21:58:10,426 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\rtdetr_l_thermal_sar\weights\best.pt
+2026-05-25 21:58:11,048 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-25 21:58:11,048 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-25 21:58:12,404 - INFO - GPU warmup complete.
+2026-05-25 21:58:12,405 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-25 21:58:12,405 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-25 21:58:12,465 - INFO - Releasing pipeline resources...
+2026-05-25 21:58:12,492 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-25 21:58:12,495 - INFO - Pipeline resources released.
+2026-05-25 21:58:12,495 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-25 21:58:12,510 - INFO - ==================================================
+2026-05-25 21:58:12,510 - INFO -   FINAL PIPELINE METRICS: STANDARD
+2026-05-25 21:58:12,510 - INFO - ==================================================
+2026-05-25 21:58:12,510 - ERROR - Failed to calculate COCO eval metrics: float division by zero
+2026-05-25 21:58:12,511 - INFO - 
+[Phase B] Running Pipeline Evaluation (adaptive with clahe)...
+2026-05-25 21:58:12,515 - INFO - Found 1 images for evaluation.
+2026-05-25 21:58:12,515 - INFO - Evaluating ADAPTIVE SAHI (Pipeline dynamically chooses Standard vs SAHI based on bbox size)
+2026-05-25 21:58:12,515 - INFO - Auto-detected device: cuda:0
+2026-05-25 21:58:12,515 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\rtdetr_l_thermal_sar\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : clahe
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-25 21:58:12,515 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\rtdetr_l_thermal_sar\weights\best.pt
+2026-05-25 21:58:12,660 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-25 21:58:12,660 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-25 21:58:12,950 - INFO - GPU warmup complete.
+2026-05-25 21:58:12,950 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-25 21:58:12,950 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-25 21:58:13,356 - INFO - Releasing pipeline resources...
+2026-05-25 21:58:13,358 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-25 21:58:13,358 - INFO - Pipeline resources released.
+2026-05-25 21:58:13,358 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-25 21:58:13,370 - INFO - ==================================================
+2026-05-25 21:58:13,370 - INFO -   FINAL PIPELINE METRICS: ADAPTIVE
+2026-05-25 21:58:13,371 - INFO - ==================================================
+2026-05-25 21:58:13,371 - ERROR - Failed to calculate COCO eval metrics: float division by zero
+2026-05-25 21:58:13,372 - INFO - 
+==================================================
+2026-05-25 21:58:13,372 - INFO - EVALUATING MODEL: rtdetr_l_thermal_sar2
+2026-05-25 21:58:13,372 - INFO - ==================================================
+2026-05-25 21:58:13,372 - INFO - 
+[Phase A] Running Standard Model Validation (Oranges to Oranges)...
+2026-05-25 21:58:13,377 - INFO - Found 1 images for evaluation.
+2026-05-25 21:58:13,377 - INFO - Evaluating STANDARD (No SAHI, No SR)
+2026-05-25 21:58:13,377 - INFO - Auto-detected device: cuda:0
+2026-05-25 21:58:13,378 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\rtdetr_l_thermal_sar2\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : realesrgan
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-25 21:58:13,378 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\rtdetr_l_thermal_sar2\weights\best.pt
+2026-05-25 21:58:13,544 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-25 21:58:13,544 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-25 21:58:13,829 - INFO - GPU warmup complete.
+2026-05-25 21:58:13,829 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-25 21:58:13,829 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-25 21:58:13,861 - INFO - Releasing pipeline resources...
+2026-05-25 21:58:13,863 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-25 21:58:13,863 - INFO - Pipeline resources released.
+2026-05-25 21:58:13,863 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-25 21:58:13,873 - INFO - ==================================================
+2026-05-25 21:58:13,873 - INFO -   FINAL PIPELINE METRICS: STANDARD
+2026-05-25 21:58:13,873 - INFO - ==================================================
+2026-05-25 21:58:13,873 - ERROR - Failed to calculate COCO eval metrics: float division by zero
+2026-05-25 21:58:13,874 - INFO - 
+[Phase B] Running Pipeline Evaluation (adaptive with clahe)...
+2026-05-25 21:58:13,877 - INFO - Found 1 images for evaluation.
+2026-05-25 21:58:13,877 - INFO - Evaluating ADAPTIVE SAHI (Pipeline dynamically chooses Standard vs SAHI based on bbox size)
+2026-05-25 21:58:13,877 - INFO - Auto-detected device: cuda:0
+2026-05-25 21:58:13,877 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\rtdetr_l_thermal_sar2\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : clahe
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-25 21:58:13,877 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\rtdetr_l_thermal_sar2\weights\best.pt
+2026-05-25 21:58:14,022 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-25 21:58:14,022 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-25 21:58:14,264 - INFO - GPU warmup complete.
+2026-05-25 21:58:14,265 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-25 21:58:14,265 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-25 21:58:14,612 - INFO - Releasing pipeline resources...
+2026-05-25 21:58:14,613 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-25 21:58:14,613 - INFO - Pipeline resources released.
+2026-05-25 21:58:14,613 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-25 21:58:14,624 - INFO - ==================================================
+2026-05-25 21:58:14,624 - INFO -   FINAL PIPELINE METRICS: ADAPTIVE
+2026-05-25 21:58:14,624 - INFO - ==================================================
+2026-05-25 21:58:14,625 - ERROR - Failed to calculate COCO eval metrics: float division by zero
+2026-05-25 21:58:14,626 - INFO - 
+==================================================
+2026-05-25 21:58:14,626 - INFO - EVALUATING MODEL: rtdetr_l_thermal_sar3
+2026-05-25 21:58:14,626 - INFO - ==================================================
+2026-05-25 21:58:14,626 - INFO - 
+[Phase A] Running Standard Model Validation (Oranges to Oranges)...
+2026-05-25 21:58:14,631 - INFO - Found 1 images for evaluation.
+2026-05-25 21:58:14,631 - INFO - Evaluating STANDARD (No SAHI, No SR)
+2026-05-25 21:58:14,631 - INFO - Auto-detected device: cuda:0
+2026-05-25 21:58:14,631 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\rtdetr_l_thermal_sar3\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : realesrgan
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-25 21:58:14,631 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\rtdetr_l_thermal_sar3\weights\best.pt
+2026-05-25 21:58:14,775 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-25 21:58:14,775 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-25 21:58:15,056 - INFO - GPU warmup complete.
+2026-05-25 21:58:15,057 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-25 21:58:15,057 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-25 21:58:15,091 - INFO - Releasing pipeline resources...
+2026-05-25 21:58:15,093 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-25 21:58:15,094 - INFO - Pipeline resources released.
+2026-05-25 21:58:15,094 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-25 21:58:15,107 - INFO - ==================================================
+2026-05-25 21:58:15,107 - INFO -   FINAL PIPELINE METRICS: STANDARD
+2026-05-25 21:58:15,107 - INFO - ==================================================
+2026-05-25 21:58:15,107 - ERROR - Failed to calculate COCO eval metrics: float division by zero
+2026-05-25 21:58:15,108 - INFO - 
+[Phase B] Running Pipeline Evaluation (adaptive with clahe)...
+2026-05-25 21:58:15,113 - INFO - Found 1 images for evaluation.
+2026-05-25 21:58:15,113 - INFO - Evaluating ADAPTIVE SAHI (Pipeline dynamically chooses Standard vs SAHI based on bbox size)
+2026-05-25 21:58:15,113 - INFO - Auto-detected device: cuda:0
+2026-05-25 21:58:15,113 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\rtdetr_l_thermal_sar3\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : clahe
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-25 21:58:15,113 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\rtdetr_l_thermal_sar3\weights\best.pt
+2026-05-25 21:58:15,246 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-25 21:58:15,246 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-25 21:58:15,507 - INFO - GPU warmup complete.
+2026-05-25 21:58:15,508 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-25 21:58:15,508 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-25 21:58:15,906 - INFO - Releasing pipeline resources...
+2026-05-25 21:58:15,908 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-25 21:58:15,908 - INFO - Pipeline resources released.
+2026-05-25 21:58:15,908 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-25 21:58:15,921 - INFO - ==================================================
+2026-05-25 21:58:15,921 - INFO -   FINAL PIPELINE METRICS: ADAPTIVE
+2026-05-25 21:58:15,922 - INFO - ==================================================
+2026-05-25 21:58:15,922 - ERROR - Failed to calculate COCO eval metrics: float division by zero
+2026-05-25 21:58:15,923 - INFO - 
+==================================================
+2026-05-25 21:58:15,923 - INFO - EVALUATING MODEL: rtdetr_l_thermal_sar4
+2026-05-25 21:58:15,923 - INFO - ==================================================
+2026-05-25 21:58:15,923 - INFO - 
+[Phase A] Running Standard Model Validation (Oranges to Oranges)...
+2026-05-25 21:58:15,928 - INFO - Found 1 images for evaluation.
+2026-05-25 21:58:15,928 - INFO - Evaluating STANDARD (No SAHI, No SR)
+2026-05-25 21:58:15,928 - INFO - Auto-detected device: cuda:0
+2026-05-25 21:58:15,928 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\rtdetr_l_thermal_sar4\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : realesrgan
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-25 21:58:15,929 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\rtdetr_l_thermal_sar4\weights\best.pt
+2026-05-25 21:58:16,174 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-25 21:58:16,174 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-25 21:58:16,512 - INFO - GPU warmup complete.
+2026-05-25 21:58:16,512 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-25 21:58:16,512 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-25 21:58:16,544 - INFO - Releasing pipeline resources...
+2026-05-25 21:58:16,545 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-25 21:58:16,545 - INFO - Pipeline resources released.
+2026-05-25 21:58:16,545 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-25 21:58:16,558 - INFO - ==================================================
+2026-05-25 21:58:16,558 - INFO -   FINAL PIPELINE METRICS: STANDARD
+2026-05-25 21:58:16,558 - INFO - ==================================================
+2026-05-25 21:58:16,558 - ERROR - Failed to calculate COCO eval metrics: float division by zero
+2026-05-25 21:58:16,559 - INFO - 
+[Phase B] Running Pipeline Evaluation (adaptive with clahe)...
+2026-05-25 21:58:16,565 - INFO - Found 1 images for evaluation.
+2026-05-25 21:58:16,565 - INFO - Evaluating ADAPTIVE SAHI (Pipeline dynamically chooses Standard vs SAHI based on bbox size)
+2026-05-25 21:58:16,565 - INFO - Auto-detected device: cuda:0
+2026-05-25 21:58:16,565 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\rtdetr_l_thermal_sar4\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : clahe
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-25 21:58:16,565 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\rtdetr_l_thermal_sar4\weights\best.pt
+2026-05-25 21:58:16,692 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-25 21:58:16,692 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-25 21:58:16,982 - INFO - GPU warmup complete.
+2026-05-25 21:58:16,982 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-25 21:58:16,982 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-25 21:58:17,484 - INFO - Releasing pipeline resources...
+2026-05-25 21:58:17,485 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-25 21:58:17,486 - INFO - Pipeline resources released.
+2026-05-25 21:58:17,486 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-25 21:58:17,497 - INFO - ==================================================
+2026-05-25 21:58:17,497 - INFO -   FINAL PIPELINE METRICS: ADAPTIVE
+2026-05-25 21:58:17,498 - INFO - ==================================================
+2026-05-25 21:58:17,498 - ERROR - Failed to calculate COCO eval metrics: float division by zero
+2026-05-25 21:58:17,498 - INFO - 
+==================================================
+2026-05-25 21:58:17,498 - INFO - EVALUATING MODEL: yolo26n_thermal_highres_1024
+2026-05-25 21:58:17,498 - INFO - ==================================================
+2026-05-25 21:58:17,499 - INFO - 
+[Phase A] Running Standard Model Validation (Oranges to Oranges)...
+2026-05-25 21:58:17,504 - INFO - Found 1 images for evaluation.
+2026-05-25 21:58:17,504 - INFO - Evaluating STANDARD (No SAHI, No SR)
+2026-05-25 21:58:17,504 - INFO - Auto-detected device: cuda:0
+2026-05-25 21:58:17,504 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26n_thermal_highres_1024\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : realesrgan
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-25 21:58:17,504 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26n_thermal_highres_1024\weights\best.pt
+2026-05-25 21:58:17,550 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-25 21:58:17,550 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-25 21:58:17,765 - INFO - GPU warmup complete.
+2026-05-25 21:58:17,765 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-25 21:58:17,765 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-25 21:58:17,780 - INFO - Releasing pipeline resources...
+2026-05-25 21:58:17,781 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-25 21:58:17,781 - INFO - Pipeline resources released.
+2026-05-25 21:58:17,781 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-25 21:58:17,787 - INFO - ==================================================
+2026-05-25 21:58:17,787 - INFO -   FINAL PIPELINE METRICS: STANDARD
+2026-05-25 21:58:17,787 - INFO - ==================================================
+2026-05-25 21:58:17,787 - ERROR - Failed to calculate COCO eval metrics: float division by zero
+2026-05-25 21:58:17,788 - INFO - 
+[Phase B] Running Pipeline Evaluation (adaptive with clahe)...
+2026-05-25 21:58:17,791 - INFO - Found 1 images for evaluation.
+2026-05-25 21:58:17,791 - INFO - Evaluating ADAPTIVE SAHI (Pipeline dynamically chooses Standard vs SAHI based on bbox size)
+2026-05-25 21:58:17,791 - INFO - Auto-detected device: cuda:0
+2026-05-25 21:58:17,791 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26n_thermal_highres_1024\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : clahe
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-25 21:58:17,791 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26n_thermal_highres_1024\weights\best.pt
+2026-05-25 21:58:17,830 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-25 21:58:17,830 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-25 21:58:17,957 - INFO - GPU warmup complete.
+2026-05-25 21:58:17,957 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-25 21:58:17,957 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-25 21:58:18,089 - INFO - Releasing pipeline resources...
+2026-05-25 21:58:18,091 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-25 21:58:18,091 - INFO - Pipeline resources released.
+2026-05-25 21:58:18,091 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-25 21:58:18,097 - INFO - ==================================================
+2026-05-25 21:58:18,097 - INFO -   FINAL PIPELINE METRICS: ADAPTIVE
+2026-05-25 21:58:18,097 - INFO - ==================================================
+2026-05-25 21:58:18,097 - ERROR - Failed to calculate COCO eval metrics: float division by zero
+2026-05-25 21:58:18,098 - INFO - 
+==================================================
+2026-05-25 21:58:18,098 - INFO - EVALUATING MODEL: yolo26n_thermal_highres_1024_adjusted2
+2026-05-25 21:58:18,098 - INFO - ==================================================
+2026-05-25 21:58:18,098 - INFO - 
+[Phase A] Running Standard Model Validation (Oranges to Oranges)...
+2026-05-25 21:58:18,101 - INFO - Found 1 images for evaluation.
+2026-05-25 21:58:18,101 - INFO - Evaluating STANDARD (No SAHI, No SR)
+2026-05-25 21:58:18,101 - INFO - Auto-detected device: cuda:0
+2026-05-25 21:58:18,101 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26n_thermal_highres_1024_adjusted2\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : realesrgan
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-25 21:58:18,101 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26n_thermal_highres_1024_adjusted2\weights\best.pt
+2026-05-25 21:58:18,147 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-25 21:58:18,147 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-25 21:58:18,246 - INFO - GPU warmup complete.
+2026-05-25 21:58:18,246 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-25 21:58:18,246 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-25 21:58:18,260 - INFO - Releasing pipeline resources...
+2026-05-25 21:58:18,262 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-25 21:58:18,262 - INFO - Pipeline resources released.
+2026-05-25 21:58:18,262 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-25 21:58:18,272 - INFO - ==================================================
+2026-05-25 21:58:18,272 - INFO -   FINAL PIPELINE METRICS: STANDARD
+2026-05-25 21:58:18,272 - INFO - ==================================================
+2026-05-25 21:58:18,273 - ERROR - Failed to calculate COCO eval metrics: float division by zero
+2026-05-25 21:58:18,273 - INFO - 
+[Phase B] Running Pipeline Evaluation (adaptive with clahe)...
+2026-05-25 21:58:18,278 - INFO - Found 1 images for evaluation.
+2026-05-25 21:58:18,278 - INFO - Evaluating ADAPTIVE SAHI (Pipeline dynamically chooses Standard vs SAHI based on bbox size)
+2026-05-25 21:58:18,278 - INFO - Auto-detected device: cuda:0
+2026-05-25 21:58:18,278 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26n_thermal_highres_1024_adjusted2\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : clahe
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-25 21:58:18,279 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26n_thermal_highres_1024_adjusted2\weights\best.pt
+2026-05-25 21:58:18,345 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-25 21:58:18,345 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-25 21:58:18,457 - INFO - GPU warmup complete.
+2026-05-25 21:58:18,457 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-25 21:58:18,458 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-25 21:58:18,597 - INFO - Releasing pipeline resources...
+2026-05-25 21:58:18,598 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-25 21:58:18,598 - INFO - Pipeline resources released.
+2026-05-25 21:58:18,598 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-25 21:58:18,605 - INFO - ==================================================
+2026-05-25 21:58:18,605 - INFO -   FINAL PIPELINE METRICS: ADAPTIVE
+2026-05-25 21:58:18,605 - INFO - ==================================================
+2026-05-25 21:58:18,606 - ERROR - Failed to calculate COCO eval metrics: float division by zero
+2026-05-25 21:58:18,606 - INFO - 
+==================================================
+2026-05-25 21:58:18,606 - INFO - EVALUATING MODEL: yolo26n_thermal_sar
+2026-05-25 21:58:18,606 - INFO - ==================================================
+2026-05-25 21:58:18,606 - INFO - 
+[Phase A] Running Standard Model Validation (Oranges to Oranges)...
+2026-05-25 21:58:18,610 - INFO - Found 1 images for evaluation.
+2026-05-25 21:58:18,610 - INFO - Evaluating STANDARD (No SAHI, No SR)
+2026-05-25 21:58:18,610 - INFO - Auto-detected device: cuda:0
+2026-05-25 21:58:18,610 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26n_thermal_sar\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : realesrgan
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-25 21:58:18,610 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26n_thermal_sar\weights\best.pt
+2026-05-25 21:58:18,696 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-25 21:58:18,696 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-25 21:58:18,869 - INFO - GPU warmup complete.
+2026-05-25 21:58:18,869 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-25 21:58:18,869 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-25 21:58:18,879 - INFO - Releasing pipeline resources...
+2026-05-25 21:58:18,881 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-25 21:58:18,881 - INFO - Pipeline resources released.
+2026-05-25 21:58:18,881 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-25 21:58:18,887 - INFO - ==================================================
+2026-05-25 21:58:18,887 - INFO -   FINAL PIPELINE METRICS: STANDARD
+2026-05-25 21:58:18,887 - INFO - ==================================================
+2026-05-25 21:58:18,887 - ERROR - Failed to calculate COCO eval metrics: float division by zero
+2026-05-25 21:58:18,887 - INFO - 
+[Phase B] Running Pipeline Evaluation (adaptive with clahe)...
+2026-05-25 21:58:18,891 - INFO - Found 1 images for evaluation.
+2026-05-25 21:58:18,891 - INFO - Evaluating ADAPTIVE SAHI (Pipeline dynamically chooses Standard vs SAHI based on bbox size)
+2026-05-25 21:58:18,891 - INFO - Auto-detected device: cuda:0
+2026-05-25 21:58:18,891 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26n_thermal_sar\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : clahe
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-25 21:58:18,891 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26n_thermal_sar\weights\best.pt
+2026-05-25 21:58:18,932 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-25 21:58:18,932 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-25 21:58:19,034 - INFO - GPU warmup complete.
+2026-05-25 21:58:19,034 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-25 21:58:19,034 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-25 21:58:19,156 - INFO - Releasing pipeline resources...
+2026-05-25 21:58:19,157 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-25 21:58:19,157 - INFO - Pipeline resources released.
+2026-05-25 21:58:19,157 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-25 21:58:19,164 - INFO - ==================================================
+2026-05-25 21:58:19,164 - INFO -   FINAL PIPELINE METRICS: ADAPTIVE
+2026-05-25 21:58:19,164 - INFO - ==================================================
+2026-05-25 21:58:19,164 - ERROR - Failed to calculate COCO eval metrics: float division by zero
+2026-05-25 21:58:19,165 - INFO - 
+==================================================
+2026-05-25 21:58:19,165 - INFO - EVALUATING MODEL: yolo26n_thermal_sar2
+2026-05-25 21:58:19,165 - INFO - ==================================================
+2026-05-25 21:58:19,165 - INFO - 
+[Phase A] Running Standard Model Validation (Oranges to Oranges)...
+2026-05-25 21:58:19,168 - INFO - Found 1 images for evaluation.
+2026-05-25 21:58:19,168 - INFO - Evaluating STANDARD (No SAHI, No SR)
+2026-05-25 21:58:19,168 - INFO - Auto-detected device: cuda:0
+2026-05-25 21:58:19,168 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26n_thermal_sar2\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : realesrgan
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-25 21:58:19,168 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26n_thermal_sar2\weights\best.pt
+2026-05-25 21:58:19,214 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-25 21:58:19,214 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-25 21:58:19,303 - INFO - GPU warmup complete.
+2026-05-25 21:58:19,304 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-25 21:58:19,304 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-25 21:58:19,324 - INFO - Releasing pipeline resources...
+2026-05-25 21:58:19,326 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-25 21:58:19,326 - INFO - Pipeline resources released.
+2026-05-25 21:58:19,326 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-25 21:58:19,336 - INFO - ==================================================
+2026-05-25 21:58:19,336 - INFO -   FINAL PIPELINE METRICS: STANDARD
+2026-05-25 21:58:19,337 - INFO - ==================================================
+2026-05-25 21:58:19,337 - ERROR - Failed to calculate COCO eval metrics: float division by zero
+2026-05-25 21:58:19,337 - INFO - 
+[Phase B] Running Pipeline Evaluation (adaptive with clahe)...
+2026-05-25 21:58:19,343 - INFO - Found 1 images for evaluation.
+2026-05-25 21:58:19,343 - INFO - Evaluating ADAPTIVE SAHI (Pipeline dynamically chooses Standard vs SAHI based on bbox size)
+2026-05-25 21:58:19,343 - INFO - Auto-detected device: cuda:0
+2026-05-25 21:58:19,344 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26n_thermal_sar2\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : clahe
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-25 21:58:19,344 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26n_thermal_sar2\weights\best.pt
+2026-05-25 21:58:19,457 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-25 21:58:19,457 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-25 21:58:19,557 - INFO - GPU warmup complete.
+2026-05-25 21:58:19,557 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-25 21:58:19,557 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-25 21:58:19,660 - INFO - Releasing pipeline resources...
+2026-05-25 21:58:19,661 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-25 21:58:19,661 - INFO - Pipeline resources released.
+2026-05-25 21:58:19,661 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-25 21:58:19,670 - INFO - ==================================================
+2026-05-25 21:58:19,670 - INFO -   FINAL PIPELINE METRICS: ADAPTIVE
+2026-05-25 21:58:19,670 - INFO - ==================================================
+2026-05-25 21:58:19,671 - ERROR - Failed to calculate COCO eval metrics: float division by zero
+2026-05-25 21:58:19,671 - INFO - 
+==================================================
+2026-05-25 21:58:19,671 - INFO - EVALUATING MODEL: yolo26s_hit_uav_person2
+2026-05-25 21:58:19,671 - INFO - ==================================================
+2026-05-25 21:58:19,671 - INFO - 
+[Phase A] Running Standard Model Validation (Oranges to Oranges)...
+2026-05-25 21:58:19,674 - INFO - Found 1 images for evaluation.
+2026-05-25 21:58:19,674 - INFO - Evaluating STANDARD (No SAHI, No SR)
+2026-05-25 21:58:19,674 - INFO - Auto-detected device: cuda:0
+2026-05-25 21:58:19,674 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26s_hit_uav_person2\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : realesrgan
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-25 21:58:19,674 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26s_hit_uav_person2\weights\best.pt
+2026-05-25 21:58:19,732 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-25 21:58:19,732 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-25 21:58:19,952 - INFO - GPU warmup complete.
+2026-05-25 21:58:19,952 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-25 21:58:19,952 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-25 21:58:19,963 - INFO - Releasing pipeline resources...
+2026-05-25 21:58:19,965 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-25 21:58:19,965 - INFO - Pipeline resources released.
+2026-05-25 21:58:19,965 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-25 21:58:19,971 - INFO - ==================================================
+2026-05-25 21:58:19,971 - INFO -   FINAL PIPELINE METRICS: STANDARD
+2026-05-25 21:58:19,971 - INFO - ==================================================
+2026-05-25 21:58:19,971 - ERROR - Failed to calculate COCO eval metrics: float division by zero
+2026-05-25 21:58:19,972 - INFO - 
+[Phase B] Running Pipeline Evaluation (adaptive with clahe)...
+2026-05-25 21:58:19,976 - INFO - Found 1 images for evaluation.
+2026-05-25 21:58:19,976 - INFO - Evaluating ADAPTIVE SAHI (Pipeline dynamically chooses Standard vs SAHI based on bbox size)
+2026-05-25 21:58:19,976 - INFO - Auto-detected device: cuda:0
+2026-05-25 21:58:19,976 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26s_hit_uav_person2\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : clahe
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-25 21:58:19,976 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26s_hit_uav_person2\weights\best.pt
+2026-05-25 21:58:20,040 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-25 21:58:20,040 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-25 21:58:20,185 - INFO - GPU warmup complete.
+2026-05-25 21:58:20,185 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-25 21:58:20,185 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-25 21:58:20,294 - INFO - Releasing pipeline resources...
+2026-05-25 21:58:20,295 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-25 21:58:20,295 - INFO - Pipeline resources released.
+2026-05-25 21:58:20,295 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-25 21:58:20,302 - INFO - ==================================================
+2026-05-25 21:58:20,302 - INFO -   FINAL PIPELINE METRICS: ADAPTIVE
+2026-05-25 21:58:20,302 - INFO - ==================================================
+2026-05-25 21:58:20,302 - ERROR - Failed to calculate COCO eval metrics: float division by zero
+2026-05-25 21:58:20,302 - INFO - 
+==================================================
+2026-05-25 21:58:20,302 - INFO - EVALUATING MODEL: yolo26s_thermal_sar3
+2026-05-25 21:58:20,303 - INFO - ==================================================
+2026-05-25 21:58:20,303 - INFO - 
+[Phase A] Running Standard Model Validation (Oranges to Oranges)...
+2026-05-25 21:58:20,306 - INFO - Found 1 images for evaluation.
+2026-05-25 21:58:20,306 - INFO - Evaluating STANDARD (No SAHI, No SR)
+2026-05-25 21:58:20,306 - INFO - Auto-detected device: cuda:0
+2026-05-25 21:58:20,306 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26s_thermal_sar3\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : realesrgan
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-25 21:58:20,306 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26s_thermal_sar3\weights\best.pt
+2026-05-25 21:58:20,371 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-25 21:58:20,371 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-25 21:58:20,493 - INFO - GPU warmup complete.
+2026-05-25 21:58:20,493 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-25 21:58:20,493 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-25 21:58:20,514 - INFO - Releasing pipeline resources...
+2026-05-25 21:58:20,516 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-25 21:58:20,516 - INFO - Pipeline resources released.
+2026-05-25 21:58:20,516 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-25 21:58:20,527 - INFO - ==================================================
+2026-05-25 21:58:20,527 - INFO -   FINAL PIPELINE METRICS: STANDARD
+2026-05-25 21:58:20,527 - INFO - ==================================================
+2026-05-25 21:58:20,527 - ERROR - Failed to calculate COCO eval metrics: float division by zero
+2026-05-25 21:58:20,528 - INFO - 
+[Phase B] Running Pipeline Evaluation (adaptive with clahe)...
+2026-05-25 21:58:20,533 - INFO - Found 1 images for evaluation.
+2026-05-25 21:58:20,533 - INFO - Evaluating ADAPTIVE SAHI (Pipeline dynamically chooses Standard vs SAHI based on bbox size)
+2026-05-25 21:58:20,533 - INFO - Auto-detected device: cuda:0
+2026-05-25 21:58:20,533 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26s_thermal_sar3\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : clahe
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-25 21:58:20,533 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26s_thermal_sar3\weights\best.pt
+2026-05-25 21:58:20,598 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-25 21:58:20,598 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-25 21:58:20,702 - INFO - GPU warmup complete.
+2026-05-25 21:58:20,702 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-25 21:58:20,703 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-25 21:58:20,829 - INFO - Releasing pipeline resources...
+2026-05-25 21:58:20,830 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-25 21:58:20,830 - INFO - Pipeline resources released.
+2026-05-25 21:58:20,830 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-25 21:58:20,838 - INFO - ==================================================
+2026-05-25 21:58:20,838 - INFO -   FINAL PIPELINE METRICS: ADAPTIVE
+2026-05-25 21:58:20,838 - INFO - ==================================================
+2026-05-25 21:58:20,838 - ERROR - Failed to calculate COCO eval metrics: float division by zero
+2026-05-25 21:58:20,839 - INFO - 
+==================================================
+2026-05-25 21:58:20,839 - INFO - EVALUATING MODEL: yolo26s_thermal_sar4
+2026-05-25 21:58:20,839 - INFO - ==================================================
+2026-05-25 21:58:20,839 - INFO - 
+[Phase A] Running Standard Model Validation (Oranges to Oranges)...
+2026-05-25 21:58:20,842 - INFO - Found 1 images for evaluation.
+2026-05-25 21:58:20,842 - INFO - Evaluating STANDARD (No SAHI, No SR)
+2026-05-25 21:58:20,842 - INFO - Auto-detected device: cuda:0
+2026-05-25 21:58:20,842 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26s_thermal_sar4\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : realesrgan
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-25 21:58:20,842 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26s_thermal_sar4\weights\best.pt
+2026-05-25 21:58:20,909 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-25 21:58:20,909 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-25 21:58:21,026 - INFO - GPU warmup complete.
+2026-05-25 21:58:21,027 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-25 21:58:21,027 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-25 21:58:21,041 - INFO - Releasing pipeline resources...
+2026-05-25 21:58:21,042 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-25 21:58:21,042 - INFO - Pipeline resources released.
+2026-05-25 21:58:21,042 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-25 21:58:21,053 - INFO - ==================================================
+2026-05-25 21:58:21,053 - INFO -   FINAL PIPELINE METRICS: STANDARD
+2026-05-25 21:58:21,053 - INFO - ==================================================
+2026-05-25 21:58:21,053 - ERROR - Failed to calculate COCO eval metrics: float division by zero
+2026-05-25 21:58:21,054 - INFO - 
+[Phase B] Running Pipeline Evaluation (adaptive with clahe)...
+2026-05-25 21:58:21,059 - INFO - Found 1 images for evaluation.
+2026-05-25 21:58:21,060 - INFO - Evaluating ADAPTIVE SAHI (Pipeline dynamically chooses Standard vs SAHI based on bbox size)
+2026-05-25 21:58:21,060 - INFO - Auto-detected device: cuda:0
+2026-05-25 21:58:21,060 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26s_thermal_sar4\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : clahe
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-25 21:58:21,060 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26s_thermal_sar4\weights\best.pt
+2026-05-25 21:58:21,135 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-25 21:58:21,135 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-25 21:58:21,265 - INFO - GPU warmup complete.
+2026-05-25 21:58:21,266 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-25 21:58:21,266 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-25 21:58:21,370 - INFO - Releasing pipeline resources...
+2026-05-25 21:58:21,372 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-25 21:58:21,372 - INFO - Pipeline resources released.
+2026-05-25 21:58:21,372 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-25 21:58:21,380 - INFO - ==================================================
+2026-05-25 21:58:21,380 - INFO -   FINAL PIPELINE METRICS: ADAPTIVE
+2026-05-25 21:58:21,380 - INFO - ==================================================
+2026-05-25 21:58:21,380 - ERROR - Failed to calculate COCO eval metrics: float division by zero
+2026-05-25 21:58:21,380 - INFO - 
+==================================================
+2026-05-25 21:58:21,381 - INFO - EVALUATING MODEL: yolo26s_thermal_sar_3datasets2
+2026-05-25 21:58:21,381 - INFO - ==================================================
+2026-05-25 21:58:21,381 - INFO - 
+[Phase A] Running Standard Model Validation (Oranges to Oranges)...
+2026-05-25 21:58:21,384 - INFO - Found 1 images for evaluation.
+2026-05-25 21:58:21,384 - INFO - Evaluating STANDARD (No SAHI, No SR)
+2026-05-25 21:58:21,384 - INFO - Auto-detected device: cuda:0
+2026-05-25 21:58:21,384 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26s_thermal_sar_3datasets2\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : realesrgan
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-25 21:58:21,384 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26s_thermal_sar_3datasets2\weights\best.pt
+2026-05-25 21:58:21,446 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-25 21:58:21,446 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-25 21:58:21,592 - INFO - GPU warmup complete.
+2026-05-25 21:58:21,592 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-25 21:58:21,592 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-25 21:58:21,606 - INFO - Releasing pipeline resources...
+2026-05-25 21:58:21,608 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-25 21:58:21,608 - INFO - Pipeline resources released.
+2026-05-25 21:58:21,608 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-25 21:58:21,618 - INFO - ==================================================
+2026-05-25 21:58:21,618 - INFO -   FINAL PIPELINE METRICS: STANDARD
+2026-05-25 21:58:21,618 - INFO - ==================================================
+2026-05-25 21:58:21,618 - ERROR - Failed to calculate COCO eval metrics: float division by zero
+2026-05-25 21:58:21,619 - INFO - 
+[Phase B] Running Pipeline Evaluation (adaptive with clahe)...
+2026-05-25 21:58:21,624 - INFO - Found 1 images for evaluation.
+2026-05-25 21:58:21,624 - INFO - Evaluating ADAPTIVE SAHI (Pipeline dynamically chooses Standard vs SAHI based on bbox size)
+2026-05-25 21:58:21,624 - INFO - Auto-detected device: cuda:0
+2026-05-25 21:58:21,624 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26s_thermal_sar_3datasets2\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : clahe
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-25 21:58:21,624 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26s_thermal_sar_3datasets2\weights\best.pt
+2026-05-25 21:58:21,676 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-25 21:58:21,676 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-25 21:58:21,785 - INFO - GPU warmup complete.
+2026-05-25 21:58:21,786 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-25 21:58:21,786 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-25 21:58:21,908 - INFO - Releasing pipeline resources...
+2026-05-25 21:58:21,910 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-25 21:58:21,910 - INFO - Pipeline resources released.
+2026-05-25 21:58:21,910 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-25 21:58:21,917 - INFO - ==================================================
+2026-05-25 21:58:21,917 - INFO -   FINAL PIPELINE METRICS: ADAPTIVE
+2026-05-25 21:58:21,917 - INFO - ==================================================
+2026-05-25 21:58:21,917 - ERROR - Failed to calculate COCO eval metrics: float division by zero

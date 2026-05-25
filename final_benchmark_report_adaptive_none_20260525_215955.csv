@@ -1,0 +1,13 @@
+Model,Dataset,Pipeline Mode,Enhancer Type,Model Recall (AR),Model Recall@0.50,Model mAP@0.50,Model AP_small,Model AR_small,Pipeline Recall (AR),Pipeline Recall@0.50,Pipeline mAP@0.50,Pipeline AP_small,Pipeline AR_small,Pipeline Latency (ms),Pipeline Boost (Recall AR),Pipeline Boost (Recall@0.50),Pipeline Boost (mAP@0.50),Pipeline Boost (AP_small)
+yolo26s_hit_uav_person2,master_thermal,adaptive,none,0.165,0.400,0.071,0.023,0.165,0.255,0.650,0.277,0.070,0.255,99.38,0.090,0.250,0.205,0.047
+yolo26n_thermal_sar2,master_thermal,adaptive,none,0.005,0.050,0.005,0.000,0.005,0.185,0.450,0.208,0.061,0.185,92.27,0.180,0.400,0.204,0.061
+yolo26n_thermal_highres_1024_adjusted2,master_thermal,adaptive,none,0.120,0.450,0.340,0.070,0.120,0.115,0.400,0.197,0.044,0.115,114.66,-0.005,-0.050,-0.142,-0.026
+yolo26n_thermal_highres_1024,master_thermal,adaptive,none,0.075,0.150,0.134,0.060,0.075,0.110,0.250,0.099,0.042,0.110,112.13,0.035,0.100,-0.035,-0.019
+yolo26s_thermal_sar4,master_thermal,adaptive,none,0.080,0.300,0.064,0.011,0.080,0.075,0.300,0.056,0.010,0.075,93.12,-0.005,0.000,-0.007,-0.001
+rtdetr_l_thermal_sar2,master_thermal,adaptive,none,0.135,0.450,0.142,0.027,0.135,0.015,0.100,0.007,0.001,0.015,328.34,-0.120,-0.350,-0.135,-0.026
+yolo26s_thermal_sar3,master_thermal,adaptive,none,0.125,0.550,0.275,0.043,0.125,0.010,0.050,0.002,0.001,0.010,95.46,-0.115,-0.500,-0.272,-0.043
+yolo26n_thermal_sar,master_thermal,adaptive,none,0.005,0.050,0.005,0.000,0.005,0.005,0.050,0.004,0.000,0.005,89.56,0.000,0.000,-0.001,-0.000
+rtdetr_l_thermal_sar,master_thermal,adaptive,none,0.015,0.100,0.001,0.000,0.015,0.000,0.000,0.000,0.000,0.000,387.90,-0.015,-0.100,-0.001,-0.000
+rtdetr_l_thermal_sar3,master_thermal,adaptive,none,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,412.00,0.000,0.000,0.000,0.000
+rtdetr_l_thermal_sar4,master_thermal,adaptive,none,0.005,0.050,0.000,0.000,0.005,0.000,0.000,0.000,0.000,0.000,561.49,-0.005,-0.050,-0.000,-0.000
+yolo26s_thermal_sar_3datasets2,master_thermal,adaptive,none,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,97.79,0.000,0.000,0.000,0.000
