@@ -1,0 +1,1583 @@
+2026-05-23 10:23:56,649 - INFO - Starting benchmark for 12 models...
+2026-05-23 10:23:56,649 - INFO - Config: Dataset=master_thermal, Mode=adaptive, Enhancer=none, Limit=0
+2026-05-23 10:23:56,650 - INFO - 
+==================================================
+2026-05-23 10:23:56,650 - INFO - EVALUATING MODEL: rtdetr_l_thermal_sar
+2026-05-23 10:23:56,650 - INFO - ==================================================
+2026-05-23 10:23:56,650 - INFO - 
+[Phase A] Running Standard Model Validation (Oranges to Oranges)...
+2026-05-23 10:23:56,654 - INFO - Found 2654 images for evaluation.
+2026-05-23 10:23:56,654 - INFO - Evaluating STANDARD (No SAHI, No SR)
+2026-05-23 10:23:56,698 - INFO - Auto-detected device: cuda:0
+2026-05-23 10:23:56,698 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\rtdetr_l_thermal_sar\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : realesrgan
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-23 10:23:56,699 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\rtdetr_l_thermal_sar\weights\best.pt
+2026-05-23 10:23:57,004 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-23 10:23:57,004 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-23 10:23:57,671 - INFO - GPU warmup complete.
+2026-05-23 10:23:57,672 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-23 10:23:57,672 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-23 10:24:00,994 - INFO - Processed 100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:24:04,465 - INFO - Processed 200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:24:07,648 - INFO - Processed 300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:24:10,774 - INFO - Processed 400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:24:13,829 - INFO - Processed 500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:24:16,926 - INFO - Processed 600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:24:20,000 - INFO - Processed 700/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:24:23,140 - INFO - Processed 800/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:24:26,208 - INFO - Processed 900/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:24:29,259 - INFO - Processed 1000/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:24:32,172 - INFO - Processed 1100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:24:35,880 - INFO - Processed 1200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:24:39,789 - INFO - Processed 1300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:24:43,539 - INFO - Processed 1400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:24:47,193 - INFO - Processed 1500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:24:50,952 - INFO - Processed 1600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:24:54,738 - INFO - Processed 1700/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:24:58,495 - INFO - Processed 1800/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:25:02,297 - INFO - Processed 1900/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:25:06,411 - INFO - Processed 2000/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:25:10,590 - INFO - Processed 2100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:25:14,531 - INFO - Processed 2200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:25:18,612 - INFO - Processed 2300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:25:22,742 - INFO - Processed 2400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:25:26,802 - INFO - Processed 2500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:25:30,919 - INFO - Processed 2600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:25:33,099 - INFO - Releasing pipeline resources...
+2026-05-23 10:25:33,117 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-23 10:25:33,119 - INFO - Pipeline resources released.
+2026-05-23 10:25:33,119 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-23 10:25:36,237 - INFO - ==================================================
+2026-05-23 10:25:36,237 - INFO -   FINAL PIPELINE METRICS: STANDARD
+2026-05-23 10:25:36,237 - INFO - ==================================================
+2026-05-23 10:25:36,237 - INFO -   Average Pipeline Latency : 31.35 ms per frame (31.9 FPS)
+2026-05-23 10:25:36,237 - INFO - ==================================================
+2026-05-23 10:25:36,270 - INFO - 
+[Phase B] Running Pipeline Evaluation (adaptive with clahe)...
+2026-05-23 10:25:36,274 - INFO - Found 2654 images for evaluation.
+2026-05-23 10:25:36,274 - INFO - Evaluating ADAPTIVE SAHI (Pipeline dynamically chooses Standard vs SAHI based on bbox size)
+2026-05-23 10:25:36,274 - INFO - Auto-detected device: cuda:0
+2026-05-23 10:25:36,274 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\rtdetr_l_thermal_sar\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : clahe
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-23 10:25:36,274 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\rtdetr_l_thermal_sar\weights\best.pt
+2026-05-23 10:25:36,452 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-23 10:25:36,452 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-23 10:25:36,701 - INFO - GPU warmup complete.
+2026-05-23 10:25:36,701 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-23 10:25:36,702 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-23 10:26:11,812 - INFO - Processed 100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:26:48,633 - INFO - Processed 200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:27:22,988 - INFO - Processed 300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:28:00,049 - INFO - Processed 400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:28:35,343 - INFO - Processed 500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:29:12,928 - INFO - Processed 600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:29:50,718 - INFO - Processed 700/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:30:28,427 - INFO - Processed 800/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:31:06,446 - INFO - Processed 900/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:31:49,465 - INFO - Processed 1000/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:32:31,568 - INFO - Processed 1100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:33:07,038 - INFO - Processed 1200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:33:44,093 - INFO - Processed 1300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:34:18,687 - INFO - Processed 1400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:34:54,738 - INFO - Processed 1500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:35:32,616 - INFO - Processed 1600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:36:09,550 - INFO - Processed 1700/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:36:44,605 - INFO - Processed 1800/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:37:19,996 - INFO - Processed 1900/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:37:52,943 - INFO - Processed 2000/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:38:28,994 - INFO - Processed 2100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:39:03,757 - INFO - Processed 2200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:39:40,562 - INFO - Processed 2300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:40:16,128 - INFO - Processed 2400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:40:51,346 - INFO - Processed 2500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:41:26,035 - INFO - Processed 2600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:41:45,049 - INFO - Releasing pipeline resources...
+2026-05-23 10:41:45,067 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-23 10:41:45,067 - INFO - Pipeline resources released.
+2026-05-23 10:41:45,067 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-23 10:41:49,945 - INFO - ==================================================
+2026-05-23 10:41:49,945 - INFO -   FINAL PIPELINE METRICS: ADAPTIVE
+2026-05-23 10:41:49,945 - INFO - ==================================================
+2026-05-23 10:41:49,945 - INFO -   Average Pipeline Latency : 363.40 ms per frame (2.8 FPS)
+2026-05-23 10:41:49,945 - INFO - ==================================================
+2026-05-23 10:41:50,000 - INFO - 
+==================================================
+2026-05-23 10:41:50,000 - INFO - EVALUATING MODEL: rtdetr_l_thermal_sar2
+2026-05-23 10:41:50,000 - INFO - ==================================================
+2026-05-23 10:41:50,000 - INFO - 
+[Phase A] Running Standard Model Validation (Oranges to Oranges)...
+2026-05-23 10:41:50,004 - INFO - Found 2654 images for evaluation.
+2026-05-23 10:41:50,004 - INFO - Evaluating STANDARD (No SAHI, No SR)
+2026-05-23 10:41:50,004 - INFO - Auto-detected device: cuda:0
+2026-05-23 10:41:50,004 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\rtdetr_l_thermal_sar2\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : realesrgan
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-23 10:41:50,005 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\rtdetr_l_thermal_sar2\weights\best.pt
+2026-05-23 10:41:50,110 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-23 10:41:50,110 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-23 10:41:50,414 - INFO - GPU warmup complete.
+2026-05-23 10:41:50,414 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-23 10:41:50,414 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-23 10:41:53,587 - INFO - Processed 100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:41:56,739 - INFO - Processed 200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:41:59,835 - INFO - Processed 300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:42:03,035 - INFO - Processed 400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:42:06,155 - INFO - Processed 500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:42:09,193 - INFO - Processed 600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:42:12,667 - INFO - Processed 700/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:42:16,004 - INFO - Processed 800/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:42:19,100 - INFO - Processed 900/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:42:22,218 - INFO - Processed 1000/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:42:25,407 - INFO - Processed 1100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:42:28,645 - INFO - Processed 1200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:42:31,810 - INFO - Processed 1300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:42:34,770 - INFO - Processed 1400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:42:37,902 - INFO - Processed 1500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:42:41,101 - INFO - Processed 1600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:42:44,208 - INFO - Processed 1700/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:42:47,496 - INFO - Processed 1800/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:42:50,501 - INFO - Processed 1900/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:42:53,640 - INFO - Processed 2000/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:42:56,815 - INFO - Processed 2100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:42:59,893 - INFO - Processed 2200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:43:03,027 - INFO - Processed 2300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:43:06,150 - INFO - Processed 2400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:43:09,329 - INFO - Processed 2500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:43:12,518 - INFO - Processed 2600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:43:14,238 - INFO - Releasing pipeline resources...
+2026-05-23 10:43:14,255 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-23 10:43:14,255 - INFO - Pipeline resources released.
+2026-05-23 10:43:14,255 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-23 10:43:15,572 - INFO - ==================================================
+2026-05-23 10:43:15,572 - INFO -   FINAL PIPELINE METRICS: STANDARD
+2026-05-23 10:43:15,572 - INFO - ==================================================
+2026-05-23 10:43:15,572 - INFO -   Average Pipeline Latency : 30.11 ms per frame (33.2 FPS)
+2026-05-23 10:43:15,572 - INFO - ==================================================
+2026-05-23 10:43:15,585 - INFO - 
+[Phase B] Running Pipeline Evaluation (adaptive with clahe)...
+2026-05-23 10:43:15,589 - INFO - Found 2654 images for evaluation.
+2026-05-23 10:43:15,590 - INFO - Evaluating ADAPTIVE SAHI (Pipeline dynamically chooses Standard vs SAHI based on bbox size)
+2026-05-23 10:43:15,590 - INFO - Auto-detected device: cuda:0
+2026-05-23 10:43:15,590 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\rtdetr_l_thermal_sar2\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : clahe
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-23 10:43:15,590 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\rtdetr_l_thermal_sar2\weights\best.pt
+2026-05-23 10:43:15,690 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-23 10:43:15,690 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-23 10:43:15,952 - INFO - GPU warmup complete.
+2026-05-23 10:43:15,952 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-23 10:43:15,953 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-23 10:43:50,035 - INFO - Processed 100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:44:29,581 - INFO - Processed 200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:45:11,199 - INFO - Processed 300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:45:50,749 - INFO - Processed 400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:46:30,692 - INFO - Processed 500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:47:07,902 - INFO - Processed 600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:47:39,794 - INFO - Processed 700/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:48:15,182 - INFO - Processed 800/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:48:52,497 - INFO - Processed 900/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:49:25,378 - INFO - Processed 1000/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:49:57,429 - INFO - Processed 1100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:50:25,205 - INFO - Processed 1200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:50:51,683 - INFO - Processed 1300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:51:18,406 - INFO - Processed 1400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:51:46,114 - INFO - Processed 1500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:52:13,413 - INFO - Processed 1600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:52:40,638 - INFO - Processed 1700/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:53:06,975 - INFO - Processed 1800/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:53:33,572 - INFO - Processed 1900/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:53:58,561 - INFO - Processed 2000/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:54:25,948 - INFO - Processed 2100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:54:53,319 - INFO - Processed 2200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:55:19,181 - INFO - Processed 2300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:55:48,694 - INFO - Processed 2400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:56:19,600 - INFO - Processed 2500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:56:51,527 - INFO - Processed 2600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:57:08,243 - INFO - Releasing pipeline resources...
+2026-05-23 10:57:08,260 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-23 10:57:08,261 - INFO - Pipeline resources released.
+2026-05-23 10:57:08,261 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-23 10:57:10,470 - INFO - ==================================================
+2026-05-23 10:57:10,470 - INFO -   FINAL PIPELINE METRICS: ADAPTIVE
+2026-05-23 10:57:10,470 - INFO - ==================================================
+2026-05-23 10:57:10,470 - INFO -   Average Pipeline Latency : 311.97 ms per frame (3.2 FPS)
+2026-05-23 10:57:10,471 - INFO - ==================================================
+2026-05-23 10:57:10,493 - INFO - 
+==================================================
+2026-05-23 10:57:10,493 - INFO - EVALUATING MODEL: rtdetr_l_thermal_sar3
+2026-05-23 10:57:10,493 - INFO - ==================================================
+2026-05-23 10:57:10,493 - INFO - 
+[Phase A] Running Standard Model Validation (Oranges to Oranges)...
+2026-05-23 10:57:10,496 - INFO - Found 2654 images for evaluation.
+2026-05-23 10:57:10,496 - INFO - Evaluating STANDARD (No SAHI, No SR)
+2026-05-23 10:57:10,496 - INFO - Auto-detected device: cuda:0
+2026-05-23 10:57:10,496 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\rtdetr_l_thermal_sar3\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : realesrgan
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-23 10:57:10,496 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\rtdetr_l_thermal_sar3\weights\best.pt
+2026-05-23 10:57:10,659 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-23 10:57:10,659 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-23 10:57:10,957 - INFO - GPU warmup complete.
+2026-05-23 10:57:10,957 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-23 10:57:10,958 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-23 10:57:14,248 - INFO - Processed 100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:57:17,687 - INFO - Processed 200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:57:20,901 - INFO - Processed 300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:57:24,077 - INFO - Processed 400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:57:27,283 - INFO - Processed 500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:57:30,628 - INFO - Processed 600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:57:33,951 - INFO - Processed 700/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:57:37,517 - INFO - Processed 800/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:57:40,862 - INFO - Processed 900/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:57:44,100 - INFO - Processed 1000/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:57:47,326 - INFO - Processed 1100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:57:50,498 - INFO - Processed 1200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:57:53,594 - INFO - Processed 1300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:57:56,825 - INFO - Processed 1400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:57:59,978 - INFO - Processed 1500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:58:03,174 - INFO - Processed 1600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:58:06,386 - INFO - Processed 1700/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:58:09,692 - INFO - Processed 1800/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:58:12,774 - INFO - Processed 1900/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:58:15,868 - INFO - Processed 2000/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:58:19,107 - INFO - Processed 2100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:58:22,154 - INFO - Processed 2200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:58:25,397 - INFO - Processed 2300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:58:28,575 - INFO - Processed 2400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:58:31,700 - INFO - Processed 2500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:58:34,748 - INFO - Processed 2600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 10:58:36,408 - INFO - Releasing pipeline resources...
+2026-05-23 10:58:36,423 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-23 10:58:36,423 - INFO - Pipeline resources released.
+2026-05-23 10:58:36,423 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-23 10:58:39,620 - INFO - ==================================================
+2026-05-23 10:58:39,620 - INFO -   FINAL PIPELINE METRICS: STANDARD
+2026-05-23 10:58:39,620 - INFO - ==================================================
+2026-05-23 10:58:39,620 - INFO -   Average Pipeline Latency : 30.67 ms per frame (32.6 FPS)
+2026-05-23 10:58:39,620 - INFO - ==================================================
+2026-05-23 10:58:39,651 - INFO - 
+[Phase B] Running Pipeline Evaluation (adaptive with clahe)...
+2026-05-23 10:58:39,655 - INFO - Found 2654 images for evaluation.
+2026-05-23 10:58:39,655 - INFO - Evaluating ADAPTIVE SAHI (Pipeline dynamically chooses Standard vs SAHI based on bbox size)
+2026-05-23 10:58:39,655 - INFO - Auto-detected device: cuda:0
+2026-05-23 10:58:39,656 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\rtdetr_l_thermal_sar3\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : clahe
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-23 10:58:39,656 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\rtdetr_l_thermal_sar3\weights\best.pt
+2026-05-23 10:58:39,784 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-23 10:58:39,784 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-23 10:58:40,043 - INFO - GPU warmup complete.
+2026-05-23 10:58:40,043 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-23 10:58:40,044 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-23 10:59:16,536 - INFO - Processed 100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 10:59:49,506 - INFO - Processed 200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:00:24,852 - INFO - Processed 300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:01:00,857 - INFO - Processed 400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:01:36,429 - INFO - Processed 500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:02:13,171 - INFO - Processed 600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:02:49,013 - INFO - Processed 700/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:03:26,275 - INFO - Processed 800/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:04:01,841 - INFO - Processed 900/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:04:38,432 - INFO - Processed 1000/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:05:27,707 - INFO - Processed 1100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:06:05,315 - INFO - Processed 1200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:06:37,062 - INFO - Processed 1300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:07:09,249 - INFO - Processed 1400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:07:42,188 - INFO - Processed 1500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:08:16,028 - INFO - Processed 1600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:08:49,224 - INFO - Processed 1700/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:09:23,670 - INFO - Processed 1800/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:09:56,150 - INFO - Processed 1900/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:10:27,972 - INFO - Processed 2000/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:11:00,365 - INFO - Processed 2100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:11:32,054 - INFO - Processed 2200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:12:05,372 - INFO - Processed 2300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:12:38,196 - INFO - Processed 2400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:13:11,756 - INFO - Processed 2500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:13:45,290 - INFO - Processed 2600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:14:02,553 - INFO - Releasing pipeline resources...
+2026-05-23 11:14:02,567 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-23 11:14:02,568 - INFO - Pipeline resources released.
+2026-05-23 11:14:02,568 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-23 11:14:06,849 - INFO - ==================================================
+2026-05-23 11:14:06,851 - INFO -   FINAL PIPELINE METRICS: ADAPTIVE
+2026-05-23 11:14:06,851 - INFO - ==================================================
+2026-05-23 11:14:06,851 - INFO -   Average Pipeline Latency : 346.00 ms per frame (2.9 FPS)
+2026-05-23 11:14:06,851 - INFO - ==================================================
+2026-05-23 11:14:06,899 - INFO - 
+==================================================
+2026-05-23 11:14:06,899 - INFO - EVALUATING MODEL: rtdetr_l_thermal_sar4
+2026-05-23 11:14:06,901 - INFO - ==================================================
+2026-05-23 11:14:06,901 - INFO - 
+[Phase A] Running Standard Model Validation (Oranges to Oranges)...
+2026-05-23 11:14:06,905 - INFO - Found 2654 images for evaluation.
+2026-05-23 11:14:06,905 - INFO - Evaluating STANDARD (No SAHI, No SR)
+2026-05-23 11:14:06,905 - INFO - Auto-detected device: cuda:0
+2026-05-23 11:14:06,905 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\rtdetr_l_thermal_sar4\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : realesrgan
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-23 11:14:06,905 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\rtdetr_l_thermal_sar4\weights\best.pt
+2026-05-23 11:14:07,025 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-23 11:14:07,025 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-23 11:14:07,289 - INFO - GPU warmup complete.
+2026-05-23 11:14:07,289 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-23 11:14:07,289 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-23 11:14:10,887 - INFO - Processed 100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:14:14,282 - INFO - Processed 200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:14:17,685 - INFO - Processed 300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:14:21,159 - INFO - Processed 400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:14:24,725 - INFO - Processed 500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:14:28,280 - INFO - Processed 600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:14:31,836 - INFO - Processed 700/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:14:35,320 - INFO - Processed 800/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:14:38,820 - INFO - Processed 900/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:14:42,286 - INFO - Processed 1000/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:14:45,737 - INFO - Processed 1100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:14:49,221 - INFO - Processed 1200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:14:52,557 - INFO - Processed 1300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:14:55,947 - INFO - Processed 1400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:14:59,384 - INFO - Processed 1500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:15:02,936 - INFO - Processed 1600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:15:06,615 - INFO - Processed 1700/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:15:10,060 - INFO - Processed 1800/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:15:13,603 - INFO - Processed 1900/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:15:16,944 - INFO - Processed 2000/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:15:20,397 - INFO - Processed 2100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:15:23,960 - INFO - Processed 2200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:15:27,437 - INFO - Processed 2300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:15:30,814 - INFO - Processed 2400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:15:34,244 - INFO - Processed 2500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:15:37,635 - INFO - Processed 2600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:15:39,610 - INFO - Releasing pipeline resources...
+2026-05-23 11:15:39,627 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-23 11:15:39,627 - INFO - Pipeline resources released.
+2026-05-23 11:15:39,627 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-23 11:15:42,957 - INFO - ==================================================
+2026-05-23 11:15:42,957 - INFO -   FINAL PIPELINE METRICS: STANDARD
+2026-05-23 11:15:42,957 - INFO - ==================================================
+2026-05-23 11:15:42,957 - INFO -   Average Pipeline Latency : 33.29 ms per frame (30.0 FPS)
+2026-05-23 11:15:42,957 - INFO - ==================================================
+2026-05-23 11:15:42,990 - INFO - 
+[Phase B] Running Pipeline Evaluation (adaptive with clahe)...
+2026-05-23 11:15:42,994 - INFO - Found 2654 images for evaluation.
+2026-05-23 11:15:42,994 - INFO - Evaluating ADAPTIVE SAHI (Pipeline dynamically chooses Standard vs SAHI based on bbox size)
+2026-05-23 11:15:42,995 - INFO - Auto-detected device: cuda:0
+2026-05-23 11:15:42,995 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\rtdetr_l_thermal_sar4\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : clahe
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-23 11:15:42,995 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\rtdetr_l_thermal_sar4\weights\best.pt
+2026-05-23 11:15:43,105 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-23 11:15:43,105 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-23 11:15:43,370 - INFO - GPU warmup complete.
+2026-05-23 11:15:43,370 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-23 11:15:43,371 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-23 11:16:30,463 - INFO - Processed 100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:17:18,925 - INFO - Processed 200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:18:04,924 - INFO - Processed 300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:18:55,464 - INFO - Processed 400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:19:46,925 - INFO - Processed 500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:20:36,741 - INFO - Processed 600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:21:26,449 - INFO - Processed 700/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:22:14,084 - INFO - Processed 800/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:23:02,150 - INFO - Processed 900/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:23:57,153 - INFO - Processed 1000/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:24:54,166 - INFO - Processed 1100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:25:37,782 - INFO - Processed 1200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:26:13,853 - INFO - Processed 1300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:26:48,521 - INFO - Processed 1400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:27:27,631 - INFO - Processed 1500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:28:09,703 - INFO - Processed 1600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:28:51,193 - INFO - Processed 1700/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:29:29,996 - INFO - Processed 1800/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:30:05,884 - INFO - Processed 1900/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:30:40,476 - INFO - Processed 2000/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:31:15,879 - INFO - Processed 2100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:31:50,885 - INFO - Processed 2200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:32:29,372 - INFO - Processed 2300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:33:08,085 - INFO - Processed 2400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:33:52,414 - INFO - Processed 2500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:34:39,440 - INFO - Processed 2600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:35:04,814 - INFO - Releasing pipeline resources...
+2026-05-23 11:35:04,830 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-23 11:35:04,831 - INFO - Pipeline resources released.
+2026-05-23 11:35:04,831 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-23 11:35:07,411 - INFO - ==================================================
+2026-05-23 11:35:07,411 - INFO -   FINAL PIPELINE METRICS: ADAPTIVE
+2026-05-23 11:35:07,411 - INFO - ==================================================
+2026-05-23 11:35:07,411 - INFO -   Average Pipeline Latency : 435.84 ms per frame (2.3 FPS)
+2026-05-23 11:35:07,411 - INFO - ==================================================
+2026-05-23 11:35:07,451 - INFO - 
+==================================================
+2026-05-23 11:35:07,451 - INFO - EVALUATING MODEL: yolo26n_thermal_highres_1024
+2026-05-23 11:35:07,451 - INFO - ==================================================
+2026-05-23 11:35:07,451 - INFO - 
+[Phase A] Running Standard Model Validation (Oranges to Oranges)...
+2026-05-23 11:35:07,455 - INFO - Found 2654 images for evaluation.
+2026-05-23 11:35:07,455 - INFO - Evaluating STANDARD (No SAHI, No SR)
+2026-05-23 11:35:07,455 - INFO - Auto-detected device: cuda:0
+2026-05-23 11:35:07,455 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26n_thermal_highres_1024\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : realesrgan
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-23 11:35:07,455 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26n_thermal_highres_1024\weights\best.pt
+2026-05-23 11:35:07,520 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-23 11:35:07,520 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-23 11:35:07,786 - INFO - GPU warmup complete.
+2026-05-23 11:35:07,786 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-23 11:35:07,786 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-23 11:35:09,418 - INFO - Processed 100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:35:10,973 - INFO - Processed 200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:35:12,518 - INFO - Processed 300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:35:14,137 - INFO - Processed 400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:35:15,683 - INFO - Processed 500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:35:17,335 - INFO - Processed 600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:35:18,890 - INFO - Processed 700/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:35:20,393 - INFO - Processed 800/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:35:21,958 - INFO - Processed 900/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:35:23,535 - INFO - Processed 1000/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:35:25,329 - INFO - Processed 1100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:35:26,808 - INFO - Processed 1200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:35:28,373 - INFO - Processed 1300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:35:30,021 - INFO - Processed 1400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:35:31,583 - INFO - Processed 1500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:35:33,106 - INFO - Processed 1600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:35:34,537 - INFO - Processed 1700/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:35:36,092 - INFO - Processed 1800/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:35:37,474 - INFO - Processed 1900/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:35:38,877 - INFO - Processed 2000/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:35:40,335 - INFO - Processed 2100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:35:41,827 - INFO - Processed 2200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:35:43,326 - INFO - Processed 2300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:35:44,711 - INFO - Processed 2400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:35:46,076 - INFO - Processed 2500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:35:47,488 - INFO - Processed 2600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:35:48,229 - INFO - Releasing pipeline resources...
+2026-05-23 11:35:48,241 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-23 11:35:48,241 - INFO - Pipeline resources released.
+2026-05-23 11:35:48,241 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-23 11:35:48,971 - INFO - ==================================================
+2026-05-23 11:35:48,971 - INFO -   FINAL PIPELINE METRICS: STANDARD
+2026-05-23 11:35:48,972 - INFO - ==================================================
+2026-05-23 11:35:48,972 - INFO -   Average Pipeline Latency : 13.98 ms per frame (71.5 FPS)
+2026-05-23 11:35:48,972 - INFO - ==================================================
+2026-05-23 11:35:48,980 - INFO - 
+[Phase B] Running Pipeline Evaluation (adaptive with clahe)...
+2026-05-23 11:35:48,983 - INFO - Found 2654 images for evaluation.
+2026-05-23 11:35:48,983 - INFO - Evaluating ADAPTIVE SAHI (Pipeline dynamically chooses Standard vs SAHI based on bbox size)
+2026-05-23 11:35:48,983 - INFO - Auto-detected device: cuda:0
+2026-05-23 11:35:48,983 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26n_thermal_highres_1024\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : clahe
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-23 11:35:48,984 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26n_thermal_highres_1024\weights\best.pt
+2026-05-23 11:35:49,028 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-23 11:35:49,029 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-23 11:35:49,133 - INFO - GPU warmup complete.
+2026-05-23 11:35:49,133 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-23 11:35:49,133 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-23 11:36:01,542 - INFO - Processed 100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:36:10,919 - INFO - Processed 200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:36:23,443 - INFO - Processed 300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:36:36,332 - INFO - Processed 400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:36:49,504 - INFO - Processed 500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:37:02,314 - INFO - Processed 600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:37:14,834 - INFO - Processed 700/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:37:28,426 - INFO - Processed 800/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:37:41,153 - INFO - Processed 900/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:37:49,038 - INFO - Processed 1000/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:37:57,675 - INFO - Processed 1100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:38:09,154 - INFO - Processed 1200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:38:22,759 - INFO - Processed 1300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:38:36,152 - INFO - Processed 1400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:38:49,668 - INFO - Processed 1500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:39:02,946 - INFO - Processed 1600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:39:15,943 - INFO - Processed 1700/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:39:29,325 - INFO - Processed 1800/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:39:42,410 - INFO - Processed 1900/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:39:52,335 - INFO - Processed 2000/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:40:05,355 - INFO - Processed 2100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:40:19,100 - INFO - Processed 2200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:40:31,756 - INFO - Processed 2300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:40:45,489 - INFO - Processed 2400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:40:58,669 - INFO - Processed 2500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:41:12,115 - INFO - Processed 2600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:41:19,488 - INFO - Releasing pipeline resources...
+2026-05-23 11:41:19,498 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-23 11:41:19,498 - INFO - Pipeline resources released.
+2026-05-23 11:41:19,498 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-23 11:41:20,446 - INFO - ==================================================
+2026-05-23 11:41:20,446 - INFO -   FINAL PIPELINE METRICS: ADAPTIVE
+2026-05-23 11:41:20,446 - INFO - ==================================================
+2026-05-23 11:41:20,446 - INFO -   Average Pipeline Latency : 123.21 ms per frame (8.1 FPS)
+2026-05-23 11:41:20,446 - INFO - ==================================================
+2026-05-23 11:41:20,455 - INFO - 
+==================================================
+2026-05-23 11:41:20,455 - INFO - EVALUATING MODEL: yolo26n_thermal_highres_1024_adjusted2
+2026-05-23 11:41:20,455 - INFO - ==================================================
+2026-05-23 11:41:20,455 - INFO - 
+[Phase A] Running Standard Model Validation (Oranges to Oranges)...
+2026-05-23 11:41:20,460 - INFO - Found 2654 images for evaluation.
+2026-05-23 11:41:20,460 - INFO - Evaluating STANDARD (No SAHI, No SR)
+2026-05-23 11:41:20,460 - INFO - Auto-detected device: cuda:0
+2026-05-23 11:41:20,461 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26n_thermal_highres_1024_adjusted2\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : realesrgan
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-23 11:41:20,461 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26n_thermal_highres_1024_adjusted2\weights\best.pt
+2026-05-23 11:41:20,501 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-23 11:41:20,501 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-23 11:41:20,681 - INFO - GPU warmup complete.
+2026-05-23 11:41:20,682 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-23 11:41:20,682 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-23 11:41:22,323 - INFO - Processed 100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:41:23,922 - INFO - Processed 200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:41:25,627 - INFO - Processed 300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:41:27,194 - INFO - Processed 400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:41:28,758 - INFO - Processed 500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:41:30,257 - INFO - Processed 600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:41:31,672 - INFO - Processed 700/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:41:33,171 - INFO - Processed 800/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:41:34,955 - INFO - Processed 900/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:41:36,573 - INFO - Processed 1000/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:41:38,026 - INFO - Processed 1100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:41:39,395 - INFO - Processed 1200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:41:40,751 - INFO - Processed 1300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:41:42,264 - INFO - Processed 1400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:41:43,794 - INFO - Processed 1500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:41:45,248 - INFO - Processed 1600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:41:46,680 - INFO - Processed 1700/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:41:48,099 - INFO - Processed 1800/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:41:49,586 - INFO - Processed 1900/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:41:51,042 - INFO - Processed 2000/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:41:52,491 - INFO - Processed 2100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:41:53,945 - INFO - Processed 2200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:41:55,336 - INFO - Processed 2300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:41:56,808 - INFO - Processed 2400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:41:58,311 - INFO - Processed 2500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:41:59,710 - INFO - Processed 2600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:42:00,474 - INFO - Releasing pipeline resources...
+2026-05-23 11:42:00,485 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-23 11:42:00,486 - INFO - Pipeline resources released.
+2026-05-23 11:42:00,486 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-23 11:42:01,380 - INFO - ==================================================
+2026-05-23 11:42:01,380 - INFO -   FINAL PIPELINE METRICS: STANDARD
+2026-05-23 11:42:01,380 - INFO - ==================================================
+2026-05-23 11:42:01,380 - INFO -   Average Pipeline Latency : 13.78 ms per frame (72.6 FPS)
+2026-05-23 11:42:01,380 - INFO - ==================================================
+2026-05-23 11:42:01,400 - INFO - 
+[Phase B] Running Pipeline Evaluation (adaptive with clahe)...
+2026-05-23 11:42:01,404 - INFO - Found 2654 images for evaluation.
+2026-05-23 11:42:01,404 - INFO - Evaluating ADAPTIVE SAHI (Pipeline dynamically chooses Standard vs SAHI based on bbox size)
+2026-05-23 11:42:01,405 - INFO - Auto-detected device: cuda:0
+2026-05-23 11:42:01,405 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26n_thermal_highres_1024_adjusted2\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : clahe
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-23 11:42:01,405 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26n_thermal_highres_1024_adjusted2\weights\best.pt
+2026-05-23 11:42:01,471 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-23 11:42:01,472 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-23 11:42:01,610 - INFO - GPU warmup complete.
+2026-05-23 11:42:01,611 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-23 11:42:01,611 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-23 11:42:14,445 - INFO - Processed 100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:42:25,168 - INFO - Processed 200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:42:37,956 - INFO - Processed 300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:42:51,075 - INFO - Processed 400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:43:04,045 - INFO - Processed 500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:43:17,505 - INFO - Processed 600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:43:30,771 - INFO - Processed 700/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:43:43,577 - INFO - Processed 800/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:43:55,482 - INFO - Processed 900/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:44:01,683 - INFO - Processed 1000/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:44:12,281 - INFO - Processed 1100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:44:25,172 - INFO - Processed 1200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:44:38,561 - INFO - Processed 1300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:44:51,692 - INFO - Processed 1400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:45:04,871 - INFO - Processed 1500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:45:18,849 - INFO - Processed 1600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:45:32,195 - INFO - Processed 1700/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:45:45,376 - INFO - Processed 1800/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:45:59,110 - INFO - Processed 1900/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:46:09,548 - INFO - Processed 2000/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:46:23,428 - INFO - Processed 2100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:46:37,193 - INFO - Processed 2200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:46:50,932 - INFO - Processed 2300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:47:04,725 - INFO - Processed 2400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:47:18,605 - INFO - Processed 2500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:47:31,307 - INFO - Processed 2600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:47:38,400 - INFO - Releasing pipeline resources...
+2026-05-23 11:47:38,416 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-23 11:47:38,416 - INFO - Pipeline resources released.
+2026-05-23 11:47:38,416 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-23 11:47:39,421 - INFO - ==================================================
+2026-05-23 11:47:39,421 - INFO -   FINAL PIPELINE METRICS: ADAPTIVE
+2026-05-23 11:47:39,421 - INFO - ==================================================
+2026-05-23 11:47:39,421 - INFO -   Average Pipeline Latency : 125.58 ms per frame (8.0 FPS)
+2026-05-23 11:47:39,422 - INFO - ==================================================
+2026-05-23 11:47:39,432 - INFO - 
+==================================================
+2026-05-23 11:47:39,432 - INFO - EVALUATING MODEL: yolo26n_thermal_sar
+2026-05-23 11:47:39,432 - INFO - ==================================================
+2026-05-23 11:47:39,432 - INFO - 
+[Phase A] Running Standard Model Validation (Oranges to Oranges)...
+2026-05-23 11:47:39,436 - INFO - Found 2654 images for evaluation.
+2026-05-23 11:47:39,436 - INFO - Evaluating STANDARD (No SAHI, No SR)
+2026-05-23 11:47:39,436 - INFO - Auto-detected device: cuda:0
+2026-05-23 11:47:39,436 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26n_thermal_sar\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : realesrgan
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-23 11:47:39,436 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26n_thermal_sar\weights\best.pt
+2026-05-23 11:47:39,478 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-23 11:47:39,478 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-23 11:47:39,702 - INFO - GPU warmup complete.
+2026-05-23 11:47:39,702 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-23 11:47:39,702 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-23 11:47:41,076 - INFO - Processed 100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:47:42,306 - INFO - Processed 200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:47:43,465 - INFO - Processed 300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:47:44,669 - INFO - Processed 400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:47:45,794 - INFO - Processed 500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:47:46,954 - INFO - Processed 600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:47:48,184 - INFO - Processed 700/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:47:49,376 - INFO - Processed 800/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:47:50,525 - INFO - Processed 900/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:47:51,719 - INFO - Processed 1000/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:47:52,881 - INFO - Processed 1100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:47:54,066 - INFO - Processed 1200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:47:55,300 - INFO - Processed 1300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:47:56,431 - INFO - Processed 1400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:47:57,654 - INFO - Processed 1500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:47:58,819 - INFO - Processed 1600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:47:59,950 - INFO - Processed 1700/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:48:01,180 - INFO - Processed 1800/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:48:02,316 - INFO - Processed 1900/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:48:03,574 - INFO - Processed 2000/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:48:04,751 - INFO - Processed 2100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:48:05,868 - INFO - Processed 2200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:48:07,067 - INFO - Processed 2300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:48:08,534 - INFO - Processed 2400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:48:09,783 - INFO - Processed 2500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:48:10,916 - INFO - Processed 2600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:48:11,537 - INFO - Releasing pipeline resources...
+2026-05-23 11:48:11,547 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-23 11:48:11,547 - INFO - Pipeline resources released.
+2026-05-23 11:48:11,547 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-23 11:48:12,238 - INFO - ==================================================
+2026-05-23 11:48:12,238 - INFO -   FINAL PIPELINE METRICS: STANDARD
+2026-05-23 11:48:12,238 - INFO - ==================================================
+2026-05-23 11:48:12,239 - INFO -   Average Pipeline Latency : 10.80 ms per frame (92.6 FPS)
+2026-05-23 11:48:12,239 - INFO - ==================================================
+2026-05-23 11:48:12,247 - INFO - 
+[Phase B] Running Pipeline Evaluation (adaptive with clahe)...
+2026-05-23 11:48:12,250 - INFO - Found 2654 images for evaluation.
+2026-05-23 11:48:12,251 - INFO - Evaluating ADAPTIVE SAHI (Pipeline dynamically chooses Standard vs SAHI based on bbox size)
+2026-05-23 11:48:12,251 - INFO - Auto-detected device: cuda:0
+2026-05-23 11:48:12,251 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26n_thermal_sar\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : clahe
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-23 11:48:12,251 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26n_thermal_sar\weights\best.pt
+2026-05-23 11:48:12,318 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-23 11:48:12,318 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-23 11:48:12,410 - INFO - GPU warmup complete.
+2026-05-23 11:48:12,410 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-23 11:48:12,410 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-23 11:48:22,804 - INFO - Processed 100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:48:31,691 - INFO - Processed 200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:48:42,053 - INFO - Processed 300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:48:52,873 - INFO - Processed 400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:49:03,349 - INFO - Processed 500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:49:14,151 - INFO - Processed 600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:49:24,114 - INFO - Processed 700/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:49:34,849 - INFO - Processed 800/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:49:44,846 - INFO - Processed 900/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:49:51,236 - INFO - Processed 1000/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:49:57,104 - INFO - Processed 1100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:50:06,288 - INFO - Processed 1200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:50:16,911 - INFO - Processed 1300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:50:27,619 - INFO - Processed 1400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:50:37,798 - INFO - Processed 1500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:50:48,055 - INFO - Processed 1600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:50:58,630 - INFO - Processed 1700/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:51:08,874 - INFO - Processed 1800/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:51:19,785 - INFO - Processed 1900/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:51:27,467 - INFO - Processed 2000/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:51:38,022 - INFO - Processed 2100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:51:48,767 - INFO - Processed 2200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:51:58,391 - INFO - Processed 2300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:52:08,691 - INFO - Processed 2400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:52:19,510 - INFO - Processed 2500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:52:30,746 - INFO - Processed 2600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:52:36,758 - INFO - Releasing pipeline resources...
+2026-05-23 11:52:36,769 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-23 11:52:36,769 - INFO - Pipeline resources released.
+2026-05-23 11:52:36,770 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-23 11:52:37,604 - INFO - ==================================================
+2026-05-23 11:52:37,604 - INFO -   FINAL PIPELINE METRICS: ADAPTIVE
+2026-05-23 11:52:37,604 - INFO - ==================================================
+2026-05-23 11:52:37,604 - INFO -   Average Pipeline Latency : 98.28 ms per frame (10.2 FPS)
+2026-05-23 11:52:37,604 - INFO - ==================================================
+2026-05-23 11:52:37,620 - INFO - 
+==================================================
+2026-05-23 11:52:37,620 - INFO - EVALUATING MODEL: yolo26n_thermal_sar2
+2026-05-23 11:52:37,621 - INFO - ==================================================
+2026-05-23 11:52:37,621 - INFO - 
+[Phase A] Running Standard Model Validation (Oranges to Oranges)...
+2026-05-23 11:52:37,624 - INFO - Found 2654 images for evaluation.
+2026-05-23 11:52:37,625 - INFO - Evaluating STANDARD (No SAHI, No SR)
+2026-05-23 11:52:37,625 - INFO - Auto-detected device: cuda:0
+2026-05-23 11:52:37,625 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26n_thermal_sar2\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : realesrgan
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-23 11:52:37,625 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26n_thermal_sar2\weights\best.pt
+2026-05-23 11:52:37,695 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-23 11:52:37,695 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-23 11:52:37,801 - INFO - GPU warmup complete.
+2026-05-23 11:52:37,801 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-23 11:52:37,801 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-23 11:52:39,173 - INFO - Processed 100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:52:40,393 - INFO - Processed 200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:52:41,653 - INFO - Processed 300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:52:42,929 - INFO - Processed 400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:52:44,245 - INFO - Processed 500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:52:45,490 - INFO - Processed 600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:52:46,773 - INFO - Processed 700/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:52:48,033 - INFO - Processed 800/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:52:49,247 - INFO - Processed 900/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:52:50,477 - INFO - Processed 1000/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:52:51,666 - INFO - Processed 1100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:52:52,856 - INFO - Processed 1200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:52:54,173 - INFO - Processed 1300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:52:55,381 - INFO - Processed 1400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:52:56,634 - INFO - Processed 1500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:52:57,882 - INFO - Processed 1600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:52:59,124 - INFO - Processed 1700/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:53:00,336 - INFO - Processed 1800/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:53:01,623 - INFO - Processed 1900/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:53:02,769 - INFO - Processed 2000/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:53:04,064 - INFO - Processed 2100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:53:05,311 - INFO - Processed 2200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:53:06,595 - INFO - Processed 2300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:53:07,887 - INFO - Processed 2400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:53:09,205 - INFO - Processed 2500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:53:10,565 - INFO - Processed 2600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:53:11,314 - INFO - Releasing pipeline resources...
+2026-05-23 11:53:11,324 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-23 11:53:11,325 - INFO - Pipeline resources released.
+2026-05-23 11:53:11,325 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-23 11:53:12,051 - INFO - ==================================================
+2026-05-23 11:53:12,051 - INFO -   FINAL PIPELINE METRICS: STANDARD
+2026-05-23 11:53:12,051 - INFO - ==================================================
+2026-05-23 11:53:12,051 - INFO -   Average Pipeline Latency : 11.41 ms per frame (87.6 FPS)
+2026-05-23 11:53:12,051 - INFO - ==================================================
+2026-05-23 11:53:12,058 - INFO - 
+[Phase B] Running Pipeline Evaluation (adaptive with clahe)...
+2026-05-23 11:53:12,062 - INFO - Found 2654 images for evaluation.
+2026-05-23 11:53:12,063 - INFO - Evaluating ADAPTIVE SAHI (Pipeline dynamically chooses Standard vs SAHI based on bbox size)
+2026-05-23 11:53:12,063 - INFO - Auto-detected device: cuda:0
+2026-05-23 11:53:12,063 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26n_thermal_sar2\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : clahe
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-23 11:53:12,063 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26n_thermal_sar2\weights\best.pt
+2026-05-23 11:53:12,126 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-23 11:53:12,126 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-23 11:53:12,247 - INFO - GPU warmup complete.
+2026-05-23 11:53:12,249 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-23 11:53:12,249 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-23 11:53:23,759 - INFO - Processed 100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:53:32,603 - INFO - Processed 200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:53:43,810 - INFO - Processed 300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:53:54,290 - INFO - Processed 400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:54:05,016 - INFO - Processed 500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:54:16,083 - INFO - Processed 600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:54:26,648 - INFO - Processed 700/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:54:36,628 - INFO - Processed 800/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:54:45,706 - INFO - Processed 900/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:54:51,715 - INFO - Processed 1000/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:54:59,300 - INFO - Processed 1100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:55:10,009 - INFO - Processed 1200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:55:21,151 - INFO - Processed 1300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:55:31,825 - INFO - Processed 1400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:55:42,085 - INFO - Processed 1500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:55:52,333 - INFO - Processed 1600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:56:02,078 - INFO - Processed 1700/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:56:12,120 - INFO - Processed 1800/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:56:22,770 - INFO - Processed 1900/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:56:31,240 - INFO - Processed 2000/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:56:41,568 - INFO - Processed 2100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:56:52,822 - INFO - Processed 2200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:57:02,831 - INFO - Processed 2300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:57:12,971 - INFO - Processed 2400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:57:24,050 - INFO - Processed 2500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:57:35,238 - INFO - Processed 2600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:57:40,838 - INFO - Releasing pipeline resources...
+2026-05-23 11:57:40,849 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-23 11:57:40,849 - INFO - Pipeline resources released.
+2026-05-23 11:57:40,849 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-23 11:57:41,633 - INFO - ==================================================
+2026-05-23 11:57:41,633 - INFO -   FINAL PIPELINE METRICS: ADAPTIVE
+2026-05-23 11:57:41,633 - INFO - ==================================================
+2026-05-23 11:57:41,633 - INFO -   Average Pipeline Latency : 99.85 ms per frame (10.0 FPS)
+2026-05-23 11:57:41,633 - INFO - ==================================================
+2026-05-23 11:57:41,643 - INFO - 
+==================================================
+2026-05-23 11:57:41,643 - INFO - EVALUATING MODEL: yolo26s_hit_uav_person2
+2026-05-23 11:57:41,643 - INFO - ==================================================
+2026-05-23 11:57:41,643 - INFO - 
+[Phase A] Running Standard Model Validation (Oranges to Oranges)...
+2026-05-23 11:57:41,647 - INFO - Found 2654 images for evaluation.
+2026-05-23 11:57:41,647 - INFO - Evaluating STANDARD (No SAHI, No SR)
+2026-05-23 11:57:41,647 - INFO - Auto-detected device: cuda:0
+2026-05-23 11:57:41,647 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26s_hit_uav_person2\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : realesrgan
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-23 11:57:41,647 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26s_hit_uav_person2\weights\best.pt
+2026-05-23 11:57:41,748 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-23 11:57:41,748 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-23 11:57:41,959 - INFO - GPU warmup complete.
+2026-05-23 11:57:41,959 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-23 11:57:41,960 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-23 11:57:43,384 - INFO - Processed 100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:57:44,605 - INFO - Processed 200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:57:45,831 - INFO - Processed 300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:57:47,006 - INFO - Processed 400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:57:48,205 - INFO - Processed 500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:57:49,458 - INFO - Processed 600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:57:50,724 - INFO - Processed 700/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:57:52,000 - INFO - Processed 800/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:57:53,241 - INFO - Processed 900/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:57:54,450 - INFO - Processed 1000/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:57:55,664 - INFO - Processed 1100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:57:56,982 - INFO - Processed 1200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:57:58,217 - INFO - Processed 1300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:57:59,487 - INFO - Processed 1400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:58:00,733 - INFO - Processed 1500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:58:01,949 - INFO - Processed 1600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:58:03,186 - INFO - Processed 1700/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:58:04,351 - INFO - Processed 1800/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:58:05,565 - INFO - Processed 1900/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:58:06,784 - INFO - Processed 2000/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:58:08,082 - INFO - Processed 2100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:58:09,430 - INFO - Processed 2200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:58:10,838 - INFO - Processed 2300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:58:12,171 - INFO - Processed 2400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:58:13,536 - INFO - Processed 2500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:58:14,924 - INFO - Processed 2600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 11:58:15,597 - INFO - Releasing pipeline resources...
+2026-05-23 11:58:15,608 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-23 11:58:15,608 - INFO - Pipeline resources released.
+2026-05-23 11:58:15,608 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-23 11:58:16,741 - INFO - ==================================================
+2026-05-23 11:58:16,741 - INFO -   FINAL PIPELINE METRICS: STANDARD
+2026-05-23 11:58:16,741 - INFO - ==================================================
+2026-05-23 11:58:16,741 - INFO -   Average Pipeline Latency : 11.47 ms per frame (87.2 FPS)
+2026-05-23 11:58:16,741 - INFO - ==================================================
+2026-05-23 11:58:16,755 - INFO - 
+[Phase B] Running Pipeline Evaluation (adaptive with clahe)...
+2026-05-23 11:58:16,759 - INFO - Found 2654 images for evaluation.
+2026-05-23 11:58:16,759 - INFO - Evaluating ADAPTIVE SAHI (Pipeline dynamically chooses Standard vs SAHI based on bbox size)
+2026-05-23 11:58:16,759 - INFO - Auto-detected device: cuda:0
+2026-05-23 11:58:16,759 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26s_hit_uav_person2\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : clahe
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-23 11:58:16,759 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26s_hit_uav_person2\weights\best.pt
+2026-05-23 11:58:16,831 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-23 11:58:16,831 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-23 11:58:16,939 - INFO - GPU warmup complete.
+2026-05-23 11:58:16,939 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-23 11:58:16,939 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-23 11:58:28,913 - INFO - Processed 100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:58:40,339 - INFO - Processed 200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:58:52,573 - INFO - Processed 300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:59:03,726 - INFO - Processed 400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:59:15,219 - INFO - Processed 500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:59:26,157 - INFO - Processed 600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:59:37,338 - INFO - Processed 700/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:59:48,161 - INFO - Processed 800/2654 frames... Current pipeline mode: SAHI
+2026-05-23 11:59:58,493 - INFO - Processed 900/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:00:08,435 - INFO - Processed 1000/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:00:18,440 - INFO - Processed 1100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:00:28,973 - INFO - Processed 1200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:00:39,464 - INFO - Processed 1300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:00:50,064 - INFO - Processed 1400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:01:00,830 - INFO - Processed 1500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:01:11,790 - INFO - Processed 1600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:01:22,810 - INFO - Processed 1700/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:01:33,819 - INFO - Processed 1800/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:01:44,149 - INFO - Processed 1900/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:01:54,824 - INFO - Processed 2000/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:02:05,240 - INFO - Processed 2100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:02:15,723 - INFO - Processed 2200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:02:27,159 - INFO - Processed 2300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:02:38,139 - INFO - Processed 2400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:02:49,311 - INFO - Processed 2500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:03:00,219 - INFO - Processed 2600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:03:06,127 - INFO - Releasing pipeline resources...
+2026-05-23 12:03:06,136 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-23 12:03:06,136 - INFO - Pipeline resources released.
+2026-05-23 12:03:06,136 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-23 12:03:07,329 - INFO - ==================================================
+2026-05-23 12:03:07,329 - INFO -   FINAL PIPELINE METRICS: ADAPTIVE
+2026-05-23 12:03:07,329 - INFO - ==================================================
+2026-05-23 12:03:07,329 - INFO -   Average Pipeline Latency : 107.61 ms per frame (9.3 FPS)
+2026-05-23 12:03:07,329 - INFO - ==================================================
+2026-05-23 12:03:07,344 - INFO - 
+==================================================
+2026-05-23 12:03:07,344 - INFO - EVALUATING MODEL: yolo26s_thermal_sar3
+2026-05-23 12:03:07,344 - INFO - ==================================================
+2026-05-23 12:03:07,344 - INFO - 
+[Phase A] Running Standard Model Validation (Oranges to Oranges)...
+2026-05-23 12:03:07,348 - INFO - Found 2654 images for evaluation.
+2026-05-23 12:03:07,349 - INFO - Evaluating STANDARD (No SAHI, No SR)
+2026-05-23 12:03:07,349 - INFO - Auto-detected device: cuda:0
+2026-05-23 12:03:07,349 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26s_thermal_sar3\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : realesrgan
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-23 12:03:07,349 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26s_thermal_sar3\weights\best.pt
+2026-05-23 12:03:07,439 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-23 12:03:07,439 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-23 12:03:07,565 - INFO - GPU warmup complete.
+2026-05-23 12:03:07,565 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-23 12:03:07,566 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-23 12:03:09,024 - INFO - Processed 100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:03:10,275 - INFO - Processed 200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:03:11,524 - INFO - Processed 300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:03:12,807 - INFO - Processed 400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:03:14,110 - INFO - Processed 500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:03:15,459 - INFO - Processed 600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:03:16,715 - INFO - Processed 700/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:03:18,014 - INFO - Processed 800/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:03:19,279 - INFO - Processed 900/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:03:20,471 - INFO - Processed 1000/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:03:21,663 - INFO - Processed 1100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:03:22,959 - INFO - Processed 1200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:03:24,128 - INFO - Processed 1300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:03:25,388 - INFO - Processed 1400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:03:26,597 - INFO - Processed 1500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:03:27,936 - INFO - Processed 1600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:03:29,203 - INFO - Processed 1700/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:03:30,441 - INFO - Processed 1800/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:03:31,729 - INFO - Processed 1900/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:03:33,147 - INFO - Processed 2000/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:03:34,396 - INFO - Processed 2100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:03:35,816 - INFO - Processed 2200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:03:37,045 - INFO - Processed 2300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:03:38,322 - INFO - Processed 2400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:03:39,556 - INFO - Processed 2500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:03:40,847 - INFO - Processed 2600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:03:41,540 - INFO - Releasing pipeline resources...
+2026-05-23 12:03:41,551 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-23 12:03:41,551 - INFO - Pipeline resources released.
+2026-05-23 12:03:41,552 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-23 12:03:42,560 - INFO - ==================================================
+2026-05-23 12:03:42,560 - INFO -   FINAL PIPELINE METRICS: STANDARD
+2026-05-23 12:03:42,560 - INFO - ==================================================
+2026-05-23 12:03:42,560 - INFO -   Average Pipeline Latency : 11.56 ms per frame (86.5 FPS)
+2026-05-23 12:03:42,560 - INFO - ==================================================
+2026-05-23 12:03:42,578 - INFO - 
+[Phase B] Running Pipeline Evaluation (adaptive with clahe)...
+2026-05-23 12:03:42,581 - INFO - Found 2654 images for evaluation.
+2026-05-23 12:03:42,582 - INFO - Evaluating ADAPTIVE SAHI (Pipeline dynamically chooses Standard vs SAHI based on bbox size)
+2026-05-23 12:03:42,582 - INFO - Auto-detected device: cuda:0
+2026-05-23 12:03:42,582 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26s_thermal_sar3\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : clahe
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-23 12:03:42,582 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26s_thermal_sar3\weights\best.pt
+2026-05-23 12:03:42,661 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-23 12:03:42,662 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-23 12:03:42,813 - INFO - GPU warmup complete.
+2026-05-23 12:03:42,813 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-23 12:03:42,813 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-23 12:03:53,649 - INFO - Processed 100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:04:00,294 - INFO - Processed 200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:04:12,420 - INFO - Processed 300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:04:23,996 - INFO - Processed 400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:04:35,153 - INFO - Processed 500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:04:46,396 - INFO - Processed 600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:04:57,446 - INFO - Processed 700/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:05:08,183 - INFO - Processed 800/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:05:18,231 - INFO - Processed 900/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:05:27,014 - INFO - Processed 1000/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:05:35,539 - INFO - Processed 1100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:05:45,799 - INFO - Processed 1200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:05:56,590 - INFO - Processed 1300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:06:06,874 - INFO - Processed 1400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:06:17,099 - INFO - Processed 1500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:06:27,065 - INFO - Processed 1600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:06:37,428 - INFO - Processed 1700/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:06:48,166 - INFO - Processed 1800/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:06:59,053 - INFO - Processed 1900/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:07:08,599 - INFO - Processed 2000/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:07:19,072 - INFO - Processed 2100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:07:29,545 - INFO - Processed 2200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:07:39,724 - INFO - Processed 2300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:07:49,345 - INFO - Processed 2400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:07:58,928 - INFO - Processed 2500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:08:08,799 - INFO - Processed 2600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:08:14,242 - INFO - Releasing pipeline resources...
+2026-05-23 12:08:14,254 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-23 12:08:14,254 - INFO - Pipeline resources released.
+2026-05-23 12:08:14,254 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-23 12:08:15,446 - INFO - ==================================================
+2026-05-23 12:08:15,446 - INFO -   FINAL PIPELINE METRICS: ADAPTIVE
+2026-05-23 12:08:15,446 - INFO - ==================================================
+2026-05-23 12:08:15,446 - INFO -   Average Pipeline Latency : 100.93 ms per frame (9.9 FPS)
+2026-05-23 12:08:15,446 - INFO - ==================================================
+2026-05-23 12:08:15,457 - INFO - 
+==================================================
+2026-05-23 12:08:15,457 - INFO - EVALUATING MODEL: yolo26s_thermal_sar4
+2026-05-23 12:08:15,457 - INFO - ==================================================
+2026-05-23 12:08:15,457 - INFO - 
+[Phase A] Running Standard Model Validation (Oranges to Oranges)...
+2026-05-23 12:08:15,461 - INFO - Found 2654 images for evaluation.
+2026-05-23 12:08:15,461 - INFO - Evaluating STANDARD (No SAHI, No SR)
+2026-05-23 12:08:15,461 - INFO - Auto-detected device: cuda:0
+2026-05-23 12:08:15,462 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26s_thermal_sar4\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : realesrgan
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-23 12:08:15,462 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26s_thermal_sar4\weights\best.pt
+2026-05-23 12:08:15,520 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-23 12:08:15,520 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-23 12:08:15,605 - INFO - GPU warmup complete.
+2026-05-23 12:08:15,606 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-23 12:08:15,606 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-23 12:08:17,082 - INFO - Processed 100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:08:18,265 - INFO - Processed 200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:08:19,461 - INFO - Processed 300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:08:20,757 - INFO - Processed 400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:08:21,976 - INFO - Processed 500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:08:23,339 - INFO - Processed 600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:08:24,627 - INFO - Processed 700/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:08:25,883 - INFO - Processed 800/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:08:27,133 - INFO - Processed 900/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:08:28,330 - INFO - Processed 1000/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:08:29,514 - INFO - Processed 1100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:08:30,798 - INFO - Processed 1200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:08:31,955 - INFO - Processed 1300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:08:33,241 - INFO - Processed 1400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:08:34,459 - INFO - Processed 1500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:08:35,780 - INFO - Processed 1600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:08:36,929 - INFO - Processed 1700/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:08:38,139 - INFO - Processed 1800/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:08:39,273 - INFO - Processed 1900/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:08:40,471 - INFO - Processed 2000/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:08:41,731 - INFO - Processed 2100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:08:42,883 - INFO - Processed 2200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:08:44,044 - INFO - Processed 2300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:08:45,117 - INFO - Processed 2400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:08:46,194 - INFO - Processed 2500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:08:47,386 - INFO - Processed 2600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:08:48,033 - INFO - Releasing pipeline resources...
+2026-05-23 12:08:48,045 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-23 12:08:48,045 - INFO - Pipeline resources released.
+2026-05-23 12:08:48,045 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-23 12:08:48,949 - INFO - ==================================================
+2026-05-23 12:08:48,949 - INFO -   FINAL PIPELINE METRICS: STANDARD
+2026-05-23 12:08:48,950 - INFO - ==================================================
+2026-05-23 12:08:48,950 - INFO -   Average Pipeline Latency : 11.02 ms per frame (90.8 FPS)
+2026-05-23 12:08:48,950 - INFO - ==================================================
+2026-05-23 12:08:48,957 - INFO - 
+[Phase B] Running Pipeline Evaluation (adaptive with clahe)...
+2026-05-23 12:08:48,963 - INFO - Found 2654 images for evaluation.
+2026-05-23 12:08:48,963 - INFO - Evaluating ADAPTIVE SAHI (Pipeline dynamically chooses Standard vs SAHI based on bbox size)
+2026-05-23 12:08:48,963 - INFO - Auto-detected device: cuda:0
+2026-05-23 12:08:48,963 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26s_thermal_sar4\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : clahe
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-23 12:08:48,963 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26s_thermal_sar4\weights\best.pt
+2026-05-23 12:08:49,035 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-23 12:08:49,036 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-23 12:08:49,199 - INFO - GPU warmup complete.
+2026-05-23 12:08:49,200 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-23 12:08:49,200 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-23 12:09:00,025 - INFO - Processed 100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:09:08,360 - INFO - Processed 200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:09:19,096 - INFO - Processed 300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:09:29,659 - INFO - Processed 400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:09:40,768 - INFO - Processed 500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:09:51,409 - INFO - Processed 600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:10:02,174 - INFO - Processed 700/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:10:12,968 - INFO - Processed 800/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:10:23,563 - INFO - Processed 900/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:10:30,905 - INFO - Processed 1000/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:10:37,108 - INFO - Processed 1100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:10:45,988 - INFO - Processed 1200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:10:56,857 - INFO - Processed 1300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:11:08,232 - INFO - Processed 1400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:11:19,334 - INFO - Processed 1500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:11:30,471 - INFO - Processed 1600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:11:40,774 - INFO - Processed 1700/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:11:51,058 - INFO - Processed 1800/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:12:02,117 - INFO - Processed 1900/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:12:10,100 - INFO - Processed 2000/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:12:20,482 - INFO - Processed 2100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:12:30,433 - INFO - Processed 2200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:12:40,466 - INFO - Processed 2300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:12:50,998 - INFO - Processed 2400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:13:01,353 - INFO - Processed 2500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:13:11,957 - INFO - Processed 2600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:13:17,482 - INFO - Releasing pipeline resources...
+2026-05-23 12:13:17,493 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-23 12:13:17,493 - INFO - Pipeline resources released.
+2026-05-23 12:13:17,493 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-23 12:13:18,401 - INFO - ==================================================
+2026-05-23 12:13:18,401 - INFO -   FINAL PIPELINE METRICS: ADAPTIVE
+2026-05-23 12:13:18,401 - INFO - ==================================================
+2026-05-23 12:13:18,401 - INFO -   Average Pipeline Latency : 99.79 ms per frame (10.0 FPS)
+2026-05-23 12:13:18,401 - INFO - ==================================================
+2026-05-23 12:13:18,416 - INFO - 
+==================================================
+2026-05-23 12:13:18,416 - INFO - EVALUATING MODEL: yolo26s_thermal_sar_3datasets2
+2026-05-23 12:13:18,416 - INFO - ==================================================
+2026-05-23 12:13:18,416 - INFO - 
+[Phase A] Running Standard Model Validation (Oranges to Oranges)...
+2026-05-23 12:13:18,421 - INFO - Found 2654 images for evaluation.
+2026-05-23 12:13:18,421 - INFO - Evaluating STANDARD (No SAHI, No SR)
+2026-05-23 12:13:18,421 - INFO - Auto-detected device: cuda:0
+2026-05-23 12:13:18,421 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26s_thermal_sar_3datasets2\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : realesrgan
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-23 12:13:18,421 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26s_thermal_sar_3datasets2\weights\best.pt
+2026-05-23 12:13:18,498 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-23 12:13:18,498 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-23 12:13:18,659 - INFO - GPU warmup complete.
+2026-05-23 12:13:18,659 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-23 12:13:18,659 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-23 12:13:20,021 - INFO - Processed 100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:13:21,174 - INFO - Processed 200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:13:22,374 - INFO - Processed 300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:13:23,518 - INFO - Processed 400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:13:24,744 - INFO - Processed 500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:13:26,035 - INFO - Processed 600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:13:27,343 - INFO - Processed 700/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:13:28,582 - INFO - Processed 800/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:13:29,786 - INFO - Processed 900/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:13:30,956 - INFO - Processed 1000/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:13:32,216 - INFO - Processed 1100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:13:33,445 - INFO - Processed 1200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:13:34,699 - INFO - Processed 1300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:13:35,889 - INFO - Processed 1400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:13:37,168 - INFO - Processed 1500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:13:38,349 - INFO - Processed 1600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:13:39,484 - INFO - Processed 1700/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:13:40,569 - INFO - Processed 1800/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:13:41,700 - INFO - Processed 1900/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:13:42,768 - INFO - Processed 2000/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:13:43,884 - INFO - Processed 2100/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:13:44,981 - INFO - Processed 2200/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:13:46,072 - INFO - Processed 2300/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:13:47,229 - INFO - Processed 2400/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:13:48,394 - INFO - Processed 2500/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:13:49,515 - INFO - Processed 2600/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:13:50,148 - INFO - Releasing pipeline resources...
+2026-05-23 12:13:50,159 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-23 12:13:50,160 - INFO - Pipeline resources released.
+2026-05-23 12:13:50,160 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-23 12:13:51,006 - INFO - ==================================================
+2026-05-23 12:13:51,006 - INFO -   FINAL PIPELINE METRICS: STANDARD
+2026-05-23 12:13:51,006 - INFO - ==================================================
+2026-05-23 12:13:51,006 - INFO -   Average Pipeline Latency : 10.71 ms per frame (93.4 FPS)
+2026-05-23 12:13:51,006 - INFO - ==================================================
+2026-05-23 12:13:51,017 - INFO - 
+[Phase B] Running Pipeline Evaluation (adaptive with clahe)...
+2026-05-23 12:13:51,021 - INFO - Found 2654 images for evaluation.
+2026-05-23 12:13:51,021 - INFO - Evaluating ADAPTIVE SAHI (Pipeline dynamically chooses Standard vs SAHI based on bbox size)
+2026-05-23 12:13:51,021 - INFO - Auto-detected device: cuda:0
+2026-05-23 12:13:51,022 - INFO - 
+============================================================
+ THERMAL SAR PIPELINE — ACTIVE CONFIGURATION
+============================================================
+  Device             : cuda:0
+  Model              : runs/detect\yolo26s_thermal_sar_3datasets2\weights\best.pt
+  FP16               : True
+  Input Resolution   : 640×512
+  Confidence Thresh  : 0.05
+  SAHI Trigger Size  : 32 px
+  SAHI Slice Size    : 320×256
+  SAHI Postprocess   : NMM (IOS @ 0.5)
+  Target Classes     : (0,) (Person: 0)
+  Enhancer Type      : clahe
+  SR Auto-Enhance    : False (trigger < 20 px)
+  Enhancer Scale     : ×2
+============================================================
+2026-05-23 12:13:51,022 - INFO - Initializing SAHI AutoDetectionModel from: runs/detect\yolo26s_thermal_sar_3datasets2\weights\best.pt
+2026-05-23 12:13:51,094 - INFO - SAHI model ready — slice=320x256, postprocess=NMM(IOS@0.50)
+2026-05-23 12:13:51,095 - INFO - Warming up GPU with 5 dummy frames...
+2026-05-23 12:13:51,247 - INFO - GPU warmup complete.
+2026-05-23 12:13:51,247 - INFO - Pipeline initialization complete [Autonomous Mode: False]
+2026-05-23 12:13:51,247 - INFO - Pipeline Initialized. Starting Inference...
+2026-05-23 12:14:01,789 - INFO - Processed 100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:14:11,829 - INFO - Processed 200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:14:23,127 - INFO - Processed 300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:14:34,018 - INFO - Processed 400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:14:44,551 - INFO - Processed 500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:14:55,362 - INFO - Processed 600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:15:06,293 - INFO - Processed 700/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:15:16,951 - INFO - Processed 800/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:15:27,065 - INFO - Processed 900/2654 frames... Current pipeline mode: STANDARD
+2026-05-23 12:15:34,678 - INFO - Processed 1000/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:15:44,350 - INFO - Processed 1100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:15:55,077 - INFO - Processed 1200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:16:05,680 - INFO - Processed 1300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:16:17,008 - INFO - Processed 1400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:16:28,382 - INFO - Processed 1500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:16:39,806 - INFO - Processed 1600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:16:50,541 - INFO - Processed 1700/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:17:01,722 - INFO - Processed 1800/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:17:12,820 - INFO - Processed 1900/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:17:21,459 - INFO - Processed 2000/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:17:31,916 - INFO - Processed 2100/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:17:42,269 - INFO - Processed 2200/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:17:52,116 - INFO - Processed 2300/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:18:02,625 - INFO - Processed 2400/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:18:12,544 - INFO - Processed 2500/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:18:22,586 - INFO - Processed 2600/2654 frames... Current pipeline mode: SAHI
+2026-05-23 12:18:28,244 - INFO - Releasing pipeline resources...
+2026-05-23 12:18:28,255 - INFO - Analysis data exported to: C:\Users\manta\Documents\master-projects\sof-aug-thermal\search_rescue_metrics.csv
+2026-05-23 12:18:28,255 - INFO - Pipeline resources released.
+2026-05-23 12:18:28,255 - INFO - Inference complete. Calculating COCO metrics...
+2026-05-23 12:18:29,463 - INFO - ==================================================
+2026-05-23 12:18:29,463 - INFO -   FINAL PIPELINE METRICS: ADAPTIVE
+2026-05-23 12:18:29,463 - INFO - ==================================================
+2026-05-23 12:18:29,463 - INFO -   Average Pipeline Latency : 103.09 ms per frame (9.7 FPS)
+2026-05-23 12:18:29,463 - INFO - ==================================================
+2026-05-23 12:18:29,481 - INFO - 
+######################################################################
+2026-05-23 12:18:29,482 - INFO - FINAL COMPARISON
+2026-05-23 12:18:29,482 - INFO - ######################################################################
+2026-05-23 12:18:29,488 - INFO - 
+                                 Model        Dataset Pipeline Mode Enhancer Type Model Recall Model mAP50 Model AP_small Model AR_small Pipeline Recall Pipeline mAP50 Pipeline AP_small Pipeline AR_small Pipeline Latency (ms) Pipeline Boost (Recall) Pipeline Boost (mAP50) Pipeline Boost (AP_small)
+                  rtdetr_l_thermal_sar master_thermal      adaptive          none        0.344       0.456          0.158          0.339           0.294          0.406             0.133             0.292                363.40                  -0.050                 -0.049                    -0.026
+                 rtdetr_l_thermal_sar2 master_thermal      adaptive          none        0.400       0.600          0.304          0.402           0.348          0.451             0.243             0.351                311.97                  -0.052                 -0.149                    -0.061
+                 rtdetr_l_thermal_sar3 master_thermal      adaptive          none        0.313       0.451          0.175          0.306           0.298          0.481             0.171             0.294                346.00                  -0.015                  0.030                    -0.004
+                 rtdetr_l_thermal_sar4 master_thermal      adaptive          none        0.408       0.432          0.248          0.403           0.126          0.029             0.056             0.123                435.84                  -0.282                 -0.403                    -0.193
+          yolo26n_thermal_highres_1024 master_thermal      adaptive          none        0.337       0.475          0.291          0.336           0.386          0.536             0.314             0.387                123.21                   0.049                  0.061                     0.023
+yolo26n_thermal_highres_1024_adjusted2 master_thermal      adaptive          none        0.394       0.564          0.325          0.389           0.410          0.587             0.329             0.407                125.58                   0.016                  0.022                     0.004
+                   yolo26n_thermal_sar master_thermal      adaptive          none        0.284       0.398          0.250          0.291           0.341          0.480             0.286             0.352                 98.28                   0.058                  0.081                     0.036
+                  yolo26n_thermal_sar2 master_thermal      adaptive          none        0.292       0.420          0.236          0.288           0.352          0.509             0.291             0.353                 99.85                   0.060                  0.089                     0.055
+               yolo26s_hit_uav_person2 master_thermal      adaptive          none        0.159       0.188          0.080          0.169           0.208          0.276             0.116             0.221                107.61                   0.049                  0.088                     0.036
+                  yolo26s_thermal_sar3 master_thermal      adaptive          none        0.266       0.404          0.196          0.266           0.285          0.474             0.203             0.287                100.93                   0.019                  0.070                     0.007
+                  yolo26s_thermal_sar4 master_thermal      adaptive          none        0.289       0.399          0.234          0.291           0.348          0.463             0.269             0.352                 99.79                   0.059                  0.063                     0.035
+        yolo26s_thermal_sar_3datasets2 master_thermal      adaptive          none        0.401       0.556          0.329          0.403           0.430          0.565             0.331             0.434                103.09                   0.029                  0.010                     0.002
+2026-05-23 12:18:29,501 - INFO - 
+ Results saved to: final_benchmark_report_adaptive_none_20260523_102356.csv
+2026-05-23 12:18:29,501 - INFO -  Log saved to: pipeline_benchmark_adaptive_none_20260523_102356.log

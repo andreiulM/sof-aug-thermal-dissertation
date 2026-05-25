@@ -289,3 +289,20 @@ An evaluation run has been started on the Jetson AGX Orin to benchmark the raw a
 sudo ./venv/bin/python3 -m jetson_pipeline.evaluate_engine --dataset wisard_dataset --mode adaptive
 ```
 This evaluation will establish the baseline slicing performance (speed and accuracy) to compare directly against the super-resolution variants on hardware.
+
+---
+
+## 11. Evaluation Methodology Correction and SR Domain Shift Analysis (2026-05-24)
+
+### 11.1 Correction of Evaluation Methodology
+Prior benchmark data (e.g., from 2026-05-22) indicated an anomalous increase in pipeline mAP50 (from ~0.60 to ~0.90+) when utilizing Super Resolution (SR) enhancers. A subsequent code audit revealed this was an artifact of misaligned evaluation parameters rather than a true performance increase. 
+
+* **Previous State**: Phase A (Model Baseline) was evaluated using `evaluate_model.py` with Ultralytics default confidence thresholds (e.g., `conf=0.001` for mAP calculation). Phase B (Pipeline) was evaluated via `evaluate_pipeline.py` using custom confidence thresholds (`conf=0.05`) and active temporal features (tracking/autonomy), creating an invalid comparison baseline.
+* **Corrected State**: Both Phase A and Phase B are now evaluated synchronously through `run_pipeline_eval()` within `pipeline_benchmark.py`. This ensures identical PyCOCOtools parameters (`conf=0.05`, `iou=0.45`), identical preprocessing logic, and disabled temporal autonomy features.
+
+### 11.2 Empirical Impact of Super Resolution and CLAHE on Thermal Detection
+With the evaluation methodology normalized, the corrected benchmarks demonstrate that SR models and contrast enhancers degrade model precision in the thermal domain. 
+
+* **Super Resolution (RealESRGAN, SwinIR)**: Pre-trained SR weights derived from optical datasets (e.g., DIV2K) introduce domain shift. When applied to single-channel thermal IR imagery, these models hallucinate optical-style textures and high-frequency noise. The YOLO models, trained exclusively on thermal signatures, fail to generalize over these artifacts, resulting in a decrease in mAP50 (e.g., -0.20 to -0.40).
+* **CLAHE**: While effective for optical shadows, local contrast enhancement amplifies background thermal noise and disrupts the smooth thermal diffusion gradients that characterize human signatures in IR. This similarly decreases mAP50.
+* **Conclusion**: The `force_sahi` pipeline configuration without any enhancers (`Enhancer Type: none`) is the optimal configuration. It maintains a positive recall and mAP50 delta via image slicing without incurring the severe metric degradation caused by domain-shifted SR networks.

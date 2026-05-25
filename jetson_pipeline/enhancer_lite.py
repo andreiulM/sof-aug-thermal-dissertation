@@ -49,22 +49,18 @@ class EnhancerLite:
     # ------------------------------------------------------------------
 
     def _init_swinir(self):
-        """Load SwinIR-Light model. Falls back to bicubic on any failure."""
+        """Load SwinIR-Light model. Raises FileNotFoundError on missing weights."""
         try:
             import torch
             from jetson_pipeline.swinir_arch import build_swinir_light_x2
 
             weight_path = os.path.join("weights", "swinir_realsr_x2.pth")
             if not os.path.exists(weight_path):
-                logger.warning(
-                    "SwinIR weights not found at '%s'. "
-                    "Falling back to bicubic. "
-                    "Download: https://github.com/JingyunLiang/SwinIR/releases "
-                    "(002_lightweightSR_DIV2K_s64w8_SwinIR-S_x2.pth)",
-                    weight_path,
+                raise FileNotFoundError(
+                    f"SwinIR weights not found at '{weight_path}'. "
+                    "Download from: https://github.com/JingyunLiang/SwinIR/releases "
+                    "(002_lightweightSR_DIV2K_s64w8_SwinIR-S_x2.pth)"
                 )
-                self.method = "bicubic"
-                return
 
             device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
             model = build_swinir_light_x2()
@@ -98,14 +94,13 @@ class EnhancerLite:
             )
 
         except Exception as exc:  # pylint: disable=broad-except
-            logger.warning(
-                "EnhancerLite: SwinIR init failed (%s). Falling back to bicubic.", exc
+            logger.error(
+                "EnhancerLite: SwinIR init failed: %s", exc
             )
-            self.method = "bicubic"
-            self._swinir = None
+            raise
 
     def _init_dnn(self):
-        """Load OpenCV DNN SuperRes (ESPCN)."""
+        """Load OpenCV DNN SuperRes (ESPCN). Raises FileNotFoundError on missing weights."""
         try:
             from cv2 import dnn_superres  # type: ignore
 
@@ -116,17 +111,15 @@ class EnhancerLite:
                 self.sr.setModel("espcn", self.scale)
                 logger.info("EnhancerLite: OpenCV DNN SuperRes (ESPCN x2)")
             else:
-                logger.warning(
-                    "EnhancerLite: DNN model '%s' not found. Falling back to bicubic.",
-                    model_path,
+                raise FileNotFoundError(
+                    f"DNN ESPCN model weights not found at '{model_path}'. "
+                    "Please download them and place them in the weights/ folder."
                 )
-                self.method = "bicubic"
-        except (ImportError, AttributeError):
-            logger.warning(
-                "EnhancerLite: opencv-contrib-python (dnn_superres) not available. "
-                "Falling back to bicubic."
+        except (ImportError, AttributeError) as exc:
+            logger.error(
+                "EnhancerLite: opencv-contrib-python (dnn_superres) not available: %s", exc
             )
-            self.method = "bicubic"
+            raise
 
     # ------------------------------------------------------------------
     # Inference

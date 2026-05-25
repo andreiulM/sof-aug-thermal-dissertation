@@ -169,7 +169,7 @@ def main() -> None:
                                 output_path=f"enhanced_frame_{frame_idx:04d}.png",
                             )
                             logger.info(
-                                "Enhancement complete: %dx%d → %dx%d in %.1f ms",
+                                "Enhancement complete: %dx%d -> %dx%d in %.1f ms",
                                 frame.shape[1], frame.shape[0],
                                 enhanced.shape[1], enhanced.shape[0],
                                 enh_latency,
@@ -199,7 +199,7 @@ def main() -> None:
                         output_path="demo_enhanced_frame.png",
                     )
                     logger.info(
-                        "Demo enhancement: %dx%d → %dx%d in %.1f ms",
+                        "Demo enhancement: %dx%d -> %dx%d in %.1f ms",
                         last_frame.shape[1], last_frame.shape[0],
                         enhanced.shape[1], enhanced.shape[0],
                         enh_latency,

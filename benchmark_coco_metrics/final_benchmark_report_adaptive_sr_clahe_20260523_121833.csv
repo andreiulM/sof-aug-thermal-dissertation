@@ -1,0 +1,13 @@
+Model,Dataset,Pipeline Mode,Enhancer Type,Model Recall,Model mAP50,Model AP_small,Model AR_small,Pipeline Recall,Pipeline mAP50,Pipeline AP_small,Pipeline AR_small,Pipeline Latency (ms),Pipeline Boost (Recall),Pipeline Boost (mAP50),Pipeline Boost (AP_small)
+yolo26s_thermal_sar_3datasets2,master_thermal,adaptive_sr,clahe,0.401,0.556,0.329,0.403,0.285,0.355,0.189,0.290,194.75,-0.115,-0.200,-0.141
+yolo26n_thermal_highres_1024_adjusted2,master_thermal,adaptive_sr,clahe,0.394,0.564,0.325,0.389,0.274,0.398,0.190,0.265,215.14,-0.119,-0.166,-0.135
+yolo26n_thermal_sar2,master_thermal,adaptive_sr,clahe,0.292,0.420,0.236,0.288,0.268,0.389,0.211,0.267,174.58,-0.024,-0.030,-0.025
+yolo26n_thermal_sar,master_thermal,adaptive_sr,clahe,0.284,0.398,0.250,0.291,0.263,0.389,0.209,0.270,169.93,-0.020,-0.010,-0.042
+yolo26n_thermal_highres_1024,master_thermal,adaptive_sr,clahe,0.337,0.475,0.291,0.336,0.256,0.377,0.201,0.254,219.42,-0.081,-0.099,-0.090
+rtdetr_l_thermal_sar2,master_thermal,adaptive_sr,clahe,0.400,0.600,0.304,0.402,0.246,0.279,0.114,0.253,728.18,-0.154,-0.321,-0.190
+rtdetr_l_thermal_sar3,master_thermal,adaptive_sr,clahe,0.313,0.451,0.175,0.306,0.236,0.302,0.088,0.231,860.05,-0.077,-0.149,-0.087
+rtdetr_l_thermal_sar,master_thermal,adaptive_sr,clahe,0.344,0.456,0.158,0.339,0.224,0.261,0.066,0.221,867.94,-0.120,-0.195,-0.092
+yolo26s_thermal_sar4,master_thermal,adaptive_sr,clahe,0.289,0.399,0.234,0.291,0.219,0.300,0.162,0.223,182.95,-0.071,-0.100,-0.072
+yolo26s_thermal_sar3,master_thermal,adaptive_sr,clahe,0.266,0.404,0.196,0.266,0.169,0.293,0.102,0.169,185.00,-0.097,-0.111,-0.093
+rtdetr_l_thermal_sar4,master_thermal,adaptive_sr,clahe,0.408,0.432,0.248,0.403,0.118,0.022,0.036,0.118,1011.58,-0.290,-0.410,-0.212
+yolo26s_hit_uav_person2,master_thermal,adaptive_sr,clahe,0.159,0.188,0.080,0.169,0.106,0.123,0.047,0.112,204.97,-0.053,-0.065,-0.033

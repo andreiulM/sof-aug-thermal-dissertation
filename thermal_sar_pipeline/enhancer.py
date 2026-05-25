@@ -216,7 +216,7 @@ class FrameEnhancer:
             latency_ms = (time.perf_counter() - t0) * 1000.0
 
         logger.info(
-            "Real-ESRGAN enhanced: %dx%d → %dx%d in %.1f ms",
+            "Real-ESRGAN enhanced: %dx%d -> %dx%d in %.1f ms",
             frame_bgr.shape[1], frame_bgr.shape[0],
             enhanced.shape[1], enhanced.shape[0],
             latency_ms,
@@ -253,7 +253,7 @@ class FrameEnhancer:
         enhanced = cv2.cvtColor(out_np, cv2.COLOR_RGB2BGR)
 
         logger.info(
-            "SwinIR enhanced: %dx%d → %dx%d in %.1f ms",
+            "SwinIR enhanced: %dx%d -> %dx%d in %.1f ms",
             frame.shape[1], frame.shape[0],
             enhanced.shape[1], enhanced.shape[0],
             latency_ms,
