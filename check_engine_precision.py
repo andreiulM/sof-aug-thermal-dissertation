@@ -2,6 +2,7 @@ import tensorrt as trt
 import argparse
 import json
 import os
+import torch
 
 def check_engine(engine_path):
     if not os.path.exists(engine_path):
@@ -9,6 +10,10 @@ def check_engine(engine_path):
         return
 
     print(f"Loading TensorRT Engine: {engine_path}")
+    
+    # Initialize CUDA context to prevent segmentation faults during deserialization
+    if torch.cuda.is_available():
+        _ = torch.zeros(1).cuda()
     
     # Initialize TensorRT logger
     trt_logger = trt.Logger(trt.Logger.WARNING)
