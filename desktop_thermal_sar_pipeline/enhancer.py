@@ -17,7 +17,7 @@ try:
 except ImportError:
     pass
 
-from thermal_sar_pipeline.config import PipelineConfig
+from desktop_thermal_sar_pipeline.config import PipelineConfig
 
 logger = logging.getLogger(__name__)
 
@@ -120,6 +120,7 @@ class FrameEnhancer:
 
         model_filename = "swinir_realsr_x2.pth"
         search_paths = [
+            Path("weights") / "swinir_thermal_e260.pth",
             Path("weights") / model_filename,
             Path("weights") / "002_lightweightSR_DIV2K_s64w8_SwinIR-S_x2.pth",
         ]

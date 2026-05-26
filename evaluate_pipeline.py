@@ -9,8 +9,8 @@ import numpy as np
 from pycocotools.coco import COCO
 from pycocotools.cocoeval import COCOeval
 
-from thermal_sar_pipeline.config import PipelineConfig
-from thermal_sar_pipeline.pipeline import ThermalSARPipeline
+from desktop_thermal_sar_pipeline.config import PipelineConfig
+from desktop_thermal_sar_pipeline.pipeline import ThermalSARPipeline
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"

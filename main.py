@@ -9,8 +9,8 @@ from typing import Optional
 import cv2
 import numpy as np
 
-from thermal_sar_pipeline.config import PipelineConfig
-from thermal_sar_pipeline.pipeline import ThermalSARPipeline
+from desktop_thermal_sar_pipeline.config import PipelineConfig
+from desktop_thermal_sar_pipeline.pipeline import ThermalSARPipeline
 
 
 def create_video_source(

@@ -5,8 +5,8 @@ from typing import List, Optional, Tuple, Dict
 
 import cv2
 import numpy as np
-from thermal_sar_pipeline.config import PipelineConfig
-from thermal_sar_pipeline.detector import Detection
+from desktop_thermal_sar_pipeline.config import PipelineConfig
+from desktop_thermal_sar_pipeline.detector import Detection
 
 logger = logging.getLogger(__name__)
 

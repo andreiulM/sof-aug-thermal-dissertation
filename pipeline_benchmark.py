@@ -17,7 +17,8 @@ def run_comprehensive_benchmark(pipeline_mode: str, enhancer_type: str, max_imag
     
     # Clean name for files
     enh_label = enhancer_type if pipeline_mode == "adaptive_sr" else "none"
-    log_file = f"pipeline_benchmark_{pipeline_mode}_{enh_label}_{timestamp}.log"
+    os.makedirs("logs", exist_ok=True)
+    log_file = os.path.join("logs", f"pipeline_benchmark_{pipeline_mode}_{enh_label}_{timestamp}.log")
     
     # Configure logging
     logging.basicConfig(
@@ -48,7 +49,7 @@ def run_comprehensive_benchmark(pipeline_mode: str, enhancer_type: str, max_imag
         logger.info("=" * 50)
 
         try:
-            logger.info(f"\n[Phase A] Running Standard Model Validation (Oranges to Oranges)...")
+            logger.info(f"\n[Phase A] Running Standard Model Validation...")
             model_metrics = run_pipeline_eval(
                 dataset_path=DATASET_PATH,
                 model_path=model_path,

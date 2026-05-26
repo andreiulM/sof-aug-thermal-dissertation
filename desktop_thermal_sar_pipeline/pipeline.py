@@ -7,12 +7,12 @@ from typing import List, Optional, Tuple
 import cv2
 import numpy as np
 
-from thermal_sar_pipeline.config import PipelineConfig
-from thermal_sar_pipeline.detector import Detection
-from thermal_sar_pipeline.sahi_processor import SAHIProcessor
-from thermal_sar_pipeline.enhancer import FrameEnhancer
-from thermal_sar_pipeline.metrics import CUDATimer, FrameMetrics, MetricsTracker
-from thermal_sar_pipeline.autonomy import SceneAutonomyManager
+from desktop_thermal_sar_pipeline.config import PipelineConfig
+from desktop_thermal_sar_pipeline.detector import Detection
+from desktop_thermal_sar_pipeline.sahi_processor import SAHIProcessor
+from desktop_thermal_sar_pipeline.enhancer import FrameEnhancer
+from desktop_thermal_sar_pipeline.metrics import CUDATimer, FrameMetrics, MetricsTracker
+from desktop_thermal_sar_pipeline.autonomy import SceneAutonomyManager
 
 logger = logging.getLogger(__name__)
 
@@ -32,13 +32,12 @@ class PipelineResult:
 
 
 class ThermalSARPipeline:
+
     def __init__(self, config: Optional[PipelineConfig] = None) -> None:
         self.config = config or PipelineConfig()
-
         self._sahi: Optional[SAHIProcessor] = None
         self._enhancer: Optional[FrameEnhancer] = None
         self._metrics: Optional[MetricsTracker] = None
-
         self._frame_counter: int = 0
         self._is_initialized: bool = False
         self._sr_warned: bool = False
@@ -46,7 +45,6 @@ class ThermalSARPipeline:
 
     def initialize(self) -> None:
         logger.info("\n%s", self.config.summary())
-
         self._sahi = SAHIProcessor(self.config)
         self._sahi.initialize(self.config.model_path)
 
@@ -106,7 +104,7 @@ class ThermalSARPipeline:
         self._frame_counter += 1
         timer = CUDATimer(self.config.model_device)
         enhanced_frame = None
-        
+
         # Intermediate results for metric analysis
         dets_std_count = None
         dets_sahi_count = None
@@ -151,7 +149,7 @@ class ThermalSARPipeline:
             # Stage 4: Autonomous Adaptation
             if self.config.autonomy_enabled:
                 scene_status = self._autonomy.analyze_scene(frame_3ch)
-                
+
                 # Check for low contrast boost
                 if scene_status["low_contrast"] and mode != MODE_SR_SAHI:
                     try:
