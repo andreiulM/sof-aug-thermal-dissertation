@@ -1,0 +1,13 @@
+Model,Dataset,Pipeline Mode,Enhancer Type,Model Recall (AR),Model Recall@0.50,Model mAP@0.50,Model AP_small,Model AR_small,Pipeline Recall (AR),Pipeline Recall@0.50,Pipeline mAP@0.50,Pipeline AP_small,Pipeline AR_small,Pipeline Latency (ms),Pipeline Boost (Recall AR),Pipeline Boost (Recall@0.50),Pipeline Boost (mAP@0.50),Pipeline Boost (AP_small)
+yolo26s_thermal_sar_3datasets2,master_thermal,adaptive,none,0.401,0.608,0.556,0.329,0.403,0.430,0.668,0.565,0.331,0.434,102.91,0.029,0.060,0.010,0.002
+yolo26n_thermal_highres_1024_adjusted2,master_thermal,adaptive,none,0.394,0.603,0.564,0.325,0.389,0.410,0.655,0.587,0.329,0.407,120.73,0.016,0.052,0.022,0.004
+yolo26n_thermal_highres_1024,master_thermal,adaptive,none,0.337,0.497,0.475,0.291,0.336,0.386,0.589,0.536,0.314,0.387,122.68,0.049,0.093,0.061,0.023
+yolo26n_thermal_sar2,master_thermal,adaptive,none,0.292,0.453,0.420,0.236,0.288,0.352,0.553,0.509,0.291,0.353,94.92,0.060,0.100,0.089,0.055
+rtdetr_l_thermal_sar2,master_thermal,adaptive,none,0.400,0.719,0.600,0.304,0.402,0.348,0.687,0.451,0.243,0.351,308.00,-0.052,-0.032,-0.149,-0.061
+yolo26s_thermal_sar4,master_thermal,adaptive,none,0.289,0.451,0.399,0.234,0.291,0.348,0.552,0.463,0.269,0.352,101.43,0.059,0.101,0.063,0.035
+yolo26n_thermal_sar,master_thermal,adaptive,none,0.284,0.422,0.398,0.250,0.291,0.341,0.536,0.480,0.286,0.352,98.12,0.058,0.114,0.081,0.036
+rtdetr_l_thermal_sar3,master_thermal,adaptive,none,0.313,0.666,0.451,0.175,0.306,0.298,0.694,0.481,0.171,0.294,418.04,-0.015,0.028,0.030,-0.004
+rtdetr_l_thermal_sar,master_thermal,adaptive,none,0.344,0.731,0.456,0.158,0.339,0.294,0.700,0.406,0.133,0.292,415.15,-0.050,-0.030,-0.049,-0.026
+yolo26s_thermal_sar3,master_thermal,adaptive,none,0.266,0.496,0.404,0.196,0.266,0.285,0.598,0.474,0.203,0.287,95.24,0.019,0.103,0.070,0.007
+yolo26s_hit_uav_person2,master_thermal,adaptive,none,0.159,0.316,0.188,0.080,0.169,0.208,0.403,0.276,0.116,0.221,105.91,0.049,0.087,0.088,0.036
+rtdetr_l_thermal_sar4,master_thermal,adaptive,none,0.408,0.666,0.432,0.248,0.403,0.126,0.253,0.029,0.056,0.123,553.51,-0.282,-0.413,-0.403,-0.193
