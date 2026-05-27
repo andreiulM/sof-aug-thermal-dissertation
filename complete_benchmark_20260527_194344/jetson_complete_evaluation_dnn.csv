@@ -1,0 +1,13 @@
+Model,Pipeline Mode,Enhancer Type,Model Recall (AR),Model Recall@0.50,Model mAP@0.50,Pipeline Recall (AR),Pipeline Recall@0.50,Pipeline mAP@0.50,Pipeline Boost (Recall AR),Pipeline Boost (Recall@0.50),Pipeline Boost (mAP@0.50),Pipeline Latency (ms),Pipeline FPS,Pipeline avg_cpu_util,Pipeline avg_power_total,Pipeline avg_ram_util,Pipeline avg_temp_cpu,Pipeline avg_temp_gpu,Pipeline max_cpu_util,Pipeline max_power_total,Pipeline max_ram_util,Pipeline max_temp_cpu,Pipeline max_temp_gpu,Pipeline power_mode
+rtdetr_l_thermal_sar.engine,adaptive_sr,dnn,0.440,0.795,0.584,0.481,0.837,0.606,0.041,0.042,0.022,225.28,4.4,2.43,15.23,11.90,50.04,47.54,4.53,15.33,12.06,50.78,48.31,MODE_30W
+rtdetr_l_thermal_sar2.engine,adaptive_sr,dnn,0.407,0.721,0.604,0.448,0.772,0.611,0.041,0.051,0.007,350.97,2.8,2.41,14.88,13.83,50.26,47.64,4.49,15.33,13.99,51.12,48.44,MODE_30W
+yolo26n_thermal_highres_1024_adjusted2.engine,adaptive_sr,dnn,0.400,0.610,0.568,0.429,0.671,0.558,0.029,0.061,-0.010,451.67,2.2,2.49,12.60,13.82,48.24,44.82,4.71,13.21,13.96,49.38,45.72,MODE_30W
+yolo26s_thermal_sar_3datasets2.engine,adaptive_sr,dnn,0.401,0.620,0.557,0.426,0.659,0.491,0.025,0.039,-0.066,375.09,2.7,2.36,12.56,13.94,52.45,49.05,4.27,13.48,14.04,53.53,50.09,MODE_30W
+rtdetr_l_thermal_sar4.engine,adaptive_sr,dnn,0.403,0.661,0.423,0.417,0.686,0.440,0.014,0.025,0.017,144.74,6.9,2.22,15.85,13.87,50.44,48.05,4.03,15.98,13.95,51.22,48.78,MODE_30W
+yolo26n_thermal_highres_1024.engine,adaptive_sr,dnn,0.346,0.511,0.495,0.400,0.605,0.533,0.054,0.094,0.038,429.26,2.3,2.55,12.61,13.85,48.48,45.06,4.94,13.24,13.99,49.62,46.06,MODE_30W
+rtdetr_l_thermal_sar3.engine,adaptive_sr,dnn,0.325,0.680,0.459,0.390,0.768,0.531,0.065,0.088,0.072,224.41,4.5,2.15,15.27,13.86,50.55,48.05,3.91,15.33,13.98,51.03,48.62,MODE_30W
+yolo26n_thermal_sar2.engine,adaptive_sr,dnn,0.307,0.472,0.435,0.376,0.602,0.508,0.069,0.130,0.073,393.59,2.5,2.42,11.32,13.87,48.07,44.43,4.49,11.76,13.97,48.94,45.03,MODE_30W
+yolo26n_thermal_sar.engine,adaptive_sr,dnn,0.286,0.426,0.404,0.360,0.559,0.480,0.074,0.133,0.076,336.74,3.0,2.44,11.32,13.94,48.00,44.36,4.56,11.77,14.06,48.78,44.94,MODE_30W
+yolo26s_thermal_sar4.engine,adaptive_sr,dnn,0.285,0.438,0.389,0.346,0.541,0.409,0.061,0.103,0.020,385.63,2.6,2.35,12.53,13.93,50.89,47.45,4.28,13.33,14.04,51.91,48.38,MODE_30W
+yolo26s_thermal_sar3.engine,adaptive_sr,dnn,0.273,0.473,0.399,0.338,0.583,0.467,0.065,0.110,0.068,321.16,3.1,2.33,12.42,13.94,48.05,44.64,4.25,13.22,14.04,49.19,45.44,MODE_30W
+yolo26s_hit_uav_person2.engine,adaptive_sr,dnn,0.160,0.316,0.190,0.193,0.373,0.234,0.033,0.057,0.044,523.52,1.9,2.39,12.32,13.98,48.46,45.04,4.42,13.07,14.10,49.84,46.25,MODE_30W

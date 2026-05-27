@@ -1,0 +1,13 @@
+Model,Dataset,Pipeline Mode,Enhancer Type,Model Recall (AR),Model Recall@0.50,Model mAP@0.50,Model AP_small,Model AR_small,Pipeline Recall (AR),Pipeline Recall@0.50,Pipeline mAP@0.50,Pipeline AP_small,Pipeline AR_small,Pipeline Latency (ms),Pipeline Boost (Recall AR),Pipeline Boost (Recall@0.50),Pipeline Boost (mAP@0.50),Pipeline Boost (AP_small)
+yolo26s_thermal_sar_3datasets2,master_thermal,adaptive_sr,clahe,0.401,0.608,0.556,0.329,0.403,0.285,0.483,0.355,0.189,0.290,182.23,-0.115,-0.125,-0.200,-0.141
+yolo26n_thermal_highres_1024_adjusted2,master_thermal,adaptive_sr,clahe,0.394,0.603,0.564,0.325,0.389,0.274,0.492,0.398,0.190,0.265,187.68,-0.119,-0.112,-0.166,-0.135
+yolo26n_thermal_sar2,master_thermal,adaptive_sr,clahe,0.292,0.453,0.420,0.236,0.288,0.268,0.439,0.389,0.211,0.267,149.72,-0.024,-0.014,-0.030,-0.025
+yolo26n_thermal_sar,master_thermal,adaptive_sr,clahe,0.284,0.422,0.398,0.250,0.291,0.263,0.442,0.389,0.209,0.270,141.11,-0.020,0.020,-0.010,-0.042
+yolo26n_thermal_highres_1024,master_thermal,adaptive_sr,clahe,0.337,0.497,0.475,0.291,0.336,0.256,0.417,0.377,0.201,0.254,198.31,-0.081,-0.080,-0.099,-0.090
+rtdetr_l_thermal_sar2,master_thermal,adaptive_sr,clahe,0.400,0.719,0.600,0.304,0.402,0.246,0.571,0.279,0.114,0.253,594.44,-0.154,-0.148,-0.321,-0.190
+rtdetr_l_thermal_sar3,master_thermal,adaptive_sr,clahe,0.313,0.666,0.451,0.175,0.306,0.236,0.615,0.302,0.088,0.231,785.08,-0.077,-0.051,-0.149,-0.087
+rtdetr_l_thermal_sar,master_thermal,adaptive_sr,clahe,0.344,0.731,0.456,0.158,0.339,0.224,0.610,0.261,0.066,0.221,833.80,-0.120,-0.121,-0.195,-0.092
+yolo26s_thermal_sar4,master_thermal,adaptive_sr,clahe,0.289,0.451,0.399,0.234,0.291,0.219,0.366,0.300,0.162,0.223,159.24,-0.071,-0.085,-0.100,-0.072
+yolo26s_thermal_sar3,master_thermal,adaptive_sr,clahe,0.266,0.496,0.404,0.196,0.266,0.169,0.410,0.293,0.102,0.169,154.74,-0.097,-0.085,-0.111,-0.093
+rtdetr_l_thermal_sar4,master_thermal,adaptive_sr,clahe,0.408,0.666,0.432,0.248,0.403,0.118,0.252,0.022,0.036,0.118,867.14,-0.290,-0.414,-0.410,-0.212
+yolo26s_hit_uav_person2,master_thermal,adaptive_sr,clahe,0.159,0.316,0.188,0.080,0.169,0.106,0.223,0.123,0.047,0.112,172.95,-0.053,-0.093,-0.065,-0.033

@@ -1,0 +1,13 @@
+Model,Dataset,Pipeline Mode,Enhancer Type,Model Recall (AR),Model Recall@0.50,Model mAP@0.50,Model AP_small,Model AR_small,Pipeline Recall (AR),Pipeline Recall@0.50,Pipeline mAP@0.50,Pipeline AP_small,Pipeline AR_small,Pipeline Latency (ms),Pipeline Boost (Recall AR),Pipeline Boost (Recall@0.50),Pipeline Boost (mAP@0.50),Pipeline Boost (AP_small)
+yolo26s_thermal_sar_3datasets2,master_thermal,adaptive_sr,swinir,0.401,0.608,0.556,0.329,0.403,0.428,0.680,0.376,0.208,0.432,497.32,0.027,0.072,-0.180,-0.121
+yolo26n_thermal_highres_1024_adjusted2,master_thermal,adaptive_sr,swinir,0.394,0.603,0.564,0.325,0.389,0.427,0.684,0.470,0.265,0.426,555.86,0.033,0.081,-0.095,-0.060
+yolo26n_thermal_highres_1024,master_thermal,adaptive_sr,swinir,0.337,0.497,0.475,0.291,0.336,0.376,0.577,0.479,0.283,0.380,552.73,0.039,0.080,0.004,-0.008
+rtdetr_l_thermal_sar2,master_thermal,adaptive_sr,swinir,0.400,0.719,0.600,0.304,0.402,0.357,0.687,0.370,0.203,0.360,1443.80,-0.043,-0.033,-0.230,-0.101
+rtdetr_l_thermal_sar,master_thermal,adaptive_sr,swinir,0.344,0.731,0.456,0.158,0.339,0.354,0.770,0.304,0.107,0.355,1646.76,0.009,0.040,-0.152,-0.051
+yolo26n_thermal_sar,master_thermal,adaptive_sr,swinir,0.284,0.422,0.398,0.250,0.291,0.348,0.550,0.445,0.265,0.360,450.82,0.065,0.128,0.047,0.015
+yolo26s_thermal_sar4,master_thermal,adaptive_sr,swinir,0.289,0.451,0.399,0.234,0.291,0.344,0.544,0.345,0.202,0.349,454.04,0.055,0.093,-0.054,-0.032
+yolo26n_thermal_sar2,master_thermal,adaptive_sr,swinir,0.292,0.453,0.420,0.236,0.288,0.332,0.528,0.431,0.243,0.331,443.39,0.040,0.075,0.012,0.006
+rtdetr_l_thermal_sar3,master_thermal,adaptive_sr,swinir,0.313,0.666,0.451,0.175,0.306,0.322,0.717,0.421,0.153,0.319,1525.45,0.009,0.051,-0.030,-0.022
+yolo26s_thermal_sar3,master_thermal,adaptive_sr,swinir,0.266,0.496,0.404,0.196,0.266,0.296,0.586,0.401,0.183,0.298,455.80,0.030,0.091,-0.002,-0.013
+yolo26s_hit_uav_person2,master_thermal,adaptive_sr,swinir,0.159,0.316,0.188,0.080,0.169,0.173,0.345,0.174,0.072,0.184,529.49,0.014,0.029,-0.014,-0.009
+rtdetr_l_thermal_sar4,master_thermal,adaptive_sr,swinir,0.408,0.666,0.432,0.248,0.403,0.111,0.222,0.017,0.044,0.112,1612.13,-0.297,-0.444,-0.415,-0.205
