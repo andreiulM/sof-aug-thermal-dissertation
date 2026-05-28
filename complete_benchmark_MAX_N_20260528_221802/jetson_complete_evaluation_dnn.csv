@@ -1,0 +1,13 @@
+Model,Pipeline Mode,Enhancer Type,Model Recall (AR),Model Recall@0.50,Model mAP@0.50,Pipeline Recall (AR),Pipeline Recall@0.50,Pipeline mAP@0.50,Pipeline Boost (Recall AR),Pipeline Boost (Recall@0.50),Pipeline Boost (mAP@0.50),Pipeline Latency (ms),Pipeline FPS,Pipeline avg_cpu_util,Pipeline avg_power_total,Pipeline avg_ram_util,Pipeline avg_temp_cpu,Pipeline avg_temp_gpu,Pipeline max_cpu_util,Pipeline max_power_total,Pipeline max_ram_util,Pipeline max_temp_cpu,Pipeline max_temp_gpu,Pipeline power_mode
+rtdetr_l_thermal_sar.engine,adaptive_sr,dnn,0.440,0.795,0.584,0.481,0.837,0.606,0.041,0.042,0.022,97.91,10.2,4.09,32.99,4.47,58.71,57.97,4.98,34.02,4.62,59.69,59.09,MAXN
+rtdetr_l_thermal_sar2.engine,adaptive_sr,dnn,0.407,0.721,0.604,0.448,0.772,0.611,0.041,0.051,0.007,166.59,6.0,4.27,30.26,6.24,58.94,57.72,4.93,33.75,6.37,60.19,59.53,MAXN
+yolo26n_thermal_highres_1024_adjusted2.engine,adaptive_sr,dnn,0.400,0.610,0.568,0.429,0.671,0.558,0.029,0.061,-0.010,311.55,3.2,4.70,18.94,6.38,54.34,51.05,5.06,21.19,6.49,56.56,53.03,MAXN
+yolo26s_thermal_sar_3datasets2.engine,adaptive_sr,dnn,0.401,0.620,0.557,0.426,0.659,0.491,0.025,0.039,-0.066,247.44,4.0,4.52,19.10,6.53,54.37,51.14,4.64,21.30,6.63,56.91,53.88,MAXN
+rtdetr_l_thermal_sar4.engine,adaptive_sr,dnn,0.403,0.661,0.423,0.417,0.686,0.440,0.014,0.025,0.017,62.20,16.1,4.20,34.87,6.32,61.17,60.55,4.52,35.71,6.34,61.91,61.47,MAXN
+yolo26n_thermal_highres_1024.engine,adaptive_sr,dnn,0.346,0.511,0.495,0.400,0.605,0.533,0.054,0.094,0.038,294.51,3.4,4.69,18.94,6.40,54.12,50.82,5.25,20.71,6.52,56.25,52.72,MAXN
+rtdetr_l_thermal_sar3.engine,adaptive_sr,dnn,0.325,0.680,0.459,0.390,0.768,0.531,0.065,0.088,0.072,96.96,10.3,4.10,33.60,6.26,60.81,59.99,4.45,34.27,6.43,61.78,60.94,MAXN
+yolo26n_thermal_sar2.engine,adaptive_sr,dnn,0.307,0.472,0.435,0.376,0.602,0.508,0.069,0.130,0.073,281.76,3.5,4.66,16.19,6.47,52.84,49.13,4.90,17.12,6.57,55.56,51.69,MAXN
+yolo26n_thermal_sar.engine,adaptive_sr,dnn,0.286,0.426,0.404,0.360,0.559,0.480,0.074,0.133,0.076,241.81,4.1,4.68,16.28,6.47,52.96,49.24,4.96,17.61,6.57,55.31,51.62,MAXN
+yolo26s_thermal_sar4.engine,adaptive_sr,dnn,0.285,0.438,0.389,0.346,0.541,0.409,0.061,0.103,0.020,256.23,3.9,4.53,19.08,6.52,54.42,51.15,4.66,21.09,6.62,57.38,53.88,MAXN
+yolo26s_thermal_sar3.engine,adaptive_sr,dnn,0.273,0.473,0.399,0.338,0.583,0.467,0.065,0.110,0.068,212.85,4.7,4.52,19.31,6.50,54.76,51.56,4.65,21.50,6.60,57.06,54.53,MAXN
+yolo26s_hit_uav_person2.engine,adaptive_sr,dnn,0.160,0.316,0.190,0.193,0.373,0.234,0.033,0.057,0.044,355.41,2.8,4.62,18.75,6.46,54.06,50.72,4.83,20.33,6.58,56.22,53.75,MAXN
