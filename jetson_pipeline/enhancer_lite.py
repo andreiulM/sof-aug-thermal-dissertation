@@ -54,10 +54,20 @@ class EnhancerLite:
             import torch
             from jetson_pipeline.swinir_arch import build_swinir_light_x2
 
-            weight_path = os.path.join("weights", "swinir_realsr_x2.pth")
-            if not os.path.exists(weight_path):
+            search_paths = [
+                os.path.join("weights", "swinir_thermal_e260.pth"),
+                os.path.join("weights", "swinir_realsr_x2.pth"),
+                os.path.join("weights", "002_lightweightSR_DIV2K_s64w8_SwinIR-S_x2.pth")
+            ]
+            weight_path = None
+            for path in search_paths:
+                if os.path.exists(path):
+                    weight_path = path
+                    break
+
+            if not weight_path:
                 raise FileNotFoundError(
-                    f"SwinIR weights not found at '{weight_path}'. "
+                    "SwinIR weights not found locally in weights/ folder. "
                     "Download from: https://github.com/JingyunLiang/SwinIR/releases "
                     "(002_lightweightSR_DIV2K_s64w8_SwinIR-S_x2.pth)"
                 )
