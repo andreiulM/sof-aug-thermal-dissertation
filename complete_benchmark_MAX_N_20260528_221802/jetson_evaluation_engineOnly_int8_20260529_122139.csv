@@ -1,0 +1,4 @@
+avg_cpu_util,avg_latency_ms,avg_power_total,avg_ram_util,avg_temp_cpu,avg_temp_gpu,fps,mAP_50,mAP_50_95,max_cpu_util,max_power_total,max_ram_util,max_temp_cpu,max_temp_gpu,model_name,power_mode,recall,recall50
+3.97,20.98,30.18,10.64,50.63,49.33,47.7,0.583,0.283,10.27,31.09,10.68,52.41,51.41,rtdetr_l_thermal_sar.engine,MAXN,0.440,0.795
+4.17,16.06,17.59,10.69,51.16,47.85,62.2,0.609,0.354,6.32,17.80,10.70,51.59,48.41,yolo26n_thermal_highres_1024_adjusted2.engine,MAXN,0.421,0.652
+4.32,8.04,18.04,10.70,51.30,48.10,124.4,0.550,0.301,6.53,18.41,10.70,51.62,48.56,yolo26s_thermal_sar_3datasets2.engine,MAXN,0.386,0.613

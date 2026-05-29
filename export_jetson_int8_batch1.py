@@ -57,6 +57,7 @@ def export_models(models_dir: str, data_yaml: str):
                 batch=1,         # Batch = 1
                 workspace=4,     # 4GB workspace for conversion
                 device=0,
+                opset=16,        # Downgrade to opset 16 to decompose LayerNorm for TRT 8.5
             )
 
             logger.info(f"Success! Engine saved to: {export_path}")

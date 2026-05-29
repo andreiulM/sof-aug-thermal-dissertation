@@ -10,6 +10,7 @@ import numpy as np
 from desktop_thermal_sar_pipeline.config import PipelineConfig
 from desktop_thermal_sar_pipeline.detector import Detection
 from desktop_thermal_sar_pipeline.sahi_processor import SAHIProcessor
+from desktop_thermal_sar_pipeline.micro_slicer import MicroSlicer
 from desktop_thermal_sar_pipeline.enhancer import FrameEnhancer
 from desktop_thermal_sar_pipeline.metrics import CUDATimer, FrameMetrics, MetricsTracker
 from desktop_thermal_sar_pipeline.autonomy import SceneAutonomyManager
@@ -35,7 +36,7 @@ class ThermalSARPipeline:
 
     def __init__(self, config: Optional[PipelineConfig] = None) -> None:
         self.config = config or PipelineConfig()
-        self._sahi: Optional[SAHIProcessor] = None
+        self._slicer = None
         self._enhancer: Optional[FrameEnhancer] = None
         self._metrics: Optional[MetricsTracker] = None
         self._frame_counter: int = 0
@@ -45,8 +46,13 @@ class ThermalSARPipeline:
 
     def initialize(self) -> None:
         logger.info("\n%s", self.config.summary())
-        self._sahi = SAHIProcessor(self.config)
-        self._sahi.initialize(self.config.model_path)
+        
+        if self.config.slicer_backend == "microslicer":
+            self._slicer = MicroSlicer(self.config)
+        else:
+            self._slicer = SAHIProcessor(self.config)
+            
+        self._slicer.initialize(self.config.model_path)
 
         self._enhancer = FrameEnhancer(self.config)
         if self.config.sr_auto_enhance and not self._enhancer.is_available:
@@ -113,7 +119,7 @@ class ThermalSARPipeline:
         with timer:
             # Stage 1: Standard Inference (Skip if forced SAHI)
             if self.config.sahi_trigger_size_px < 1000:
-                detections = self._sahi.detect_standard(frame_3ch)
+                detections = self._slicer.detect_standard(frame_3ch)
                 dets_std_count = len(detections)
                 mode = MODE_STANDARD
             else:
@@ -123,7 +129,7 @@ class ThermalSARPipeline:
             # Stage 2: Slicing (SAHI)
             # Escalates if standard found only small things, or if forced.
             if mode == MODE_SAHI or self._needs_sahi(detections):
-                detections = self._sahi.detect_sahi(frame_3ch)
+                detections = self._slicer.detect_sahi(frame_3ch)
                 dets_sahi_count = len(detections)
                 mode = MODE_SAHI
                 if self.config.sahi_trigger_size_px < 1000:
@@ -134,7 +140,7 @@ class ThermalSARPipeline:
                 try:
                     enhanced, enh_ms = self._enhancer.enhance(frame_3ch)
                     enhanced_frame = enhanced
-                    detections = self._sahi.detect_sahi(enhanced)
+                    detections = self._slicer.detect_sahi(enhanced)
                     detections = self._scale_detections(detections, frame_3ch, enhanced)
                     dets_sr_sahi_count = len(detections)
                     enhancer_name = self.config.enhancer_type.upper()

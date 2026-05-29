@@ -23,6 +23,9 @@ class PipelineConfig:
 
     # If False, SAHI is completely disabled and the pipeline will only run standard inference
     sahi_enabled: bool = True
+    
+    # "sahi" or "microslicer"
+    slicer_backend: str = "microslicer"
 
     # If the largest bbox from the standard pass has max(w, h) below this,
     # or if standard finds nothing, the pipeline escalates to SAHI.

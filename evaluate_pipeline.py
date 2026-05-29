@@ -47,6 +47,7 @@ def evaluate(
     limit: int = 0,
     split: str = "test",
     enhancer: str = "realesrgan",
+    slicer: str = "sahi",
 ):
     """
     Evaluates the Thermal SAR Pipeline over a dataset.
@@ -86,6 +87,7 @@ def evaluate(
         # Ghost tracking inserts false positives; survey scans add inconsistency.
         "autonomy_enabled": False,
         "tracking_enabled": False,
+        "slicer_backend": slicer,
     }
 
     if mode == "standard":
