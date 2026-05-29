@@ -62,7 +62,7 @@ PIPELINE_CONFIGS = [
 
 def resolve_model_path(model_info: dict) -> str:
     """Return the best available model path (dynamic engine > .pt fallback)."""
-    if os.path.exists(model_info["path"]):
+    if False:
         logger.info(f"Using DYNAMIC engine: {model_info['path']}")
         return model_info["path"]
     elif os.path.exists(model_info["fallback_pt"]):

@@ -23,7 +23,7 @@ def export_batch9_engines():
                 batch=9,
                 half=True,
                 int8=False,
-                workspace=8
+                workspace=2
             )
             shutil.move(exported, target_n)
     
@@ -41,7 +41,7 @@ def export_batch9_engines():
                 batch=9,
                 half=True,
                 int8=False,
-                workspace=8
+                workspace=2
             )
             shutil.move(exported, target_s)
             
@@ -59,7 +59,7 @@ def export_batch9_engines():
                 batch=9,
                 half=True,
                 int8=False,
-                workspace=8
+                workspace=2
             )
             shutil.move(exported, target_l)
 
