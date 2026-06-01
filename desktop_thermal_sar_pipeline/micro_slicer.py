@@ -146,7 +146,12 @@ class MicroSlicer:
                     
                     if self._is_rtdetr or cls_id in self.config.target_class_ids:
                         mapped_id = 0 if self._is_rtdetr else cls_id
-                        global_bbox = (row[0] + x1, row[1] + y1, row[2] + x1, row[3] + y1)
+                        global_bbox = (
+                            float(row[0] + x1), 
+                            float(row[1] + y1), 
+                            float(row[2] + x1), 
+                            float(row[3] + y1)
+                        )
                         
                         detections.append(Detection(
                             bbox=global_bbox,
