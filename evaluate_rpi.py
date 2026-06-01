@@ -144,7 +144,9 @@ def run_evaluation(
         writer.writeheader()
 
         for model_path in models:
-            model_name = os.path.basename(model_path)
+            # model_path is like .../yolo26n_thermal_sar/weights/best_ncnn_model
+            # we want 'yolo26n_thermal_sar'
+            model_name = os.path.basename(os.path.dirname(os.path.dirname(model_path)))
             logger.info("Evaluating Model: %s [Mode: %s]", model_name, mode)
             
             is_rtdetr = "rtdetr" in model_name.lower()
