@@ -61,20 +61,14 @@ PIPELINE_CONFIGS = [
 
 
 def resolve_model_path(model_info: dict) -> str:
-    """Return the best available model path (dynamic engine > .pt fallback)."""
-    if False:
+    """Return the dynamic engine path or raise an error if not found."""
+    if os.path.exists(model_info["path"]):
         logger.info(f"Using DYNAMIC engine: {model_info['path']}")
         return model_info["path"]
-    elif os.path.exists(model_info["fallback_pt"]):
-        logger.warning(
-            f"Dynamic engine not found for {model_info['name']}. "
-            f"Falling back to PyTorch weights: {model_info['fallback_pt']}"
-        )
-        return model_info["fallback_pt"]
     else:
         raise FileNotFoundError(
-            f"Neither engine nor .pt found for {model_info['name']}: "
-            f"tried {model_info['path']} and {model_info['fallback_pt']}"
+            f"CRITICAL ERROR: Dynamic engine not found for {model_info['name']} at {model_info['path']}. "
+            f"Refusing to fall back to unoptimized PyTorch weights."
         )
 
 
@@ -116,6 +110,7 @@ def run_targeted_benchmark(limit: int, slicer: str):
                     mode="standard",
                     limit=limit,
                     split=SPLIT,
+                    slicer=slicer,
                 )
 
                 # Phase B: Pipeline mode

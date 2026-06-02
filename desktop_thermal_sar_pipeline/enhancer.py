@@ -30,11 +30,54 @@ except Exception as e:
     logger.warning(f"Real-ESRGAN could not be loaded: {e}")
 
 
+class TRTSwinIR:
+    """
+    TensorRT engine wrapper for SwinIR execution using PyTorch zero-copy CUDA memory.
+    Supports both TensorRT 8.x/9.x and TensorRT 10.x.
+    """
+    def __init__(self, engine_path: str):
+        import tensorrt as trt
+        import torch
+
+        self.logger = trt.Logger(trt.Logger.WARNING)
+        self.runtime = trt.Runtime(self.logger)
+        
+        with open(engine_path, "rb") as f:
+            self.engine = self.runtime.deserialize_cuda_engine(f.read())
+            
+        self.context = self.engine.create_execution_context()
+        self.is_trt10 = not hasattr(self.engine, "get_binding_index")
+        
+        if not self.is_trt10:
+            self.input_idx = self.engine.get_binding_index("input")
+            self.output_idx = self.engine.get_binding_index("output")
+
+    def __call__(self, x: torch.Tensor) -> torch.Tensor:
+        import torch
+        if self.is_trt10:
+            self.context.set_input_shape("input", x.shape)
+            output_shape = self.context.get_tensor_shape("output")
+            out = torch.empty(output_shape, dtype=x.dtype, device=x.device)
+            self.context.set_tensor_address("input", x.data_ptr())
+            self.context.set_tensor_address("output", out.data_ptr())
+            self.context.execute_async_v3(0)
+        else:
+            self.context.set_binding_shape(self.input_idx, x.shape)
+            output_shape = self.context.get_binding_shape(self.output_idx)
+            out = torch.empty(output_shape, dtype=x.dtype, device=x.device)
+            bindings = [None, None]
+            bindings[self.input_idx] = x.data_ptr()
+            bindings[self.output_idx] = out.data_ptr()
+            self.context.execute_v2(bindings)
+        return out
+
+
 class FrameEnhancer:
     def __init__(self, config: PipelineConfig) -> None:
         self.config = config
         self._upsampler: Optional[object] = None
         self._is_initialized: bool = False
+        self._is_engine: bool = False
 
     def _initialize(self) -> None:
         if self.config.enhancer_type == "clahe":
@@ -98,6 +141,34 @@ class FrameEnhancer:
 
     def _initialize_swinir(self) -> None:
         logger.info("Initializing SwinIR (scale=x%d)...", self.config.sr_scale)
+        
+        # 1. Search for TensorRT engine file
+        h, w = self.config.frame_height, self.config.frame_width
+        engine_search_names = [
+            f"swinir_thermal_e260_{w}x{h}.engine",
+            "swinir_thermal_e260.engine",
+            f"swinir_realsr_x2_{w}x{h}.engine",
+            "swinir_realsr_x2.engine",
+        ]
+        engine_path = None
+        for name in engine_search_names:
+            path = Path("weights") / name
+            if path.exists():
+                engine_path = path
+                break
+
+        if engine_path:
+            try:
+                logger.info("FrameEnhancer: Found SwinIR TensorRT engine at %s, loading...", engine_path)
+                self._upsampler = TRTSwinIR(str(engine_path))
+                self._is_engine = True
+                self._is_initialized = True
+                logger.info("FrameEnhancer: SwinIR TensorRT Engine loaded successfully.")
+                return
+            except Exception as trt_exc:
+                logger.warning("FrameEnhancer: Failed to load SwinIR TensorRT engine (%s). Falling back to PyTorch...", trt_exc)
+
+        # 2. PyTorch .pth Fallback
         try:
             from jetson_pipeline.swinir_arch import SwinIR
         except ImportError:
@@ -155,6 +226,7 @@ class FrameEnhancer:
             model = model.half()
 
         self._upsampler = model
+        self._is_engine = False
         self._is_initialized = True
         logger.info(
             "SwinIR initialized: scale=x%d, fp16=%s",
@@ -231,7 +303,7 @@ class FrameEnhancer:
         device = torch.device(self.config.model_device)
         tensor = tensor.to(device)
 
-        if self.config.half_precision and device.type == "cuda":
+        if self.config.half_precision and device.type == "cuda" and not self._is_engine:
             tensor = tensor.half()
 
         if torch.cuda.is_available():

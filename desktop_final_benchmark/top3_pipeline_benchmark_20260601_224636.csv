@@ -1,0 +1,13 @@
+Model,Engine,Dataset,Pipeline Mode,Enhancer Type,Model Recall (AR),Model Recall@0.50,Model mAP@0.50,Model AP_small,Model AR_small,Pipeline Recall (AR),Pipeline Recall@0.50,Pipeline mAP@0.50,Pipeline AP_small,Pipeline AR_small,Pipeline Latency (ms),Pipeline Boost (Recall AR),Pipeline Boost (Recall@0.50),Pipeline Boost (mAP@0.50),Pipeline Boost (AP_small)
+rtdetr_l_thermal_sar2,rtdetr_l_thermal_sar2.engine,master_thermal,adaptive,none,0.407,0.721,0.604,0.313,0.409,0.409,0.737,0.556,0.288,0.414,51.33,0.002,0.016,-0.047,-0.025
+rtdetr_l_thermal_sar2,rtdetr_l_thermal_sar2.engine,master_thermal,force_sahi,none,0.407,0.721,0.604,0.313,0.409,0.408,0.737,0.554,0.287,0.414,43.90,0.001,0.016,-0.049,-0.026
+yolo26s_thermal_sar_3datasets2,yolo26s_thermal_sar_3datasets2.engine,master_thermal,adaptive,none,0.411,0.625,0.566,0.331,0.415,0.393,0.622,0.482,0.281,0.407,21.25,-0.017,-0.002,-0.084,-0.049
+yolo26s_thermal_sar_3datasets2,yolo26s_thermal_sar_3datasets2.engine,master_thermal,force_sahi,none,0.411,0.625,0.566,0.331,0.415,0.389,0.617,0.469,0.277,0.405,18.42,-0.022,-0.008,-0.096,-0.054
+rtdetr_l_thermal_sar2,rtdetr_l_thermal_sar2.engine,master_thermal,adaptive_sr,realesrgan,0.407,0.721,0.604,0.313,0.409,0.358,0.690,0.181,0.086,0.376,422.53,-0.049,-0.031,-0.422,-0.226
+yolo26n_thermal_sar2,yolo26n_thermal_sar2.engine,master_thermal,adaptive,none,0.320,0.489,0.446,0.262,0.319,0.341,0.549,0.479,0.265,0.349,19.13,0.021,0.059,0.033,0.003
+yolo26n_thermal_sar2,yolo26n_thermal_sar2.engine,master_thermal,force_sahi,none,0.320,0.489,0.446,0.262,0.319,0.328,0.534,0.464,0.258,0.344,17.14,0.008,0.045,0.018,-0.004
+rtdetr_l_thermal_sar2,rtdetr_l_thermal_sar2.engine,master_thermal,adaptive_sr,clahe,0.407,0.721,0.604,0.313,0.409,0.264,0.543,0.281,0.124,0.269,98.66,-0.144,-0.178,-0.322,-0.188
+yolo26n_thermal_sar2,yolo26n_thermal_sar2.engine,master_thermal,adaptive_sr,clahe,0.320,0.489,0.446,0.262,0.319,0.257,0.415,0.343,0.189,0.260,37.49,-0.064,-0.074,-0.103,-0.073
+yolo26s_thermal_sar_3datasets2,yolo26s_thermal_sar_3datasets2.engine,master_thermal,adaptive_sr,clahe,0.411,0.625,0.566,0.331,0.415,0.253,0.425,0.284,0.158,0.263,43.68,-0.158,-0.199,-0.282,-0.173
+yolo26n_thermal_sar2,yolo26n_thermal_sar2.engine,master_thermal,adaptive_sr,realesrgan,0.320,0.489,0.446,0.262,0.319,0.252,0.461,0.180,0.086,0.256,284.26,-0.068,-0.028,-0.266,-0.177
+yolo26s_thermal_sar_3datasets2,yolo26s_thermal_sar_3datasets2.engine,master_thermal,adaptive_sr,realesrgan,0.411,0.625,0.566,0.331,0.415,0.219,0.402,0.062,0.031,0.228,293.98,-0.192,-0.223,-0.504,-0.300
