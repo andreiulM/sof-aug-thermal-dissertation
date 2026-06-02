@@ -29,6 +29,8 @@ def find_eval_models(base_dir="../trained_models"):
         return found_models
     for root, _, files in os.walk(base_dir):
         for filename in files:
+            if "swinir" in filename.lower():
+                continue
             if filename.endswith((".engine", ".pt")):
                 if "best" in filename or filename.endswith(".engine"):
                     found_models.append(os.path.join(root, filename))
