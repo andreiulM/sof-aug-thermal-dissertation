@@ -5,6 +5,7 @@ from typing import Optional, Tuple
 
 import cv2
 import numpy as np
+import torch
 
 from jetson_pipeline.core import PipelineConfigLite
 
