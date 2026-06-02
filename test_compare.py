@@ -4,13 +4,13 @@ from desktop_thermal_sar_pipeline.config import PipelineConfig
 from desktop_thermal_sar_pipeline.micro_slicer import MicroSlicer
 from desktop_thermal_sar_pipeline.sahi_processor import SAHIProcessor
 
-test_images = glob.glob("wisard_dataset/test/images/*.jpg")
+test_images = glob.glob("wisard_dataset/images/test/*.jpg")
 img_path = test_images[0]
 img = cv2.imread(img_path, cv2.IMREAD_GRAYSCALE)
 img_3ch = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
 
 config = PipelineConfig(model_path="runs/detect/yolo26n_thermal_sar2/weights/best.pt")
-config.model_confidence = 0.25
+
 
 print(f"Testing on {img_path}")
 

@@ -47,4 +47,5 @@ weights/swinir_thermal_e240.pth
 weights/swinir_thermal_e250.pth
 weights/swinir_thermal_interrupted.pth
 logs/
+_archived/
 *.cache
