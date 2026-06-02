@@ -39,14 +39,14 @@ class TRTSwinIR:
         if self.is_trt10:
             self.context.set_input_shape("input", x.shape)
             output_shape = self.context.get_tensor_shape("output")
-            out = torch.empty(output_shape, dtype=x.dtype, device=x.device)
+            out = torch.empty(tuple(output_shape), dtype=x.dtype, device=x.device)
             self.context.set_tensor_address("input", x.data_ptr())
             self.context.set_tensor_address("output", out.data_ptr())
             self.context.execute_async_v3(0)
         else:
             self.context.set_binding_shape(self.input_idx, x.shape)
             output_shape = self.context.get_binding_shape(self.output_idx)
-            out = torch.empty(output_shape, dtype=x.dtype, device=x.device)
+            out = torch.empty(tuple(output_shape), dtype=x.dtype, device=x.device)
             bindings = [None, None]
             bindings[self.input_idx] = x.data_ptr()
             bindings[self.output_idx] = out.data_ptr()
