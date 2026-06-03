@@ -121,6 +121,7 @@ def evaluate(
     annotation_id = 1
     total_latency_ms = 0.0
 
+    resolved_enhancer_path = None
     with ThermalSARPipeline(config) as pipeline:
         logger.info("Pipeline Initialized. Starting Inference...")
 
@@ -180,6 +181,7 @@ def evaluate(
                 logger.info(
                     f"Processed {img_id}/{len(img_files)} frames... Current pipeline mode: {result.mode}"
                 )
+        resolved_enhancer_path = pipeline._enhancer.resolved_path
 
     avg_latency = total_latency_ms / max(1, (len(img_files) - config.warmup_frames))
 
@@ -193,19 +195,22 @@ def evaluate(
         json.dump(coco_gt_dict, f)
     with open(dt_json_path, "w") as f:
         json.dump(coco_dt_list, f)
-
     try:
         if not coco_dt_list:
             logger.warning(
                 "No detections were made across the tested frames. Evaluation metrics cannot be computed."
             )
-            logger.info("=" * 50)
-            fps = 1000 / avg_latency if avg_latency > 0 else 0.0
-            logger.info(
-                f"  Average Pipeline Latency : {avg_latency:.2f} ms per frame ({fps:.1f} FPS)"
-            )
-            logger.info("=" * 50)
-            return
+            return {
+                "mode": mode,
+                "avg_latency": avg_latency,
+                "map": 0.0,
+                "map50": 0.0,
+                "ap_small": 0.0,
+                "recall": 0.0,
+                "recall50": 0.0,
+                "ar_small": 0.0,
+                "resolved_enhancer_path": resolved_enhancer_path,
+            }
 
         coco_gt = COCO(gt_json_path)
         coco_dt = coco_gt.loadRes(dt_json_path)
@@ -240,6 +245,7 @@ def evaluate(
             "recall": coco_eval.stats[8] if len(coco_eval.stats) > 8 else 0,  # AR@100
             "recall50": recall50,
             "ar_small": coco_eval.stats[9] if len(coco_eval.stats) > 9 else 0,
+            "resolved_enhancer_path": resolved_enhancer_path,
         }
 
     except Exception as e:
@@ -289,6 +295,21 @@ if __name__ == "__main__":
         default="realesrgan",
         help="Which enhancer model to use",
     )
+    parser.add_argument(
+        "--slicer",
+        type=str,
+        choices=["sahi", "microslicer"],
+        default="sahi",
+        help="Which slicer backend to use (sahi or microslicer)",
+    )
 
     args = parser.parse_args()
-    evaluate(args.dataset, args.model, args.mode, args.limit, args.split, args.enhancer)
+    evaluate(
+        dataset_path=args.dataset,
+        model_path=args.model,
+        mode=args.mode,
+        limit=args.limit,
+        split=args.split,
+        enhancer=args.enhancer,
+        slicer=args.slicer,
+    )

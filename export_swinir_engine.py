@@ -112,7 +112,7 @@ def compile_onnx_to_tensorrt(onnx_path: Path, engine_path: Path, use_fp16: bool 
     config = builder.create_builder_config()
     
     # Set workspace size limit (e.g. 4GB)
-    config.set_memory_pool_limit(trt.MemoryPoolType.WORKSPACE, 4 * 1024 * 1024 * 1024)
+    config.set_memory_pool_limit(trt.MemoryPoolType.WORKSPACE, 6 * 1024 * 1024 * 1024)
     
     # Set precision (FP16 is highly recommended)
     if use_fp16:
@@ -127,12 +127,19 @@ def compile_onnx_to_tensorrt(onnx_path: Path, engine_path: Path, use_fp16: bool 
     parser = trt.OnnxParser(network, logger)
     
     print(f"[*] Parsing ONNX file: {onnx_path}")
-    with open(onnx_path, "rb") as model_file:
-        if not parser.parse(model_file.read()):
-            print("[X] Failed to parse ONNX file.")
-            for error in range(parser.num_errors):
-                print(f"    Error {error}: {parser.get_error(error)}")
-            return False
+    current_cwd = os.getcwd()
+    try:
+        os.chdir(onnx_path.parent)
+        with open(onnx_path.name, "rb") as model_file:
+            parsed = parser.parse(model_file.read())
+    finally:
+        os.chdir(current_cwd)
+        
+    if not parsed:
+        print("[X] Failed to parse ONNX file.")
+        for error in range(parser.num_errors):
+            print(f"    Error {error}: {parser.get_error(error)}")
+        return False
 
     # 3. Handle dynamic batching profiles
     profile = builder.create_optimization_profile()

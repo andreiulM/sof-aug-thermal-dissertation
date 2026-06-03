@@ -56,14 +56,14 @@ class TRTSwinIR:
         import torch
         if self.is_trt10:
             self.context.set_input_shape("input", x.shape)
-            output_shape = self.context.get_tensor_shape("output")
+            output_shape = tuple(self.context.get_tensor_shape("output"))
             out = torch.empty(output_shape, dtype=x.dtype, device=x.device)
             self.context.set_tensor_address("input", x.data_ptr())
             self.context.set_tensor_address("output", out.data_ptr())
             self.context.execute_async_v3(0)
         else:
             self.context.set_binding_shape(self.input_idx, x.shape)
-            output_shape = self.context.get_binding_shape(self.output_idx)
+            output_shape = tuple(self.context.get_binding_shape(self.output_idx))
             out = torch.empty(output_shape, dtype=x.dtype, device=x.device)
             bindings = [None, None]
             bindings[self.input_idx] = x.data_ptr()
@@ -78,6 +78,11 @@ class FrameEnhancer:
         self._upsampler: Optional[object] = None
         self._is_initialized: bool = False
         self._is_engine: bool = False
+        self.resolved_model_path: Optional[str] = None
+
+    @property
+    def resolved_path(self) -> Optional[str]:
+        return self.resolved_model_path
 
     def _initialize(self) -> None:
         if self.config.enhancer_type == "clahe":
@@ -88,6 +93,37 @@ class FrameEnhancer:
             self._initialize_realesrgan()
 
     def _initialize_realesrgan(self) -> None:
+        # Check if TensorRT engine exists first
+        engine_search_names = [
+            "RealESRGAN_x2plus.engine",
+            f"RealESRGAN_x2plus_{self.config.frame_width}x{self.config.frame_height}.engine"
+        ]
+        
+        engine_path = None
+        for name in engine_search_names:
+            paths = [
+                Path("desktop_engines/enhancers") / name,
+                Path("weights") / name
+            ]
+            for p in paths:
+                if p.exists():
+                    engine_path = p
+                    break
+            if engine_path:
+                break
+                
+        if engine_path:
+            try:
+                logger.info("FrameEnhancer: Found Real-ESRGAN TensorRT engine at %s, loading...", engine_path)
+                self._upsampler = TRTSwinIR(str(engine_path))
+                self.resolved_model_path = str(Path(engine_path).absolute())
+                self._is_engine = True
+                self._is_initialized = True
+                logger.info("FrameEnhancer: Real-ESRGAN TensorRT Engine loaded successfully.")
+                return
+            except Exception as trt_exc:
+                logger.warning("FrameEnhancer: Failed to load Real-ESRGAN TensorRT engine (%s). Falling back to PyTorch...", trt_exc)
+
         if not _ESRGAN_AVAILABLE:
             raise RuntimeError(
                 "Real-ESRGAN is not installed. "
@@ -107,6 +143,7 @@ class FrameEnhancer:
         )
 
         model_path = self._find_model_weights()
+        self.resolved_model_path = str(Path(model_path).absolute())
 
         self._upsampler = RealESRGANer(
             scale=self.config.sr_scale,
@@ -119,6 +156,7 @@ class FrameEnhancer:
             device=self.config.model_device,
         )
 
+        self._is_engine = False
         self._is_initialized = True
         logger.info(
             "Real-ESRGAN initialized: scale=x%d, tile=%d, fp16=%s",
@@ -133,6 +171,7 @@ class FrameEnhancer:
         self._clahe = cv2.createCLAHE(
             clipLimit=clip, tileGridSize=(grid, grid)
         )
+        self.resolved_model_path = "CLAHE (OpenCV)"
         self._is_initialized = True
         logger.info(
             "CLAHE initialized: clipLimit=%.1f, gridSize=%dx%d",
@@ -152,15 +191,22 @@ class FrameEnhancer:
         ]
         engine_path = None
         for name in engine_search_names:
-            path = Path("weights") / name
-            if path.exists():
-                engine_path = path
+            paths = [
+                Path("desktop_engines/enhancers") / name,
+                Path("weights") / name
+            ]
+            for p in paths:
+                if p.exists():
+                    engine_path = p
+                    break
+            if engine_path:
                 break
 
         if engine_path:
             try:
                 logger.info("FrameEnhancer: Found SwinIR TensorRT engine at %s, loading...", engine_path)
                 self._upsampler = TRTSwinIR(str(engine_path))
+                self.resolved_model_path = str(Path(engine_path).absolute())
                 self._is_engine = True
                 self._is_initialized = True
                 logger.info("FrameEnhancer: SwinIR TensorRT Engine loaded successfully.")
@@ -219,6 +265,7 @@ class FrameEnhancer:
             state_dict = checkpoint
 
         model.load_state_dict(state_dict, strict=True)
+        self.resolved_model_path = str(Path(model_path).absolute())
         model.eval()
         model.to(device)
 
@@ -273,6 +320,40 @@ class FrameEnhancer:
         return enhanced, latency_ms
 
     def _enhance_realesrgan(self, frame: np.ndarray) -> Tuple[np.ndarray, float]:
+        if self._is_engine:
+            rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
+            tensor = torch.from_numpy(rgb).permute(2, 0, 1).unsqueeze(0)  # (1,3,H,W)
+            
+            device = torch.device(self.config.model_device)
+            tensor = tensor.to(device)
+
+            if torch.cuda.is_available():
+                start_event = torch.cuda.Event(enable_timing=True)
+                end_event = torch.cuda.Event(enable_timing=True)
+                start_event.record()
+                with torch.no_grad():
+                    out = self._upsampler(tensor)
+                end_event.record()
+                torch.cuda.synchronize()
+                latency_ms = start_event.elapsed_time(end_event)
+            else:
+                t0 = time.perf_counter()
+                with torch.no_grad():
+                    out = self._upsampler(tensor)
+                latency_ms = (time.perf_counter() - t0) * 1000.0
+
+            out = out.squeeze(0).float().clamp(0.0, 1.0)
+            out_np = (out.permute(1, 2, 0).cpu().numpy() * 255.0).astype(np.uint8)
+            enhanced = cv2.cvtColor(out_np, cv2.COLOR_RGB2BGR)
+
+            logger.info(
+                "Real-ESRGAN TRT enhanced: %dx%d -> %dx%d in %.1f ms",
+                frame.shape[1], frame.shape[0],
+                enhanced.shape[1], enhanced.shape[0],
+                latency_ms,
+            )
+            return enhanced, latency_ms
+
         frame_bgr = frame  # Input is now already 3CH BGR
 
         if torch.cuda.is_available():

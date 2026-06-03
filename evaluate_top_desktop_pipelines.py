@@ -57,6 +57,7 @@ PIPELINE_CONFIGS = [
     {"mode": "force_sahi", "enhancer": "clahe", "label": "force_sahi_none"},
     {"mode": "adaptive_sr", "enhancer": "clahe", "label": "adaptive_sr_clahe"},
     {"mode": "adaptive_sr", "enhancer": "realesrgan", "label": "adaptive_sr_realesrgan"},
+    {"mode": "adaptive_sr", "enhancer": "swinir", "label": "adaptive_sr_swinir"},
 ]
 
 

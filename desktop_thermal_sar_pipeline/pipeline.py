@@ -33,7 +33,6 @@ class PipelineResult:
 
 
 class ThermalSARPipeline:
-
     def __init__(self, config: Optional[PipelineConfig] = None) -> None:
         self.config = config or PipelineConfig()
         self._slicer = None
@@ -46,25 +45,31 @@ class ThermalSARPipeline:
 
     def initialize(self) -> None:
         logger.info("\n%s", self.config.summary())
-        
+
         if self.config.slicer_backend == "microslicer":
             self._slicer = MicroSlicer(self.config)
         else:
             self._slicer = SAHIProcessor(self.config)
-            
+
         self._slicer.initialize(self.config.model_path)
 
         self._enhancer = FrameEnhancer(self.config)
-        if self.config.sr_auto_enhance and not self._enhancer.is_available:
-            logger.warning(
-                "sr_auto_enhance is True but Real-ESRGAN deps are missing. "
-                "ESRGAN escalation will be skipped at runtime."
-            )
+        if self.config.sr_auto_enhance:
+            if self._enhancer.is_available:
+                self._enhancer._initialize()
+            else:
+                logger.warning(
+                    "sr_auto_enhance is True but Real-ESRGAN deps are missing. "
+                    "ESRGAN escalation will be skipped at runtime."
+                )
 
         self._metrics = MetricsTracker(window_size=self.config.metrics_window_size)
         self._autonomy = SceneAutonomyManager(self.config)
         self._is_initialized = True
-        logger.info("Pipeline initialization complete [Autonomous Mode: %s]", self.config.autonomy_enabled)
+        logger.info(
+            "Pipeline initialization complete [Autonomous Mode: %s]",
+            self.config.autonomy_enabled,
+        )
 
     def _largest_bbox_dim(self, detections: List[Detection]) -> float:
         """Returns the max(width, height) of the largest detection, or 0 if empty."""
@@ -99,6 +104,11 @@ class ThermalSARPipeline:
                 "Pipeline not initialized. Call initialize before process_frame."
             )
 
+        # Determine slicer label name dynamically
+        slicer_label = (
+            "MICROSLICER" if self.config.slicer_backend == "microslicer" else "SAHI"
+        )
+
         # FIX 3: Unified RGB Conversion at start of frame process
         if frame.ndim == 2:
             frame_3ch = cv2.cvtColor(frame, cv2.COLOR_GRAY2BGR)
@@ -124,19 +134,23 @@ class ThermalSARPipeline:
                 mode = MODE_STANDARD
             else:
                 detections = []
-                mode = MODE_SAHI # Start in SAHI
+                mode = "SAHI"  # Start in SAHI
 
             # Stage 2: Slicing (SAHI)
             # Escalates if standard found only small things, or if forced.
-            if mode == MODE_SAHI or self._needs_sahi(detections):
+            if mode == "SAHI" or self._needs_sahi(detections):
                 detections = self._slicer.detect_sahi(frame_3ch)
                 dets_sahi_count = len(detections)
-                mode = MODE_SAHI
+                mode = "SAHI"
                 if self.config.sahi_trigger_size_px < 1000:
-                    logger.debug("Escalated to SAHI (largest bbox < %d px)", self.config.sahi_trigger_size_px)
+                    logger.debug(
+                        "Escalated to %s (largest bbox < %d px)",
+                        slicer_label,
+                        self.config.sahi_trigger_size_px,
+                    )
 
             # Stage 3: sr and slicing (intensive)
-            if mode == MODE_SAHI and self._needs_sr(detections):
+            if mode == "SAHI" and self._needs_sr(detections):
                 try:
                     enhanced, enh_ms = self._enhancer.enhance(frame_3ch)
                     enhanced_frame = enhanced
@@ -146,36 +160,49 @@ class ThermalSARPipeline:
                     enhancer_name = self.config.enhancer_type.upper()
                     mode = f"{enhancer_name}+SAHI"
                     logger.info(
-                        f"Escalated to {enhancer_name}+SAHI in %.1f ms (largest bbox < %d px)",
-                        enh_ms, self.config.sr_trigger_size_px,
+                        f"Escalated to {enhancer_name}+{slicer_label} in %.1f ms (largest bbox < %d px)",
+                        enh_ms,
+                        self.config.sr_trigger_size_px,
                     )
                 except Exception as e:
-                    logger.warning("SR escalation failed, keeping SAHI result: %s", e)
+                    logger.warning(
+                        "SR escalation failed, keeping slicing result: %s", e
+                    )
 
             # Stage 4: Autonomous Adaptation
             if self.config.autonomy_enabled:
                 scene_status = self._autonomy.analyze_scene(frame_3ch)
 
                 # Check for low contrast boost
-                if scene_status["low_contrast"] and mode != MODE_SR_SAHI:
+                if scene_status["low_contrast"] and mode != "ESRGAN+SAHI":
                     try:
-                        logger.debug("Autonomous: Boosting enhancement due to low contrast...")
+                        logger.debug(
+                            "Autonomous: Boosting enhancement due to low contrast..."
+                        )
                         enhanced, enh_ms = self._enhancer.enhance(frame_3ch)
                         enhanced_frame = enhanced
-                        detections = self._sahi.detect_sahi(enhanced)
-                        detections = self._scale_detections(detections, frame_3ch, enhanced)
-                        mode = f"{MODE_SR_SAHI} (AUTO-LV)"
+                        detections = self._slicer.detect_sahi(enhanced)
+                        detections = self._scale_detections(
+                            detections, frame_3ch, enhanced
+                        )
+                        mode = "ESRGAN+SAHI (AUTO-LV)"
                     except Exception as e:
                         logger.warning("Autonomous ESRGAN boost failed: %s", e)
 
                 # Check for survey scan
                 if scene_status["force_scan"] and mode == MODE_STANDARD:
                     logger.debug("Autonomous: Performing scheduled survey scan...")
-                    detections = self._sahi.detect_sahi(frame_3ch)
-                    mode = f"{MODE_SAHI} (SURVEY)"
+                    detections = self._slicer.detect_sahi(frame_3ch)
+                    mode = "SAHI (SURVEY)"
 
             # Persistence
-            detections = self._autonomy.smooth_detections(detections, self._frame_counter)
+            detections = self._autonomy.smooth_detections(
+                detections, self._frame_counter
+            )
+
+            # Translate mode string dynamically for final metrics and logs
+            if "SAHI" in mode:
+                mode = mode.replace("SAHI", slicer_label)
 
         latency_ms = timer.elapsed_ms
         self._autonomy.record_latency(latency_ms)
@@ -216,12 +243,14 @@ class ThermalSARPipeline:
         scaled = []
         for d in detections:
             x1, y1, x2, y2 = d.bbox
-            scaled.append(Detection(
-                bbox=(x1 * scale_x, y1 * scale_y, x2 * scale_x, y2 * scale_y),
-                confidence=d.confidence,
-                class_id=d.class_id,
-                class_name=d.class_name,
-            ))
+            scaled.append(
+                Detection(
+                    bbox=(x1 * scale_x, y1 * scale_y, x2 * scale_x, y2 * scale_y),
+                    confidence=d.confidence,
+                    class_id=d.class_id,
+                    class_name=d.class_name,
+                )
+            )
         return scaled
 
     def enhance_frame(
@@ -243,7 +272,7 @@ class ThermalSARPipeline:
         detections: List[Detection],
         metrics: FrameMetrics,
     ) -> np.ndarray:
-        annotated = frame.copy() # Frame is guaranteed to be 3CH BGR here
+        annotated = frame.copy()  # Frame is guaranteed to be 3CH BGR here
 
         if not self.config.draw_detections:
             return annotated
@@ -259,7 +288,9 @@ class ThermalSARPipeline:
             if det.age > 0:
                 color = (128, 128, 128)  # Draw ghost tracks in uniform gray
 
-            cv2.rectangle(annotated, (x1, y1), (x2, y2), color, self.config.bbox_thickness)
+            cv2.rectangle(
+                annotated, (x1, y1), (x2, y2), color, self.config.bbox_thickness
+            )
 
             label = f"{det.class_name} {det.confidence:.2f}"
             if det.age > 0:
@@ -270,12 +301,17 @@ class ThermalSARPipeline:
                 annotated,
                 (x1, y1 - label_size[1] - 6),
                 (x1 + label_size[0], y1),
-                color, -1,
+                color,
+                -1,
             )
             cv2.putText(
-                annotated, label,
+                annotated,
+                label,
                 (x1, y1 - 4),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.4, (0, 0, 0), 1,
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.4,
+                (0, 0, 0),
+                1,
             )
 
         if self.config.show_metrics_overlay:
@@ -288,11 +324,13 @@ class ThermalSARPipeline:
         cv2.rectangle(overlay, (0, 0), (280, 100), (0, 0, 0), -1)
         cv2.addWeighted(overlay, 0.6, frame, 0.4, 0, frame)
 
-        mode_colors = {
-            MODE_SAHI: (0, 200, 255),
-            MODE_SR_SAHI: (0, 100, 255),
-        }
-        mode_color = mode_colors.get(metrics.mode, (0, 255, 0))
+        # Dynamic mode colors based on backend slicer
+        mode_color = (0, 255, 0)
+        if "MICROSLICER" in metrics.mode or "SAHI" in metrics.mode:
+            if "+" in metrics.mode:
+                mode_color = (0, 100, 255)  # SR mode color
+            else:
+                mode_color = (0, 200, 255)  # Slicing mode color
 
         lines = [
             (f"Mode: {metrics.mode}", mode_color),
@@ -307,9 +345,14 @@ class ThermalSARPipeline:
         y_offset = 20
         for text, color in lines:
             cv2.putText(
-                frame, text,
+                frame,
+                text,
                 (10, y_offset),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 1, cv2.LINE_AA,
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.5,
+                color,
+                1,
+                cv2.LINE_AA,
             )
             y_offset += 20
 

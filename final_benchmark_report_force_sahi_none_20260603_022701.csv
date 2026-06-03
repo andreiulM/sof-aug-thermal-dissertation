@@ -1,0 +1,4 @@
+Model,Dataset,Pipeline Mode,Enhancer Type,Model Recall (AR),Model Recall@0.50,Model mAP@0.50,Model AP_small,Model AR_small,Pipeline Recall (AR),Pipeline Recall@0.50,Pipeline mAP@0.50,Pipeline AP_small,Pipeline AR_small,Pipeline Latency (ms),Pipeline Boost (Recall AR),Pipeline Boost (Recall@0.50),Pipeline Boost (mAP@0.50),Pipeline Boost (AP_small)
+rtdetr_l_thermal_sar2,master_thermal,force_sahi,none,0.407,0.721,0.604,0.313,0.409,0.408,0.737,0.554,0.287,0.414,41.70,0.001,0.016,-0.049,-0.026
+yolo26s_thermal_sar_3datasets2,master_thermal,force_sahi,none,0.411,0.625,0.566,0.331,0.415,0.389,0.617,0.469,0.277,0.405,18.73,-0.022,-0.008,-0.096,-0.054
+yolo26n_thermal_sar2,master_thermal,force_sahi,none,0.320,0.489,0.446,0.262,0.319,0.328,0.534,0.464,0.258,0.344,17.78,0.008,0.045,0.018,-0.004

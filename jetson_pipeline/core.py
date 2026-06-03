@@ -40,7 +40,7 @@ class PipelineConfigLite:
         self.frame_width: int = kwargs.get("frame_width", 640)
         self.frame_height: int = kwargs.get("frame_height", 512)
         self.model_path: str = kwargs.get("model_path", "yolo26s.engine")
-        self.model_confidence: float = kwargs.get("model_confidence", 0.05)
+        self.model_confidence: float = kwargs.get("model_confidence", 0.001)
         self.model_iou_threshold: float = kwargs.get("model_iou_threshold", 0.45)
         self.model_device: str = kwargs.get("model_device", "cuda:0")
         self.sahi_trigger_size_px: int = kwargs.get("sahi_trigger_size_px", 60)

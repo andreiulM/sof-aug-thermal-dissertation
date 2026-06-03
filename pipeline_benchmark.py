@@ -12,8 +12,8 @@ MODEL_RUNS_DIR = "runs/detect"
 DEVICE = "0"
 SPLIT = "test"
 
-def run_comprehensive_benchmark(pipeline_mode: str, enhancer_type: str, max_images: int):
-    timestamp = time.strftime("%Y%m%d_%H%M%S")
+def run_comprehensive_benchmark(pipeline_mode: str, enhancer_type: str, max_images: int, slicer: str = "sahi", only_engines: bool = False, custom_timestamp: str = None):
+    timestamp = custom_timestamp or time.strftime("%Y%m%d_%H%M%S")
     
     # Clean name for files
     enh_label = enhancer_type if pipeline_mode == "adaptive_sr" else "none"
@@ -30,12 +30,15 @@ def run_comprehensive_benchmark(pipeline_mode: str, enhancer_type: str, max_imag
     logger = logging.getLogger("pipeline_benchmark")
 
     # Find models
-    model_paths = glob.glob(
-        os.path.join(MODEL_RUNS_DIR, "**/weights/best.pt"), recursive=True
-    )
+    if only_engines:
+        model_paths = glob.glob(os.path.join("desktop_engines/dynamic_batch9", "*.engine"))
+    else:
+        model_paths = glob.glob(
+            os.path.join(MODEL_RUNS_DIR, "**/weights/best.pt"), recursive=True
+        )
 
     if not model_paths:
-        logger.error(f"No models found in {MODEL_RUNS_DIR}")
+        logger.error(f"No models found.")
         return
 
     all_results = []
@@ -43,7 +46,21 @@ def run_comprehensive_benchmark(pipeline_mode: str, enhancer_type: str, max_imag
     logger.info(f"Config: Dataset=master_thermal, Mode={pipeline_mode}, Enhancer={enh_label}, Limit={max_images}")
 
     for model_path in model_paths:
-        run_name = os.path.basename(os.path.dirname(os.path.dirname(model_path)))
+        if model_path.endswith(".engine"):
+            run_name = os.path.splitext(os.path.basename(model_path))[0]
+            model_path_to_use = model_path
+        else:
+            run_name = os.path.basename(os.path.dirname(os.path.dirname(model_path)))
+            
+            # Check if an optimized dynamic engine exists for this model
+            engine_path = os.path.join("desktop_engines/dynamic_batch9", f"{run_name}.engine")
+            if os.path.exists(engine_path):
+                logger.info(f"Mapping model {run_name} to dynamic engine: {engine_path}")
+                model_path_to_use = engine_path
+            else:
+                logger.warning(f"No dynamic engine found for {run_name} at {engine_path}. Falling back to PyTorch weights.")
+                model_path_to_use = model_path
+
         logger.info(f"\n" + "=" * 50)
         logger.info(f"EVALUATING MODEL: {run_name}")
         logger.info("=" * 50)
@@ -52,23 +69,32 @@ def run_comprehensive_benchmark(pipeline_mode: str, enhancer_type: str, max_imag
             logger.info(f"\n[Phase A] Running Standard Model Validation...")
             model_metrics = run_pipeline_eval(
                 dataset_path=DATASET_PATH,
-                model_path=model_path,
+                model_path=model_path_to_use,
                 mode="standard",
                 limit=max_images,
                 split=SPLIT,
+                slicer=slicer,
             )
 
             logger.info(f"\n[Phase B] Running Pipeline Evaluation ({pipeline_mode} with {enhancer_type})...")
             pipeline_metrics = run_pipeline_eval(
                 dataset_path=DATASET_PATH,
-                model_path=model_path,
+                model_path=model_path_to_use,
                 mode=pipeline_mode,
                 limit=max_images,
                 split=SPLIT,
                 enhancer=enhancer_type,
+                slicer=slicer,
             )
 
             if pipeline_metrics and model_metrics:
+                # Log the actually resolved paths
+                resolved_enh = pipeline_metrics.get("resolved_enhancer_path")
+                with open("logs/resolved_benchmark_models.log", "a") as rf:
+                    rf.write(f"MODEL: {os.path.abspath(model_path_to_use)}\n")
+                    if resolved_enh:
+                        rf.write(f"ENHANCER: {resolved_enh}\n")
+
                 all_results.append(
                     {
                         "Model": run_name,
@@ -132,12 +158,32 @@ if __name__ == "__main__":
         default=0,
         help="Limit number of images evaluated per model split (0 for all)."
     )
-
+    parser.add_argument(
+        "--slicer",
+        type=str,
+        choices=["sahi", "microslicer"],
+        default="sahi",
+        help="Slicer backend to use (sahi or microslicer)."
+    )
+    parser.add_argument(
+        "--only-engines",
+        action="store_true",
+        help="Only evaluate models that have .engine files present in desktop_engines/dynamic_batch9."
+    )
+    parser.add_argument(
+        "--timestamp",
+        type=str,
+        default=None,
+        help="Optional custom timestamp suffix for benchmark CSV and log outputs."
+    )
     args = parser.parse_args()
     logging.getLogger("ultralytics").setLevel(logging.ERROR)
     
     run_comprehensive_benchmark(
         pipeline_mode=args.mode,
         enhancer_type=args.enhancer,
-        max_images=args.limit
+        max_images=args.limit,
+        slicer=args.slicer,
+        only_engines=args.only_engines,
+        custom_timestamp=args.timestamp
     )

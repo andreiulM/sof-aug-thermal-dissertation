@@ -15,7 +15,7 @@ class PipelineConfig:
     input_channels: int = 1
 
     model_path: str = "yolo26s.pt"
-    model_confidence: float = 0.05
+    model_confidence: float = 0.001
     model_iou_threshold: float = 0.45
     model_device: str = ""
     model_imgsz: int = 640
