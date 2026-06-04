@@ -1,0 +1,7 @@
+Model,Engine,Dataset,Pipeline Mode,Enhancer Type,Model Recall (AR),Model Recall@0.50,Model mAP@0.50,Model AP_small,Model AR_small,Pipeline Recall (AR),Pipeline Recall@0.50,Pipeline mAP@0.50,Pipeline AP_small,Pipeline AR_small,Pipeline Latency (ms),Pipeline Boost (Recall AR),Pipeline Boost (Recall@0.50),Pipeline Boost (mAP@0.50),Pipeline Boost (AP_small)
+yolo26n_thermal_sar2,yolo26n_thermal_sar2.engine,master_thermal,adaptive_sr,realesrgan,0.458,0.724,0.540,0.307,0.457,0.008,0.013,0.019,0.011,0.007,123.41,-0.450,-0.711,-0.521,-0.296
+yolo26n_thermal_sar2,yolo26n_thermal_sar2.engine,master_thermal,adaptive_sr,swinir,0.458,0.724,0.540,0.307,0.457,0.008,0.013,0.018,0.010,0.007,191.78,-0.450,-0.711,-0.522,-0.297
+yolo26s_thermal_sar_3datasets2,yolo26s_thermal_sar_3datasets2.engine,master_thermal,adaptive_sr,realesrgan,0.501,0.777,0.613,0.354,0.501,0.002,0.003,0.010,0.007,0.002,128.84,-0.499,-0.774,-0.603,-0.347
+yolo26s_thermal_sar_3datasets2,yolo26s_thermal_sar_3datasets2.engine,master_thermal,adaptive_sr,swinir,0.501,0.777,0.613,0.354,0.501,0.002,0.003,0.010,0.007,0.002,198.28,-0.499,-0.774,-0.603,-0.347
+rtdetr_l_thermal_sar2,rtdetr_l_thermal_sar2.engine,master_thermal,adaptive_sr,realesrgan,0.498,0.817,0.614,0.319,0.494,0.000,0.000,0.000,0.000,0.000,296.10,-0.498,-0.817,-0.614,-0.319
+rtdetr_l_thermal_sar2,rtdetr_l_thermal_sar2.engine,master_thermal,adaptive_sr,swinir,0.498,0.817,0.614,0.319,0.494,0.000,0.000,0.000,0.000,0.000,345.27,-0.498,-0.817,-0.614,-0.319

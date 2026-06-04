@@ -53,10 +53,14 @@ TOP_MODELS = [
 
 # Pipeline configurations to benchmark (same set as run_all_benchmarks.py)
 PIPELINE_CONFIGS = [
-    {"mode": "adaptive", "enhancer": "clahe", "label": "adaptive_none"},
-    {"mode": "force_sahi", "enhancer": "clahe", "label": "force_sahi_none"},
-    {"mode": "adaptive_sr", "enhancer": "clahe", "label": "adaptive_sr_clahe"},
-    {"mode": "adaptive_sr", "enhancer": "realesrgan", "label": "adaptive_sr_realesrgan"},
+    #    {"mode": "adaptive", "enhancer": "clahe", "label": "adaptive_none"},
+    #    {"mode": "force_sahi", "enhancer": "clahe", "label": "force_sahi_none"},
+    #    {"mode": "adaptive_sr", "enhancer": "clahe", "label": "adaptive_sr_clahe"},
+    {
+        "mode": "adaptive_sr",
+        "enhancer": "realesrgan",
+        "label": "adaptive_sr_realesrgan",
+    },
     {"mode": "adaptive_sr", "enhancer": "swinir", "label": "adaptive_sr_swinir"},
 ]
 
@@ -115,9 +119,7 @@ def run_targeted_benchmark(limit: int, slicer: str):
                 )
 
                 # Phase B: Pipeline mode
-                logger.info(
-                    f"[Phase B] Pipeline: {mode} with {enhancer}..."
-                )
+                logger.info(f"[Phase B] Pipeline: {mode} with {enhancer}...")
                 pipeline_metrics = run_pipeline_eval(
                     model_path=model_path,
                     dataset_path=DATASET_PATH,
@@ -135,7 +137,9 @@ def run_targeted_benchmark(limit: int, slicer: str):
                             "Engine": os.path.basename(model_path),
                             "Dataset": "master_thermal",
                             "Pipeline Mode": mode,
-                            "Enhancer Type": enhancer if mode == "adaptive_sr" else "none",
+                            "Enhancer Type": enhancer
+                            if mode == "adaptive_sr"
+                            else "none",
                             "Model Recall (AR)": f"{model_metrics.get('recall', 0):.3f}",
                             "Model Recall@0.50": f"{model_metrics.get('recall50', 0):.3f}",
                             "Model mAP@0.50": f"{model_metrics.get('map50', 0):.3f}",
@@ -163,6 +167,7 @@ def run_targeted_benchmark(limit: int, slicer: str):
             except Exception as e:
                 logger.error(f"Failed: {model_name} [{label}]: {e}")
                 import traceback
+
                 logger.error(traceback.format_exc())
 
     if all_results:
@@ -200,7 +205,7 @@ if __name__ == "__main__":
         type=str,
         default="sahi",
         choices=["sahi", "microslicer"],
-        help="Slicer backend to use (sahi or microslicer)."
+        help="Slicer backend to use (sahi or microslicer).",
     )
     args = parser.parse_args()
 
