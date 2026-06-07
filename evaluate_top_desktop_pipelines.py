@@ -51,7 +51,7 @@ TOP_MODELS = [
     # },
     {
         "name": "rtdetr_l_thermal_sar_3datasets_final_tuning",
-        "path": "desktop_engines/rtdetr_fp16/dynamic/rtdetr_l_thermal_sar_3datasets_final_tuning.engine",
+        "path": "desktop_engines/rtdetr_fp16/batch_1/rtdetr_l_thermal_sar_3datasets_final_tuning.engine",
     }
 ]
 
@@ -70,13 +70,15 @@ PIPELINE_CONFIGS = [
 
 
 def resolve_model_path(model_info: dict) -> str:
-    """Return the dynamic engine path or raise an error if not found."""
-    if os.path.exists(model_info["path"]):
-        logger.info(f"Using DYNAMIC engine: {model_info['path']}")
-        return model_info["path"]
+    """Return the engine path or raise an error if not found."""
+    target_path = model_info.get("path")
+    
+    if target_path and os.path.exists(target_path):
+        logger.info(f"Using engine: {target_path}")
+        return target_path
     else:
         raise FileNotFoundError(
-            f"CRITICAL ERROR: Dynamic engine not found for {model_info['name']} at {model_info['path']}. "
+            f"CRITICAL ERROR: Engine not found for {model_info['name']} at {target_path}. "
             f"Refusing to fall back to unoptimized PyTorch weights."
         )
 
@@ -141,9 +143,7 @@ def run_targeted_benchmark(limit: int, slicer: str):
                             "Engine": os.path.basename(model_path),
                             "Dataset": "master_thermal",
                             "Pipeline Mode": mode,
-                            "Enhancer Type": enhancer
-                            if mode == "adaptive_sr"
-                            else "none",
+                            "Enhancer Type": enhancer if mode == "adaptive_sr" else "none",
                             "Model Recall (AR)": f"{model_metrics.get('recall', 0):.3f}",
                             "Model Recall@0.50": f"{model_metrics.get('recall50', 0):.3f}",
                             "Model mAP@0.50": f"{model_metrics.get('map50', 0):.3f}",

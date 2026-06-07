@@ -16,14 +16,14 @@ def export_rtdetr_last():
     # Output directories
     output_dir = Path("desktop_engines/rtdetr_fp16")
     batch_1_dir = output_dir / "batch_1"
-    dynamic_dir = output_dir / "dynamic"
+    batch_9_dir = output_dir / "batch_9"
 
     batch_1_dir.mkdir(parents=True, exist_ok=True)
-    dynamic_dir.mkdir(parents=True, exist_ok=True)
+    batch_9_dir.mkdir(parents=True, exist_ok=True)
 
     # Destination paths
     batch_1_target = batch_1_dir / f"{model_name}.engine"
-    dynamic_target = dynamic_dir / f"{model_name}.engine"
+    batch_9_target = batch_9_dir / f"{model_name}.engine"
 
     # 1. Export Batch=1 (FP16 Static)
     print(f"\n--- 1/2: Exporting for Batch=1 (FP16, Static Shapes) ---")
@@ -47,26 +47,27 @@ def export_rtdetr_last():
     except Exception as e:
         print(f"[ERROR] Batch=1 export failed: {e}")
 
-    # 2. Export Dynamic Batching (FP16 Dynamic)
-    print(f"\n--- 2/2: Exporting for Dynamic Batching (FP16, Dynamic Shapes for SAHI) ---")
+    # 2. Export Fixed Batch=9 (FP16 Static)
+    print(f"\n--- 2/2: Exporting for Fixed Batch=9 (FP16, Static Shapes for SAHI) ---")
     try:
         model = RTDETR(pt_file)
-        print("Starting TensorRT compilation for Dynamic Batching (FP16)...")
+        print("Starting TensorRT compilation for Fixed Batch=9 (FP16)...")
         exported_path = model.export(
             format="engine",
             int8=False,
             half=True,
-            dynamic=True,   # Required for dynamic batch sizes used in SAHI
-            workspace=8,    # Higher workspace for dynamic layout optimizations
+            dynamic=False,  # Fixed shapes
+            batch=9,        # Fixed batch size of 9
+            workspace=8,    # Workspace for compilation
         )
         
         # Move output file
-        if os.path.exists(dynamic_target):
-            os.remove(dynamic_target)
-        shutil.move(exported_path, dynamic_target)
-        print(f"[SUCCESS] Saved dynamic engine to: {dynamic_target}")
+        if os.path.exists(batch_9_target):
+            os.remove(batch_9_target)
+        shutil.move(exported_path, batch_9_target)
+        print(f"[SUCCESS] Saved fixed batch=9 engine to: {batch_9_target}")
     except Exception as e:
-        print(f"[ERROR] Dynamic export failed: {e}")
+        print(f"[ERROR] Batch=9 export failed: {e}")
 
     print("\nExport process completed.")
 

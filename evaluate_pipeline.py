@@ -1,6 +1,8 @@
 import os
 import json
 import logging
+import queue
+import threading
 import time
 import argparse
 import cv2
@@ -38,6 +40,40 @@ def parse_yolo_labels(lbl_path, img_w, img_h):
 
                 bboxes.append([x_min, y_min, w, h])
     return bboxes
+
+
+class _PrefetchLoader:
+    """
+    Prefetches images and labels on a background thread so that
+    cv2.imread + label parsing never blocks the GPU inference thread.
+    Sentinel value ``None`` marks end-of-stream in the queue.
+    """
+
+    _SENTINEL = None
+
+    def __init__(self, img_files, img_dir, lbl_dir, prefetch: int = 8):
+        self._img_files = img_files
+        self._img_dir = img_dir
+        self._lbl_dir = lbl_dir
+        self._queue: queue.Queue = queue.Queue(maxsize=prefetch)
+        self._thread = threading.Thread(target=self._worker, daemon=True)
+        self._thread.start()
+
+    def _worker(self) -> None:
+        for img_name in self._img_files:
+            img_path = os.path.join(self._img_dir, img_name)
+            lbl_path = os.path.join(self._lbl_dir, os.path.splitext(img_name)[0] + ".txt")
+            frame = cv2.imread(img_path)
+            self._queue.put((img_name, frame, lbl_path))
+        # Signal end-of-stream
+        self._queue.put(self._SENTINEL)
+
+    def __iter__(self):
+        while True:
+            item = self._queue.get()
+            if item is self._SENTINEL:
+                return
+            yield item
 
 
 def evaluate(
@@ -122,14 +158,11 @@ def evaluate(
     total_latency_ms = 0.0
 
     resolved_enhancer_path = None
+    loader = _PrefetchLoader(img_files, img_dir, lbl_dir, prefetch=8)
     with ThermalSARPipeline(config) as pipeline:
-        logger.info("Pipeline Initialized. Starting Inference...")
+        logger.info("Pipeline Initialized. Starting Inference (prefetch loader active)...")
 
-        for img_id, img_name in enumerate(img_files, start=1):
-            img_path = os.path.join(img_dir, img_name)
-            lbl_path = os.path.join(lbl_dir, os.path.splitext(img_name)[0] + ".txt")
-
-            frame = cv2.imread(img_path)
+        for img_id, (img_name, frame, lbl_path) in enumerate(loader, start=1):
             if frame is None:
                 continue
 

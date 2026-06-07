@@ -1,4 +1,6 @@
 import logging
+import queue
+import concurrent.futures
 from typing import List, Tuple, Optional
 import numpy as np
 import torch
@@ -18,33 +20,58 @@ class MicroSlicer:
     """
     def __init__(self, config: PipelineConfig) -> None:
         self.config = config
-        self._model = None
+        self._model_pool = queue.Queue()
+        self._executor = None
         self._cached_slices: Optional[List[Tuple[int, int, int, int]]] = None
         self._last_h: int = 0
         self._last_w: int = 0
         self._class_names = None
         self._is_rtdetr: bool = False
+        self._initialized = False
 
     def initialize(self, model_path: str) -> None:
-        logger.info("Initializing MicroSlicer (Batched) from: %s", model_path)
+        num_workers = self.config.sahi_batch_size
+        logger.info("Initializing MicroSlicer (Multi-Worker) with %d workers from: %s", num_workers, model_path)
         
-        # Load the appropriate Ultralytics model wrapper
-        if "rtdetr" in model_path.lower():
-            self._model = RTDETR(model_path)
-            self._is_rtdetr = True
-        else:
-            self._model = YOLO(model_path, task="detect")
-            self._is_rtdetr = False
+        # Load multiple model instances into a queue for thread-safe access
+        for _ in range(num_workers):
+            if "rtdetr" in model_path.lower():
+                model = RTDETR(model_path)
+                self._is_rtdetr = True
+            else:
+                model = YOLO(model_path, task="detect")
+                self._is_rtdetr = False
+            self._model_pool.put(model)
+            
+        self._executor = concurrent.futures.ThreadPoolExecutor(max_workers=num_workers)
+        self._initialized = True
             
         logger.info(
-            "MicroSlicer ready — slice=%dx%d, batch_size=%d",
+            "MicroSlicer Multi-Worker pool ready — slice=%dx%d, workers=%d",
             self.config.sahi_slice_width,
             self.config.sahi_slice_height,
-            self.config.sahi_batch_size
+            num_workers
         )
         
         if self.config.warmup_frames > 0:
             self._warmup()
+
+    def _run_inference(self, img: np.ndarray) -> list:
+        """Helper to pull a model from the pool, run inference, and return it."""
+        model = self._model_pool.get()
+        try:
+            results = model(
+                img, 
+                device=self.config.model_device, 
+                conf=self.config.model_confidence, 
+                verbose=False
+            )
+            # Store class names on the first successful pass
+            if self._class_names is None and len(results) > 0:
+                self._class_names = results[0].names
+            return results
+        finally:
+            self._model_pool.put(model)
 
     def _warmup(self) -> None:
         logger.info("Warming up GPU with %d dummy frames...", self.config.warmup_frames)
@@ -54,8 +81,7 @@ class MicroSlicer:
             dtype=np.uint8
         )
         for _ in range(self.config.warmup_frames):
-            # Pass a single frame for warmup
-            self._model(dummy, device=self.config.model_device, verbose=False)
+            self._run_inference(dummy)
         logger.info("GPU warmup complete.")
 
     def _get_slice_bboxes(self, image_h: int, image_w: int) -> List[Tuple[int, int, int, int]]:
@@ -91,17 +117,7 @@ class MicroSlicer:
 
     def detect_standard(self, frame: np.ndarray) -> List[Detection]:
         self._check_initialized()
-        
-        results = self._model(
-            frame, 
-            device=self.config.model_device, 
-            conf=self.config.model_confidence,
-            verbose=False
-        )[0]
-        
-        if self._class_names is None:
-            self._class_names = results.names
-            
+        results = self._run_inference(frame)[0]
         return self._parse_results([results], [(0, 0, frame.shape[1], frame.shape[0])])
 
     def detect_sahi(self, frame: np.ndarray) -> List[Detection]:
@@ -110,27 +126,14 @@ class MicroSlicer:
         slice_bboxes = self._get_slice_bboxes(h, w)
         
         slices = [frame[y1:y2, x1:x2] for (x1, y1, x2, y2) in slice_bboxes]
-        batch_size = self.config.sahi_batch_size
         
         all_detections = []
         
-        # Process in batches
-        for i in range(0, len(slices), batch_size):
-            batch_slices = slices[i:i + batch_size]
-            batch_bboxes = slice_bboxes[i:i + batch_size]
-            
-            # Ultralytics natively batches a list of numpy arrays
-            results_list = self._model(
-                batch_slices,
-                device=self.config.model_device,
-                conf=self.config.model_confidence,
-                verbose=False
-            )
-            
-            if self._class_names is None and len(results_list) > 0:
-                self._class_names = results_list[0].names
-                
-            batch_detections = self._parse_results(results_list, batch_bboxes)
+        # Dispatch all slices concurrently to the thread pool
+        results_list_of_lists = list(self._executor.map(self._run_inference, slices))
+        
+        for results, bbox in zip(results_list_of_lists, slice_bboxes):
+            batch_detections = self._parse_results(results, [bbox])
             all_detections.extend(batch_detections)
             
         return self._apply_nms(all_detections)
@@ -177,5 +180,5 @@ class MicroSlicer:
         return [detections[i] for i in keep_indices.tolist()]
 
     def _check_initialized(self) -> None:
-        if self._model is None:
+        if not self._initialized:
             raise RuntimeError("MicroSlicer not initialized. Call initialize() first.")

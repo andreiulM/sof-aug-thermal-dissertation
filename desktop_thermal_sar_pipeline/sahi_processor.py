@@ -7,8 +7,9 @@ import cv2
 import numpy as np
 
 from sahi import AutoDetectionModel
-from sahi.predict import get_prediction, get_sliced_prediction
-from sahi.prediction import PredictionResult
+from sahi.predict import get_prediction, get_sliced_prediction, POSTPROCESS_NAME_TO_CLASS
+from sahi.prediction import PredictionResult, ObjectPrediction
+from sahi.slicing import slice_image
 
 from desktop_thermal_sar_pipeline.config import PipelineConfig
 from desktop_thermal_sar_pipeline.detector import Detection
@@ -52,6 +53,7 @@ class SAHIProcessor:
         )
         for _ in range(self.config.warmup_frames):
             get_prediction(dummy, self._detection_model, verbose=0)
+                
         logger.info("GPU warmup complete.")
 
     def detect_standard(self, frame: np.ndarray) -> List[Detection]:
@@ -65,21 +67,81 @@ class SAHIProcessor:
 
     def detect_sahi(self, frame: np.ndarray) -> List[Detection]:
         self._check_initialized()
-        result = get_sliced_prediction(
-            image=frame,  # Already 3CH
-            detection_model=self._detection_model,
+        
+        # 1. Slice image
+        slice_image_result = slice_image(
+            image=frame,
             slice_height=self.config.sahi_slice_height,
             slice_width=self.config.sahi_slice_width,
             overlap_height_ratio=self.config.sahi_overlap_ratio_h,
             overlap_width_ratio=self.config.sahi_overlap_ratio_w,
-            postprocess_type=self.config.sahi_postprocess_type,
-            postprocess_match_metric=self.config.sahi_postprocess_match_metric,
-            postprocess_match_threshold=self.config.sahi_postprocess_match_threshold,
-            postprocess_class_agnostic=self.config.sahi_postprocess_class_agnostic,
-            perform_standard_pred=self.config.sahi_perform_standard_pred,
-            verbose=0,
         )
-        return self._convert(result)
+        
+        # 2. Get underlying YOLO model
+        yolo_model = self._detection_model.model
+        
+        # 3. Predict slices sequentially to support batch=1 TRT engines safely
+        images = slice_image_result.images
+        results = []
+        for img in images:
+            results.extend(yolo_model(img, verbose=False))
+        
+        object_prediction_list = []
+        
+        # 4. Process results and apply shifts
+        for i, result in enumerate(results):
+            shift_amount = slice_image_result.starting_pixels[i]
+            
+            boxes = result.boxes.xyxy.cpu().numpy()
+            scores = result.boxes.conf.cpu().numpy()
+            classes = result.boxes.cls.cpu().numpy()
+            
+            for box, score, cls in zip(boxes, scores, classes):
+                x1, y1, x2, y2 = box
+                x1 += shift_amount[0]
+                x2 += shift_amount[0]
+                y1 += shift_amount[1]
+                y2 += shift_amount[1]
+                
+                object_prediction_list.append(
+                    ObjectPrediction(
+                        bbox=[x1, y1, x2, y2],
+                        category_id=int(cls),
+                        score=float(score),
+                        category_name=self._detection_model.category_mapping.get(str(int(cls)), str(int(cls))),
+                        shift_amount=[0,0] # shifted manually
+                    )
+                )
+
+        # 5. Optional Standard Prediction
+        if self.config.sahi_perform_standard_pred:
+            standard_result = get_prediction(
+                image=frame,
+                detection_model=self._detection_model,
+                shift_amount=[0, 0],
+                full_shape=[frame.shape[0], frame.shape[1]],
+                verbose=0
+            )
+            object_prediction_list.extend(standard_result.object_prediction_list)
+
+        # 6. Postprocess
+        postprocess_constructor = POSTPROCESS_NAME_TO_CLASS[self.config.sahi_postprocess_type]
+        postprocess = postprocess_constructor(
+            match_threshold=self.config.sahi_postprocess_match_threshold,
+            match_metric=self.config.sahi_postprocess_match_metric,
+            class_agnostic=self.config.sahi_postprocess_class_agnostic,
+        )
+        
+        if len(object_prediction_list) > 1:
+            object_prediction_list = postprocess(object_prediction_list)
+            
+        # Create a mock PredictionResult for _convert
+        mock_result = PredictionResult(
+            image=frame,
+            object_prediction_list=object_prediction_list
+        )
+            
+        return self._convert(mock_result)
 
     def _check_initialized(self) -> None:
         if self._detection_model is None:
