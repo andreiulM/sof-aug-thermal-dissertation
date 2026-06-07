@@ -35,10 +35,18 @@ def parse_yolo_labels(label_path, img_w, img_h):
     return boxes
 
 
-def run_benchmarks():
-    engine_files = glob.glob(os.path.join(ENGINES_DIR, "*.engine"))
+def run_benchmarks(engine_path=None, engines_dir=None):
+    if engine_path:
+        if not os.path.exists(engine_path):
+            print(f"[ERROR] Engine file not found: {engine_path}")
+            return
+        engine_files = [engine_path]
+    else:
+        target_dir = engines_dir or ENGINES_DIR
+        engine_files = glob.glob(os.path.join(target_dir, "*.engine"))
+
     if not engine_files:
-        print(f"No engines found in {ENGINES_DIR}")
+        print(f"No engines found.")
         return
 
     print(f"Found {len(engine_files)} engines to evaluate.")
@@ -200,4 +208,12 @@ def run_benchmarks():
 
 
 if __name__ == "__main__":
-    run_benchmarks()
+    import argparse
+    parser = argparse.ArgumentParser(description="Evaluate desktop engines on COCO metrics.")
+    parser.add_argument("--engine", type=str, default=None, 
+                        help="Path to a single specific .engine file to evaluate.")
+    parser.add_argument("--engines-dir", type=str, default=None,
+                        help="Custom directory to find .engine files (defaults to desktop_engines/rtdetr_fp16/batch_1).")
+    
+    args = parser.parse_args()
+    run_benchmarks(engine_path=args.engine, engines_dir=args.engines_dir)

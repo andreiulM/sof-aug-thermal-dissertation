@@ -34,28 +34,32 @@ SPLIT = "test"
 
 # Top 3 models — use dynamic engines where available, .pt fallback otherwise
 TOP_MODELS = [
+    # {
+    #     "name": "rtdetr_l_thermal_sar2",
+    #     "path": "desktop_engines/dynamic_batch9/rtdetr_l_thermal_sar2.engine",
+    #     "fallback_pt": "runs/detect/rtdetr_l_thermal_sar2/weights/best.pt",
+    # },
+    # {
+    #     "name": "yolo26s_thermal_sar_3datasets2",
+    #     "path": "desktop_engines/dynamic_batch9/yolo26s_thermal_sar_3datasets2.engine",
+    #     "fallback_pt": "runs/detect/yolo26s_thermal_sar_3datasets2/weights/best.pt",
+    # },
+    # {
+    #     "name": "yolo26n_thermal_sar2",
+    #     "path": "desktop_engines/dynamic_batch9/yolo26n_thermal_sar2.engine",
+    #     "fallback_pt": "runs/detect/yolo26n_thermal_sar2/weights/best.pt",
+    # },
     {
-        "name": "rtdetr_l_thermal_sar2",
-        "path": "desktop_engines/dynamic_batch9/rtdetr_l_thermal_sar2.engine",
-        "fallback_pt": "runs/detect/rtdetr_l_thermal_sar2/weights/best.pt",
-    },
-    {
-        "name": "yolo26s_thermal_sar_3datasets2",
-        "path": "desktop_engines/dynamic_batch9/yolo26s_thermal_sar_3datasets2.engine",
-        "fallback_pt": "runs/detect/yolo26s_thermal_sar_3datasets2/weights/best.pt",
-    },
-    {
-        "name": "yolo26n_thermal_sar2",
-        "path": "desktop_engines/dynamic_batch9/yolo26n_thermal_sar2.engine",
-        "fallback_pt": "runs/detect/yolo26n_thermal_sar2/weights/best.pt",
-    },
+        "name": "rtdetr_l_thermal_sar_3datasets_final_tuning",
+        "path": "desktop_engines/rtdetr_fp16/dynamic/rtdetr_l_thermal_sar_3datasets_final_tuning.engine",
+    }
 ]
 
 # Pipeline configurations to benchmark (same set as run_all_benchmarks.py)
 PIPELINE_CONFIGS = [
-    #    {"mode": "adaptive", "enhancer": "clahe", "label": "adaptive_none"},
-    #    {"mode": "force_sahi", "enhancer": "clahe", "label": "force_sahi_none"},
-    #    {"mode": "adaptive_sr", "enhancer": "clahe", "label": "adaptive_sr_clahe"},
+    {"mode": "adaptive", "enhancer": "clahe", "label": "adaptive_none"},
+    {"mode": "force_sahi", "enhancer": "clahe", "label": "force_sahi_none"},
+    {"mode": "adaptive_sr", "enhancer": "clahe", "label": "adaptive_sr_clahe"},
     {
         "mode": "adaptive_sr",
         "enhancer": "realesrgan",
@@ -176,7 +180,7 @@ def run_targeted_benchmark(limit: int, slicer: str):
 
         output_csv = os.path.join(
             "desktop_final_benchmark",
-            f"top3_pipeline_benchmark_{timestamp}.csv",
+            f"rt_detr_3datasets_pipeline_benchmark_{timestamp}.csv",
         )
         os.makedirs("desktop_final_benchmark", exist_ok=True)
         df.to_csv(output_csv, index=False)

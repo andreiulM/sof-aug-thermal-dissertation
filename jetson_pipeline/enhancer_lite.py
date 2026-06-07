@@ -17,25 +17,27 @@ class TRTSwinIR:
     TensorRT engine wrapper for SwinIR execution using PyTorch zero-copy CUDA memory.
     Supports both TensorRT 8.x/9.x and TensorRT 10.x.
     """
+
     def __init__(self, engine_path: str):
         import tensorrt as trt
         import torch
 
         self.logger = trt.Logger(trt.Logger.WARNING)
         self.runtime = trt.Runtime(self.logger)
-        
+
         with open(engine_path, "rb") as f:
             self.engine = self.runtime.deserialize_cuda_engine(f.read())
-            
+
         self.context = self.engine.create_execution_context()
         self.is_trt10 = not hasattr(self.engine, "get_binding_index")
-        
+
         if not self.is_trt10:
             self.input_idx = self.engine.get_binding_index("input")
             self.output_idx = self.engine.get_binding_index("output")
 
     def __call__(self, x: torch.Tensor) -> torch.Tensor:
         import torch
+
         if self.is_trt10:
             self.context.set_input_shape("input", x.shape)
             output_shape = self.context.get_tensor_shape("output")
@@ -68,10 +70,10 @@ class EnhancerLite:
         self.config = config
         self.scale = config.sr_scale
         self.method = config.sr_method  # "swinir" | "dnn" | "bicubic"
-        self.sr = None             # OpenCV DNN handle
-        self._swinir = None        # SwinIR model handle (PyTorch or TRT)
+        self.sr = None  # OpenCV DNN handle
+        self._swinir = None  # SwinIR model handle (PyTorch or TRT)
         self._swinir_device = None  # torch.device used for SwinIR
-        self._is_engine = False     # Flag for TensorRT engine mode
+        self._is_engine = False  # Flag for TensorRT engine mode
 
         if self.method == "swinir":
             self._init_swinir()
@@ -79,13 +81,7 @@ class EnhancerLite:
             self._init_dnn()
 
         if self.method == "bicubic":
-            logger.info(
-                "EnhancerLite: Bicubic interpolation (scale x%d)", self.scale
-            )
-
-    # ------------------------------------------------------------------
-    # Initializers
-    # ------------------------------------------------------------------
+            logger.info("EnhancerLite: Bicubic interpolation (scale x%d)", self.scale)
 
     def _init_swinir(self):
         """Load SwinIR-Light model. Checks for a TensorRT engine first, then falls back to PyTorch .pth."""
@@ -109,14 +105,22 @@ class EnhancerLite:
 
             if engine_path:
                 try:
-                    logger.info("EnhancerLite: Found SwinIR TensorRT engine at %s, loading...", engine_path)
+                    logger.info(
+                        "EnhancerLite: Found SwinIR TensorRT engine at %s, loading...",
+                        engine_path,
+                    )
                     self._swinir = TRTSwinIR(engine_path)
                     self._swinir_device = torch.device("cuda")
                     self._is_engine = True
-                    logger.info("EnhancerLite: SwinIR TensorRT Engine loaded successfully.")
+                    logger.info(
+                        "EnhancerLite: SwinIR TensorRT Engine loaded successfully."
+                    )
                     return
                 except Exception as trt_exc:
-                    logger.warning("EnhancerLite: Failed to load SwinIR TensorRT engine (%s). Falling back to PyTorch...", trt_exc)
+                    logger.warning(
+                        "EnhancerLite: Failed to load SwinIR TensorRT engine (%s). Falling back to PyTorch...",
+                        trt_exc,
+                    )
 
             # 2. PyTorch .pth Fallback
             from jetson_pipeline.swinir_arch import build_swinir_light_x2
@@ -124,7 +128,9 @@ class EnhancerLite:
             search_paths = [
                 os.path.join("weights", "swinir_thermal_e260.pth"),
                 os.path.join("weights", "swinir_realsr_x2.pth"),
-                os.path.join("weights", "002_lightweightSR_DIV2K_s64w8_SwinIR-S_x2.pth")
+                os.path.join(
+                    "weights", "002_lightweightSR_DIV2K_s64w8_SwinIR-S_x2.pth"
+                ),
             ]
             weight_path = None
             for path in search_paths:
@@ -134,9 +140,7 @@ class EnhancerLite:
 
             if not weight_path:
                 raise FileNotFoundError(
-                    "SwinIR weights not found locally in weights/ folder. "
-                    "Download from: https://github.com/JingyunLiang/SwinIR/releases "
-                    "(002_lightweightSR_DIV2K_s64w8_SwinIR-S_x2.pth)"
+                    "SwinIR weights not found locally in weights/ folder."
                 )
 
             device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -169,9 +173,7 @@ class EnhancerLite:
             )
 
         except Exception as exc:  # pylint: disable=broad-except
-            logger.error(
-                "EnhancerLite: SwinIR init failed: %s", exc
-            )
+            logger.error("EnhancerLite: SwinIR init failed: %s", exc)
             raise
 
     def _init_dnn(self):
@@ -192,13 +194,10 @@ class EnhancerLite:
                 )
         except (ImportError, AttributeError) as exc:
             logger.error(
-                "EnhancerLite: opencv-contrib-python (dnn_superres) not available: %s", exc
+                "EnhancerLite: opencv-contrib-python (dnn_superres) not available: %s",
+                exc,
             )
             raise
-
-    # ------------------------------------------------------------------
-    # Inference
-    # ------------------------------------------------------------------
 
     def enhance(self, frame: np.ndarray) -> Tuple[np.ndarray, float]:
         """Upscale frame by self.scale. Returns (enhanced_bgr, latency_ms)."""
@@ -239,4 +238,3 @@ class EnhancerLite:
         out_np = (out.permute(1, 2, 0).cpu().numpy() * 255.0).astype(np.uint8)
         enhanced = cv2.cvtColor(out_np, cv2.COLOR_RGB2BGR)
         return enhanced
-

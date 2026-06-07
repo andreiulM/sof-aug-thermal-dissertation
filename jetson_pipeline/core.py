@@ -1,5 +1,6 @@
 from typing import Tuple
 
+
 class Detection:
     def __init__(
         self,
@@ -7,7 +8,7 @@ class Detection:
         confidence: float,
         class_id: int,
         class_name: str = "person",
-        age: int = 0
+        age: int = 0,
     ):
         self.bbox = bbox
         self.confidence = confidence
@@ -35,6 +36,7 @@ class Detection:
     def is_small_target(self, max_size: int = 30) -> bool:
         return max(self.width, self.height) <= max_size
 
+
 class PipelineConfigLite:
     def __init__(self, **kwargs):
         self.frame_width: int = kwargs.get("frame_width", 640)
@@ -51,9 +53,9 @@ class PipelineConfigLite:
         self.sr_trigger_size_px: int = kwargs.get("sr_trigger_size_px", 20)
         self.sr_scale: int = kwargs.get("sr_scale", 2)
         # sr_method selects the SR backend for EnhancerLite:
-        #   "swinir"  – SwinIR-Light x2 (neural SR, requires swinir_realsr_x2.pth)
+        #   "swinir"  – SwinIR-Light x2 (requires swinir_realsr_x2.pth)
         #   "dnn"     – OpenCV ESPCN (requires ESPCN_x2.pb)
-        #   "bicubic" – OpenCV INTER_CUBIC (zero-dependency fallback)
+        #   "bicubic" – OpenCV INTER_CUBIC
         self.sr_method: str = kwargs.get("sr_method", "bicubic")
         self.target_class_ids: Tuple[int, ...] = kwargs.get("target_class_ids", (0,))
         self.warmup_frames: int = kwargs.get("warmup_frames", 5)
