@@ -3,11 +3,12 @@ import glob
 import yaml
 import cv2
 import argparse
+import random
 from pathlib import Path
 from tqdm import tqdm
 
 def slice_yolo_dataset(yaml_path: str, output_yaml_path: str, slice_w: int, slice_h: int, 
-                       overlap_ratio: float, min_overlap_ratio: float, keep_empty: bool):
+                       overlap_ratio: float, min_overlap_ratio: float, keep_empty: bool, empty_fraction: float = 0.1):
     print(f"Loading dataset YAML from: {yaml_path}")
     if not os.path.exists(yaml_path):
         print(f"[ERROR] Cannot find YAML file: {yaml_path}")
@@ -55,7 +56,7 @@ def slice_yolo_dataset(yaml_path: str, output_yaml_path: str, slice_w: int, slic
             out_img_dir = base_path / Path(*parts)
             
             # Label directory path mapping
-            lbl_parts = list(Path(str(lbl_dir).relative_to(base_path)).parts)
+            lbl_parts = list(lbl_dir.relative_to(base_path).parts)
             if len(lbl_parts) > 0:
                 lbl_parts[0] = lbl_parts[0] + "_sliced"
             out_lbl_dir = base_path / Path(*lbl_parts)
@@ -166,7 +167,15 @@ def slice_yolo_dataset(yaml_path: str, output_yaml_path: str, slice_w: int, slic
                                         slice_boxes.append((cls_id, new_xc, new_yc, new_w, new_h))
                         
                         # Decide whether to save slice
-                        if len(slice_boxes) > 0 or keep_empty:
+                        save_slice = False
+                        if len(slice_boxes) > 0:
+                            save_slice = True
+                        elif keep_empty:
+                            save_slice = True
+                        elif random.random() < empty_fraction:
+                            save_slice = True
+                            
+                        if save_slice:
                             slice_name = f"{stem}_slice_{yc}_{xc}"
                             out_img_path = out_img_dir / f"{slice_name}{ext}"
                             out_lbl_path = out_lbl_dir / f"{slice_name}.txt"
@@ -221,6 +230,8 @@ if __name__ == "__main__":
                         help="Minimum area ratio overlap to keep a bounding box.")
     parser.add_argument("--keep-empty", action="store_true", 
                         help="If set, keeps empty patches (background tiles) with no targets.")
+    parser.add_argument("--empty-fraction", type=float, default=0.1, 
+                        help="Fraction of empty patches to keep randomly (e.g., 0.1 for 10 percent) if keep-empty is not set.")
     parser.add_argument("--include-original", action="store_true",
                         help="If set, includes the original full-resolution images and labels alongside the sliced ones.")
     
@@ -232,5 +243,6 @@ if __name__ == "__main__":
         slice_h=args.slice_h,
         overlap_ratio=args.overlap,
         min_overlap_ratio=args.min_overlap_ratio,
-        keep_empty=args.keep_empty
+        keep_empty=args.keep_empty,
+        empty_fraction=args.empty_fraction
     )

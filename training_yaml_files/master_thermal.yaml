@@ -4,12 +4,12 @@ path: ./
 train: 
   - hit_uav_dataset/images/train
   - wisard_dataset/images/train
-  - rgbt_dataset/images/train
+  # - rgbt_dataset/images/train
 
 val: 
   - hit_uav_dataset/images/val
   - wisard_dataset/images/val
-  - rgbt_dataset/images/val
+  # - rgbt_dataset/images/val
 
 test:
   - wisard_dataset/images/test

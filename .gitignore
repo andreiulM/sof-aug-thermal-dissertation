@@ -3,6 +3,8 @@ WiSARDv1/
 HIT-UAV-Infrared-Thermal-Dataset/
 
 # Private stuff
+wisard_dataset_sliced/
+hit_uav_dataset_sliced/
 
 # Python caching
 __pycache__/

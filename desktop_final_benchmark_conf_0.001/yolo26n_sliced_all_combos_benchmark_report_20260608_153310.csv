@@ -1,0 +1,6 @@
+Model,Dataset,Pipeline Mode,Enhancer Type,Model Recall (AR),Model Recall@0.50,Model mAP@0.50,Model AP_small,Model AR_small,Pipeline Recall (AR),Pipeline Recall@0.50,Pipeline mAP@0.50,Pipeline AP_small,Pipeline AR_small,Pipeline Latency (ms),Pipeline Boost (Recall AR),Pipeline Boost (Recall@0.50),Pipeline Boost (mAP@0.50),Pipeline Boost (AP_small)
+yolo26n_thermal_sliced-3,master_thermal,force_sahi,none,0.147,0.405,0.252,0.058,0.124,0.42,0.748,0.587,0.294,0.42,56.23,0.274,0.342,0.335,0.236
+yolo26n_thermal_sliced-3,master_thermal,adaptive,none,0.147,0.405,0.252,0.058,0.124,0.407,0.732,0.582,0.287,0.404,115.29,0.26,0.327,0.33,0.229
+yolo26n_thermal_sliced-3,master_thermal,adaptive_sr,clahe,0.147,0.405,0.252,0.058,0.124,0.288,0.606,0.399,0.156,0.286,266.51,0.142,0.201,0.146,0.098
+yolo26n_thermal_sliced-3,master_thermal,adaptive_sr,realesrgan,0.147,0.405,0.252,0.058,0.124,0.034,0.061,0.06,0.021,0.02,253.7,-0.112,-0.344,-0.192,-0.037
+yolo26n_thermal_sliced-3,master_thermal,adaptive_sr,swinir,0.147,0.405,0.252,0.058,0.124,0.034,0.061,0.057,0.02,0.02,431.27,-0.112,-0.344,-0.196,-0.038

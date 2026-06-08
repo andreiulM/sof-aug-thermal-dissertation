@@ -1,0 +1,15 @@
+Model,Dataset,Pipeline Mode,Enhancer Type,Model Recall (AR),Model Recall@0.50,Model mAP@0.50,Model AP_small,Model AR_small,Pipeline Recall (AR),Pipeline Recall@0.50,Pipeline mAP@0.50,Pipeline AP_small,Pipeline AR_small,Pipeline Latency (ms),Pipeline Boost (Recall AR),Pipeline Boost (Recall@0.50),Pipeline Boost (mAP@0.50),Pipeline Boost (AP_small)
+rtdetr_l_thermal_sar,master_thermal,force_sahi,none,0.504,0.847,0.586,0.292,0.5,0.498,0.839,0.561,0.326,0.506,190.03,-0.007,-0.008,-0.025,0.034
+rtdetr_l_thermal_sar4,master_thermal,force_sahi,none,0.442,0.741,0.428,0.246,0.436,0.471,0.798,0.519,0.302,0.479,228.5,0.029,0.057,0.091,0.056
+yolo26s_thermal_sar_3datasets2,master_thermal,force_sahi,none,0.501,0.777,0.613,0.354,0.501,0.458,0.753,0.498,0.289,0.473,22.95,-0.043,-0.023,-0.114,-0.065
+rtdetr_l_thermal_sar_3datasets_final_tuning,master_thermal,force_sahi,none,0.491,0.857,0.551,0.267,0.487,0.454,0.803,0.499,0.277,0.465,202.44,-0.037,-0.054,-0.052,0.011
+yolo26n_thermal_highres_1024,master_thermal,force_sahi,none,0.451,0.676,0.571,0.346,0.45,0.439,0.695,0.543,0.308,0.446,63.54,-0.011,0.019,-0.028,-0.038
+yolo26n_thermal_highres_1024_adjusted2,master_thermal,force_sahi,none,0.493,0.76,0.626,0.365,0.489,0.435,0.722,0.534,0.295,0.443,64.72,-0.058,-0.038,-0.092,-0.071
+rtdetr_l_thermal_sar3,master_thermal,force_sahi,none,0.404,0.764,0.463,0.186,0.392,0.432,0.81,0.508,0.262,0.435,227.28,0.028,0.046,0.046,0.076
+yolo26n_thermal_sar2,master_thermal,force_sahi,none,0.458,0.724,0.54,0.307,0.457,0.425,0.722,0.54,0.291,0.439,21.45,-0.033,-0.001,0.0,-0.016
+rtdetr_l_thermal_sar2,master_thermal,force_sahi,none,0.498,0.817,0.614,0.319,0.494,0.421,0.768,0.557,0.288,0.426,52.08,-0.077,-0.049,-0.058,-0.032
+yolo26n_thermal_sar,master_thermal,force_sahi,none,0.349,0.533,0.462,0.283,0.354,0.374,0.622,0.492,0.275,0.387,55.92,0.025,0.09,0.03,-0.007
+rtdetr_l_thermal_sar_3datasets_adjusted,master_thermal,force_sahi,none,0.381,0.746,0.481,0.234,0.385,0.367,0.691,0.419,0.222,0.378,227.02,-0.014,-0.055,-0.062,-0.011
+yolo26s_thermal_sar4,master_thermal,force_sahi,none,0.329,0.519,0.426,0.25,0.33,0.361,0.575,0.439,0.254,0.376,59.99,0.032,0.056,0.013,0.003
+yolo26s_thermal_sar3,master_thermal,force_sahi,none,0.339,0.638,0.445,0.213,0.339,0.326,0.657,0.478,0.225,0.333,60.17,-0.012,0.018,0.032,0.012
+yolo26s_hit_uav_person2,master_thermal,force_sahi,none,0.227,0.454,0.206,0.087,0.242,0.221,0.431,0.231,0.104,0.236,59.66,-0.006,-0.023,0.025,0.018

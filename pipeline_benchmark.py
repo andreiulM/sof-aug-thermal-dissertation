@@ -12,7 +12,7 @@ MODEL_RUNS_DIR = "runs/detect"
 DEVICE = "0"
 SPLIT = "test"
 
-def run_comprehensive_benchmark(pipeline_mode: str, enhancer_type: str, max_images: int, slicer: str = "sahi", only_engines: bool = False, custom_timestamp: str = None):
+def run_comprehensive_benchmark(pipeline_mode: str, enhancer_type: str, max_images: int, slicer: str = "sahi", only_engines: bool = False, custom_timestamp: str = None, specific_model: str = None):
     timestamp = custom_timestamp or time.strftime("%Y%m%d_%H%M%S")
     
     # Clean name for files
@@ -30,7 +30,9 @@ def run_comprehensive_benchmark(pipeline_mode: str, enhancer_type: str, max_imag
     logger = logging.getLogger("pipeline_benchmark")
 
     # Find models
-    if only_engines:
+    if specific_model:
+        model_paths = [specific_model]
+    elif only_engines:
         model_paths = glob.glob(os.path.join("desktop_engines/dynamic_batch9", "*.engine"))
     else:
         model_paths = glob.glob(
@@ -176,6 +178,12 @@ if __name__ == "__main__":
         default=None,
         help="Optional custom timestamp suffix for benchmark CSV and log outputs."
     )
+    parser.add_argument(
+        "--model",
+        type=str,
+        default=None,
+        help="Path to a specific model to benchmark."
+    )
     args = parser.parse_args()
     logging.getLogger("ultralytics").setLevel(logging.ERROR)
     
@@ -185,5 +193,6 @@ if __name__ == "__main__":
         max_images=args.limit,
         slicer=args.slicer,
         only_engines=args.only_engines,
-        custom_timestamp=args.timestamp
+        custom_timestamp=args.timestamp,
+        specific_model=args.model
     )

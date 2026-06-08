@@ -6,7 +6,7 @@ import logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger("run_all_benchmarks")
 
-def run_sequencer(limit: int, slicer: str = "sahi", only_engines: bool = False):
+def run_sequencer(limit: int, slicer: str = "sahi", only_engines: bool = False, specific_model: str = None):
     import os
     import time
     sequencer_timestamp = time.strftime("%Y%m%d_%H%M%S")
@@ -24,12 +24,12 @@ def run_sequencer(limit: int, slicer: str = "sahi", only_engines: bool = False):
         {"mode": "adaptive_sr", "enhancer": "clahe"},      # CLAHE Contrast Enhancement
         {"mode": "adaptive_sr", "enhancer": "swinir"},     # SwinIR lightweight SR
         {"mode": "adaptive_sr", "enhancer": "realesrgan"},  # Custom fine-tuned ESRGAN
-        {"mode": "force_sahi", "enhancer": "clahe"},       # Force SAHI slicing on every frame
+        {"mode": "force_sahi", "enhancer": "clahe"},       # Force slicing on every frame (no enhancer is loaded/used in force_sahi mode)
     ]
 
     logger.info("==================================================")
     logger.info("STARTING PIPELINE BENCHMARK MASTER SEQUENCER")
-    logger.info("Evaluating all 5 major configs on 'master_thermal' dataset.")
+    logger.info(f"Evaluating all {len(configurations)} major configs on 'master_thermal' dataset.")
     logger.info(f"Target limit per run: {limit if limit > 0 else 'All images'}")
     logger.info("==================================================")
 
@@ -37,7 +37,7 @@ def run_sequencer(limit: int, slicer: str = "sahi", only_engines: bool = False):
         mode = config["mode"]
         enh = config["enhancer"]
         
-        logger.info(f"\n[RUN {i}/5] Launching pipeline_benchmark with Mode: {mode}, Enhancer: {enh if mode == 'adaptive_sr' else 'none'}")
+        logger.info(f"\n[RUN {i}/{len(configurations)}] Launching pipeline_benchmark with Mode: {mode}, Enhancer: {enh if mode == 'adaptive_sr' else 'none'}")
         
         # Build command
         cmd = [
@@ -51,13 +51,15 @@ def run_sequencer(limit: int, slicer: str = "sahi", only_engines: bool = False):
         ]
         if only_engines:
             cmd.append("--only-engines")
+        if specific_model:
+            cmd.extend(["--model", specific_model])
         
         try:
             # Run the benchmark subprocess synchronously and stream output
             subprocess.run(cmd, check=True)
-            logger.info(f"[RUN {i}/5] Completed successfully.")
+            logger.info(f"[RUN {i}/{len(configurations)}] Completed successfully.")
         except subprocess.CalledProcessError as e:
-            logger.error(f"[RUN {i}/5] Failed during execution of {mode} with {enh}: {e}")
+            logger.error(f"[RUN {i}/{len(configurations)}] Failed during execution of {mode} with {enh}: {e}")
             raise RuntimeError(f"Hard failure: Benchmarking sequencer failed on run {i}.") from e
 
     logger.info("\n==================================================")
@@ -165,7 +167,7 @@ if __name__ == "__main__":
         "--slicer",
         type=str,
         choices=["sahi", "microslicer"],
-        default="sahi",
+        default="microslicer",
         help="Slicer backend to use (sahi or microslicer)."
     )
     parser.add_argument(
@@ -173,6 +175,12 @@ if __name__ == "__main__":
         action="store_true",
         help="Only evaluate models that have .engine files present in desktop_engines/dynamic_batch9."
     )
+    parser.add_argument(
+        "--model",
+        type=str,
+        default=None,
+        help="Path to a specific model to benchmark."
+    )
     args = parser.parse_args()
     
-    run_sequencer(limit=args.limit, slicer=args.slicer, only_engines=args.only_engines)
+    run_sequencer(limit=args.limit, slicer=args.slicer, only_engines=args.only_engines, specific_model=args.model)
