@@ -68,11 +68,19 @@ class SAHIProcessor:
     def detect_sahi(self, frame: np.ndarray) -> List[Detection]:
         self._check_initialized()
         
+        # Calculate dynamic slice dimensions based on upscale scale
+        img_h, img_w = frame.shape[:2]
+        scale_w = img_w / self.config.frame_width
+        scale_h = img_h / self.config.frame_height
+        
+        slice_h = int(self.config.sahi_slice_height * scale_h)
+        slice_w = int(self.config.sahi_slice_width * scale_w)
+        
         # 1. Slice image
         slice_image_result = slice_image(
             image=frame,
-            slice_height=self.config.sahi_slice_height,
-            slice_width=self.config.sahi_slice_width,
+            slice_height=slice_h,
+            slice_width=slice_w,
             overlap_height_ratio=self.config.sahi_overlap_ratio_h,
             overlap_width_ratio=self.config.sahi_overlap_ratio_w,
         )

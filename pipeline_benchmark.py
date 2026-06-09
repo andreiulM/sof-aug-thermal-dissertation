@@ -6,7 +6,6 @@ import logging
 import argparse
 from evaluate_pipeline import evaluate as run_pipeline_eval
 
-# Dataset path is fixed to the physical directory, but labeled as "master_thermal" in the output CSV
 DATASET_PATH = "wisard_dataset"
 MODEL_RUNS_DIR = "runs/detect"
 DEVICE = "0"

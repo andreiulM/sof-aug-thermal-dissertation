@@ -88,8 +88,12 @@ class MicroSlicer:
         if self._cached_slices is not None and image_h == self._last_h and image_w == self._last_w:
             return self._cached_slices
             
-        slice_h = self.config.sahi_slice_height
-        slice_w = self.config.sahi_slice_width
+        scale_w = image_w / self.config.frame_width
+        scale_h = image_h / self.config.frame_height
+        
+        slice_h = int(self.config.sahi_slice_height * scale_h)
+        slice_w = int(self.config.sahi_slice_width * scale_w)
+        
         step_h = int(slice_h * (1 - self.config.sahi_overlap_ratio_h))
         step_w = int(slice_w * (1 - self.config.sahi_overlap_ratio_w))
         
