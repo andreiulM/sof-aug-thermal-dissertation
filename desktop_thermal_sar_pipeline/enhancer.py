@@ -100,17 +100,18 @@ class FrameEnhancer:
         ]
         
         engine_path = None
-        for name in engine_search_names:
-            paths = [
-                Path("desktop_engines/enhancers") / name,
-                Path("weights") / name
-            ]
-            for p in paths:
-                if p.exists():
-                    engine_path = p
+        if not getattr(self.config, "force_pytorch", False):
+            for name in engine_search_names:
+                paths = [
+                    Path("desktop_engines/enhancers") / name,
+                    Path("weights") / name
+                ]
+                for p in paths:
+                    if p.exists():
+                        engine_path = p
+                        break
+                if engine_path:
                     break
-            if engine_path:
-                break
                 
         if engine_path:
             try:
@@ -190,17 +191,18 @@ class FrameEnhancer:
             "swinir_realsr_x2.engine",
         ]
         engine_path = None
-        for name in engine_search_names:
-            paths = [
-                Path("desktop_engines/enhancers") / name,
-                Path("weights") / name
-            ]
-            for p in paths:
-                if p.exists():
-                    engine_path = p
+        if not getattr(self.config, "force_pytorch", False):
+            for name in engine_search_names:
+                paths = [
+                    Path("desktop_engines/enhancers") / name,
+                    Path("weights") / name
+                ]
+                for p in paths:
+                    if p.exists():
+                        engine_path = p
+                        break
+                if engine_path:
                     break
-            if engine_path:
-                break
 
         if engine_path:
             try:

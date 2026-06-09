@@ -20,6 +20,7 @@ class PipelineConfig:
     model_device: str = ""
     model_imgsz: int = 640
     half_precision: bool = True
+    force_pytorch: bool = False  # Bypasses TensorRT engines to use pure PyTorch (useful for dynamic shapes)
 
     # If False, SAHI is completely disabled and the pipeline will only run standard inference
     sahi_enabled: bool = True

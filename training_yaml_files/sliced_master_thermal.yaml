@@ -1,0 +1,11 @@
+names:
+- Person
+nc: 1
+path: ./
+test: wisard_dataset_sliced/images/test
+train:
+- hit_uav_dataset_sliced/images/train
+- wisard_dataset_sliced/images/train
+val:
+- hit_uav_dataset_sliced/images/val
+- wisard_dataset_sliced/images/val
