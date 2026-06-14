@@ -3,7 +3,6 @@ import logging
 import argparse
 from ultralytics import YOLO, RTDETR
 
-# Setup logging
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
@@ -22,7 +21,6 @@ def export_models(models_dir: str, batch_size: int = 8):
         )
         return
 
-    # Find all .pt files
     pt_files = [f for f in os.listdir(models_dir) if f.endswith(".pt")]
 
     if not pt_files:

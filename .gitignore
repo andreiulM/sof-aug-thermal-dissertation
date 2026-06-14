@@ -3,7 +3,7 @@ WiSARDv1/
 HIT-UAV-Infrared-Thermal-Dataset/
 
 # Private stuff
-
+Real-ESRGAN
 # Python caching
 __pycache__/
 *.pyc

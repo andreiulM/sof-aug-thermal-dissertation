@@ -8,7 +8,6 @@ import shutil
 from pathlib import Path
 from tqdm import tqdm
 
-# Add the project root to the Python path so we can import the pipeline modules
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 from desktop_thermal_sar_pipeline.config import PipelineConfig
@@ -25,7 +24,6 @@ def upscale_dataset(yaml_path: str, output_yaml_path: str):
 
     base_path = Path(data_config.get("path", "."))
     
-    # Initialize the FrameEnhancer with SwinIR configuration
     print("Initializing SwinIR Enhancer...")
     import torch
     config = PipelineConfig(
@@ -95,12 +93,10 @@ def upscale_dataset(yaml_path: str, output_yaml_path: str):
                 out_img_path = out_img_dir / f"{stem}{ext}"
                 out_lbl_path = out_lbl_dir / f"{stem}.txt"
                 
-                # Check if already processed to allow resuming
                 if not out_img_path.exists():
                     enhanced, _ = enhancer.enhance(img)
                     cv2.imwrite(str(out_img_path), enhanced)
                 
-                # Copy label file (YOLO relative coords stay identical after uniform upscale)
                 lbl_path = lbl_dir / f"{stem}.txt"
                 if lbl_path.exists():
                     shutil.copy2(lbl_path, out_lbl_path)

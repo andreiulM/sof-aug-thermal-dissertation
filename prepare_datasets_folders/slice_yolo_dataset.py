@@ -24,8 +24,6 @@ def slice_yolo_dataset(yaml_path: str, output_yaml_path: str, slice_w: int, slic
     splits = ["train", "val", "test"]
     new_data_config = data_config.copy()
     
-    # We will save the sliced datasets under folders named with a suffix "_sliced"
-    # For example: hit_uav_dataset -> hit_uav_dataset_sliced
     for split in splits:
         if split not in data_config:
             continue
@@ -48,7 +46,6 @@ def slice_yolo_dataset(yaml_path: str, output_yaml_path: str, slice_w: int, slic
                 print(f"[WARNING] Corresponding label directory does not exist: {lbl_dir}")
                 continue
             
-            # Robust directory naming: append "_sliced" to the root directory of the path
             parts = list(Path(img_dir_str).parts)
             if len(parts) > 0:
                 parts[0] = parts[0] + "_sliced"
@@ -96,11 +93,9 @@ def slice_yolo_dataset(yaml_path: str, output_yaml_path: str, slice_w: int, slic
                                 cls_id, x_c, y_c, w_b, h_b = map(float, parts)
                                 boxes.append((int(cls_id), x_c, y_c, w_b, h_b))
                 
-                # Compute slice coordinates
                 step_w = int(slice_w * (1.0 - overlap_ratio))
                 step_h = int(slice_h * (1.0 - overlap_ratio))
                 
-                # Generate x positions
                 x_coords = []
                 x = 0
                 while x + slice_w < W:
@@ -109,7 +104,6 @@ def slice_yolo_dataset(yaml_path: str, output_yaml_path: str, slice_w: int, slic
                 x_coords.append(max(0, W - slice_w))
                 x_coords = sorted(list(set(x_coords)))
                 
-                # Generate y positions
                 y_coords = []
                 y = 0
                 while y + slice_h < H:
@@ -118,20 +112,16 @@ def slice_yolo_dataset(yaml_path: str, output_yaml_path: str, slice_w: int, slic
                 y_coords.append(max(0, H - slice_h))
                 y_coords = sorted(list(set(y_coords)))
                 
-                # Perform slicing
                 for yc in y_coords:
                     for xc in x_coords:
                         slice_boxes = []
                         
-                        # Process labels
                         for cls_id, x_c, y_c, w_b, h_b in boxes:
-                            # Convert to absolute coords
                             x1 = (x_c - w_b / 2.0) * W
                             x2 = (x_c + w_b / 2.0) * W
                             y1 = (y_c - h_b / 2.0) * H
                             y2 = (y_c + h_b / 2.0) * H
                             
-                            # Calculate intersection with slice crop
                             x1_int = max(x1, xc)
                             x2_int = min(x2, xc + slice_w)
                             y1_int = max(y1, yc)
@@ -142,7 +132,6 @@ def slice_yolo_dataset(yaml_path: str, output_yaml_path: str, slice_w: int, slic
                                 int_area = (x2_int - x1_int) * (y2_int - y1_int)
                                 overlap_frac = int_area / orig_area
                                 
-                                # Center of box
                                 cx = (x1 + x2) / 2.0
                                 cy = (y1 + y2) / 2.0
                                 
@@ -210,7 +199,6 @@ def slice_yolo_dataset(yaml_path: str, output_yaml_path: str, slice_w: int, slic
             
         new_data_config[split] = new_paths if len(new_paths) > 1 else new_paths[0]
 
-    # Save new YAML
     print(f"\nSaving new dataset YAML to: {output_yaml_path}")
     with open(output_yaml_path, "w") as f:
         yaml.dump(new_data_config, f, default_flow_style=False)

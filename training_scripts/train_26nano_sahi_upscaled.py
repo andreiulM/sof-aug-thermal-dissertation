@@ -7,11 +7,9 @@ MODE_EVOLVE = False
 def train_v26n_thermal_sahi_upscaled():
     print(f"Initializing YOLOv26-Nano SAHI-Upscaled Training | Mode: {'Evolution' if MODE_EVOLVE else 'Standard'}")
     
-    # Load the base Nano model
     model = YOLO("yolo26n.pt") 
 
     config = {
-        # --- Core Training ---
         "data": "training_yaml_files/sliced_master_thermal.yaml",
         "epochs": 300,
         # We feed 320x256 slices but tell YOLO to use 640. 
