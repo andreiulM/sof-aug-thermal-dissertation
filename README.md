@@ -23,6 +23,7 @@ A hybrid computer vision pipeline for **UAV-based Search and Rescue (SAR)** that
 - [Installation & Usage](#installation--usage)
 - [Hardware Tested](#hardware-tested)
 - [License](#license)
+- [AI Usage](#ai-usage)
 
 ---
 
@@ -106,7 +107,7 @@ Training uses three thermal/IR datasets, each addressing specific SAR challenges
 | Dataset | Purpose | Split (Train/Val/Test) | Altitude Range |
 |---|---|---|---|
 | [HIT-UAV](https://github.com/suojiashun/HIT-UAV-Infrared-Thermal-Dataset) | High-fidelity aerial thermal baseline | Custom sequence-aware split (prevents data leakage) | 60–130 m |
-| [WiSARD](https://ieeexplore.ieee.org/document/9981146) | Wilderness domain adaptation | Standard split | Ground level–30 m |
+| [WiSARD](https://ieeexplore.ieee.org/document/9981146) | Wilderness domain adaptation | Standard split | 20-120 m |
 | [RGBT-Drone-Person](https://nnnnerd.github.io/RGBTDronePerson/) | Multi-modal diversity (thermal only) | Thermal subset after sanitization | 20–80 m |
 
 > **Data leakage discovery**: The default HIT-UAV split placed sequential video frames in both train and validation sets, inflating metrics. A custom sequence-aware partitioning was implemented to obtain true performance floors.
